@@ -6,12 +6,10 @@ import {
   createTaxRate,
   deleteBankAccount,
   deleteTaxRate,
-  getActiveContext,
+  setDefaultBankAccount,
+  toggleDefaultTaxRate,
   updateBusinessProfile,
 } from '@/lib/data/repository';
-import { mutateDemoStore } from '@/lib/demo-store';
-import { isDemoMode } from '@/lib/env';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type {
   BankAccount,
   Business,
@@ -32,6 +30,33 @@ function revalidateSettingsPaths() {
   revalidatePath('/[locale]/app/invoices', 'page');
 }
 
+function normalizeOptionalText(
+  value: string | null | undefined
+): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function formatActionError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  const msg = err.message || fallback;
+  if (msg.includes('businesses_npwp_check')) {
+    return 'NPWP must be 15–20 digits, dots, or hyphens (or left blank).';
+  }
+  if (msg.includes('businesses_invoice_prefix_check')) {
+    return 'Invoice prefix must be 1–10 uppercase letters, digits, or hyphens.';
+  }
+  if (msg.includes('businesses_payment_terms_days_check')) {
+    return 'Payment terms must be between 0 and 365 days.';
+  }
+  if (msg.includes('bank_accounts_one_default')) {
+    return 'Could not update default bank account. Please try again.';
+  }
+  return msg;
+}
+
 export async function updateBusinessProfileAction(input: {
   name: string;
   legal_name?: string | null;
@@ -46,6 +71,20 @@ export async function updateBusinessProfileAction(input: {
   npwp?: string | null;
 }): Promise<{ ok: true; business: Business } | { ok: false; error: string }> {
   try {
+    const normalizedInput = {
+      name: input.name?.trim() ?? '',
+      legal_name: normalizeOptionalText(input.legal_name),
+      email: normalizeOptionalText(input.email),
+      phone: normalizeOptionalText(input.phone),
+      address_line1: normalizeOptionalText(input.address_line1),
+      address_line2: normalizeOptionalText(input.address_line2),
+      city: normalizeOptionalText(input.city),
+      province: normalizeOptionalText(input.province),
+      postal_code: normalizeOptionalText(input.postal_code),
+      country: input.country?.trim().toUpperCase() || 'ID',
+      npwp: normalizeOptionalText(input.npwp),
+    };
+
     const parsed = businessProfileSchema
       .pick({
         name: true,
@@ -60,7 +99,7 @@ export async function updateBusinessProfileAction(input: {
         country: true,
         npwp: true,
       })
-      .safeParse(input);
+      .safeParse(normalizedInput);
 
     if (!parsed.success) {
       return {
@@ -75,10 +114,7 @@ export async function updateBusinessProfileAction(input: {
   } catch (err) {
     return {
       ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to update business profile.',
+      error: formatActionError(err, 'Failed to update business profile.'),
     };
   }
 }
@@ -91,6 +127,14 @@ export async function updateInvoiceDefaultsAction(input: {
   default_terms?: string | null;
 }): Promise<{ ok: true; business: Business } | { ok: false; error: string }> {
   try {
+    const normalizedInput = {
+      default_currency: input.default_currency,
+      payment_terms_days: input.payment_terms_days,
+      invoice_prefix: input.invoice_prefix?.trim().toUpperCase() || 'INV',
+      default_notes: normalizeOptionalText(input.default_notes),
+      default_terms: normalizeOptionalText(input.default_terms),
+    };
+
     const parsed = businessProfileSchema
       .pick({
         default_currency: true,
@@ -99,7 +143,7 @@ export async function updateInvoiceDefaultsAction(input: {
         default_notes: true,
         default_terms: true,
       })
-      .safeParse(input);
+      .safeParse(normalizedInput);
 
     if (!parsed.success) {
       return {
@@ -114,10 +158,7 @@ export async function updateInvoiceDefaultsAction(input: {
   } catch (err) {
     return {
       ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to update invoice defaults.',
+      error: formatActionError(err, 'Failed to update invoice defaults.'),
     };
   }
 }
@@ -199,42 +240,13 @@ export async function setDefaultBankAccountAction(
       return { ok: false, error: 'Bank account ID is required.' };
     }
 
-    if (isDemoMode()) {
-      mutateDemoStore((db) => {
-        const exists = db.bank_accounts.some((b) => b.id === id);
-        if (!exists) throw new Error('Bank account not found.');
-        db.bank_accounts.forEach((b) => {
-          b.is_default = b.id === id;
-        });
-      });
-    } else {
-      const ctx = await getActiveContext();
-      const supabase = await createSupabaseServerClient();
-      await supabase
-        .from('bank_accounts')
-        .update({ is_default: false })
-        .eq('business_id', ctx.business.id);
-
-      const { error } = await supabase
-        .from('bank_accounts')
-        .update({ is_default: true })
-        .eq('id', id)
-        .eq('business_id', ctx.business.id);
-
-      if (error) {
-        throw new Error(error.message);
-      }
-    }
-
+    await setDefaultBankAccount(id.trim());
     revalidateSettingsPaths();
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Failed to set default bank account.',
+      error: formatActionError(err, 'Failed to set default bank account.'),
     };
   }
 }
@@ -292,30 +304,13 @@ export async function toggleDefaultTaxRateAction(
       return { ok: false, error: 'Tax rate ID is required.' };
     }
 
-    if (isDemoMode()) {
-      mutateDemoStore((db) => {
-        const target = db.tax_rates.find((t) => t.id === id && !t.archived_at);
-        if (!target) throw new Error('Tax rate not found.');
-        target.is_default = Boolean(isDefault);
-      });
-    } else {
-      const ctx = await getActiveContext();
-      const supabase = await createSupabaseServerClient();
-      const { error } = await supabase
-        .from('tax_rates')
-        .update({ is_default: Boolean(isDefault) })
-        .eq('id', id)
-        .eq('business_id', ctx.business.id);
-      if (error) throw new Error(error.message);
-    }
-
+    await toggleDefaultTaxRate(id.trim(), Boolean(isDefault));
     revalidateSettingsPaths();
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error:
-        err instanceof Error ? err.message : 'Failed to update tax default.',
+      error: formatActionError(err, 'Failed to update tax default.'),
     };
   }
 }

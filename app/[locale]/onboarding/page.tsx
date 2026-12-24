@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { useFormDraft } from '@/lib/use-form-draft';
 import type { CurrencyCode, Locale } from '@/lib/types';
 
 interface OnboardingFormState {
@@ -34,32 +35,58 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [step, setStep] = React.useState<1 | 2 | 3>(1);
   const [submitting, setSubmitting] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
-  const [form, setForm] = React.useState<OnboardingFormState>({
-    name: 'Winston Studio',
-    legal_name: '',
-    email: 'winston@tagihin.id',
-    npwp: '',
-    address_line1: 'Jl. Kemang Raya No. 18',
-    city: 'Jakarta Selatan',
-    default_currency: 'IDR',
-    payment_terms_days: 14,
-    invoice_prefix: 'INV',
-    locale: currentLocale,
-    bank_name: 'BCA',
-    account_name: 'Winston Juliand',
-    account_number: '1234567890',
-    online_payments_enabled: true,
-  });
+  const initialDraft = React.useMemo(
+    () => ({
+      step: 1 as 1 | 2 | 3,
+      form: {
+        name: 'Winston Studio',
+        legal_name: '',
+        email: 'winston@tagihin.id',
+        npwp: '',
+        address_line1: 'Jl. Kemang Raya No. 18',
+        city: 'Jakarta Selatan',
+        default_currency: 'IDR' as CurrencyCode,
+        payment_terms_days: 14,
+        invoice_prefix: 'INV',
+        locale: currentLocale,
+        bank_name: 'BCA',
+        account_name: 'Winston Juliand',
+        account_number: '1234567890',
+        online_payments_enabled: true,
+      } satisfies OnboardingFormState,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const [draft, setDraft, clearDraft] = useFormDraft<{
+    step: 1 | 2 | 3;
+    form: OnboardingFormState;
+  }>('onboarding', initialDraft);
+
+  const step = draft.step;
+  const form = draft.form;
+
+  const setStep = (
+    updater: (1 | 2 | 3) | ((prev: 1 | 2 | 3) => 1 | 2 | 3)
+  ) => {
+    setDraft((prev) => ({
+      ...prev,
+      step: typeof updater === 'function' ? updater(prev.step) : updater,
+    }));
+  };
 
   const updateField = <K extends keyof OnboardingFormState>(
     key: K,
     value: OnboardingFormState[K]
   ) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setDraft((prev) => ({
+      ...prev,
+      form: { ...prev.form, [key]: value },
+    }));
     setErrors((prev) => {
       if (!prev[key]) return prev;
       const next = { ...prev };
@@ -150,6 +177,7 @@ export default function OnboardingPage() {
         throw new Error(errBody.error || 'Could not save onboarding details.');
       }
 
+      clearDraft();
       toast({
         title: 'Workspace ready',
         description: `${form.name.trim()} is configured.`,

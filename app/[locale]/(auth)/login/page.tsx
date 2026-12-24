@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { useFormDraft } from '@/lib/use-form-draft';
 
 function LoginFormContent() {
   const t = useTranslations('auth');
@@ -21,7 +22,7 @@ function LoginFormContent() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  const [email, setEmail] = React.useState('');
+  const [email, setEmail, clearLoginDraft] = useFormDraft<string>('login', '');
   const [otpCode, setOtpCode] = React.useState('');
   const [loadingEmail, setLoadingEmail] = React.useState(false);
   const [loadingOtp, setLoadingOtp] = React.useState(false);
@@ -126,6 +127,7 @@ function LoginFormContent() {
       if (error) {
         setErrorMessage(error.message);
       } else {
+        clearLoginDraft();
         router.push('/app/dashboard');
         router.refresh();
       }

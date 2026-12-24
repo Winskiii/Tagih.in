@@ -18,8 +18,11 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
 
   const handleSwitch = (nextLocale: Locale) => {
     if (nextLocale === locale) return;
+    const search =
+      typeof window !== 'undefined' ? window.location.search : '';
+    const target = search ? `${pathname}${search}` : pathname;
     startTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
+      router.replace(target, { locale: nextLocale });
     });
   };
 

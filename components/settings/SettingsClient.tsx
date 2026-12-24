@@ -48,23 +48,78 @@ export interface SettingsClientProps {
   isDemo: boolean;
 }
 
-export function SettingsClient({
-  profile,
-  business,
-  bankAccounts: initialBankAccounts,
-  taxRates: initialTaxRates,
-  isDemo,
-}: SettingsClientProps) {
-  const t = useTranslations('settings');
-  const tNav = useTranslations('nav');
-  const tCommon = useTranslations('common');
-  const locale = useLocale() as Locale;
-  const pathname = usePathname();
-  const router = useRouter();
-  const { toast } = useToast();
+type SettingsTab = 'profile' | 'invoices' | 'payments' | 'taxes' | 'account';
 
-  // Tab 1: Business profile
-  const [profileForm, setProfileForm] = React.useState({
+const VALID_SETTINGS_TABS: readonly SettingsTab[] = [
+  'profile',
+  'invoices',
+  'payments',
+  'taxes',
+  'account',
+];
+
+const SETTINGS_DRAFT_STORAGE_KEY = 'tagihin:draft:settings';
+
+interface ProfileFormState {
+  name: string;
+  legal_name: string;
+  email: string;
+  phone: string;
+  npwp: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  province: string;
+  postal_code: string;
+  country: string;
+}
+
+interface DefaultsFormState {
+  default_currency: CurrencyCode;
+  payment_terms_days: number;
+  invoice_prefix: string;
+  default_notes: string;
+  default_terms: string;
+}
+
+interface NewBankFormState {
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  is_default: boolean;
+}
+
+interface NewTaxFormState {
+  name: string;
+  rate: string;
+  is_withholding: boolean;
+  is_default: boolean;
+}
+
+interface SettingsDraftPayload {
+  businessId: string;
+  activeTab?: SettingsTab;
+  profileForm?: ProfileFormState;
+  defaultsForm?: DefaultsFormState;
+  newBank?: NewBankFormState;
+  newTax?: NewTaxFormState;
+  fullName?: string;
+}
+
+function isValidSettingsTab(value: unknown): value is SettingsTab {
+  return (
+    typeof value === 'string' &&
+    (VALID_SETTINGS_TABS as readonly string[]).includes(value)
+  );
+}
+
+function shallowEqual<T extends Record<string, unknown>>(a: T, b: T): boolean {
+  const keys = Object.keys(a) as Array<keyof T>;
+  return keys.every((k) => a[k] === b[k]);
+}
+
+function buildInitialProfileForm(business: Business): ProfileFormState {
+  return {
     name: business.name ?? '',
     legal_name: business.legal_name ?? '',
     email: business.email ?? '',
@@ -76,17 +131,84 @@ export function SettingsClient({
     province: business.province ?? '',
     postal_code: business.postal_code ?? '',
     country: business.country ?? 'ID',
-  });
-  const [savingProfile, setSavingProfile] = React.useState(false);
+  };
+}
 
-  // Tab 2: Invoice defaults
-  const [defaultsForm, setDefaultsForm] = React.useState({
+function buildInitialDefaultsForm(business: Business): DefaultsFormState {
+  return {
     default_currency: business.default_currency,
     payment_terms_days: business.payment_terms_days,
     invoice_prefix: business.invoice_prefix,
     default_notes: business.default_notes ?? '',
     default_terms: business.default_terms ?? '',
-  });
+  };
+}
+
+export function SettingsClient({
+  profile,
+  business,
+  bankAccounts: initialBankAccounts,
+  taxRates: initialTaxRates,
+  isDemo,
+}: SettingsClientProps) {
+  const t = useTranslations('settings');
+  const tNav = useTranslations('nav');
+  const tCommon = useTranslations('common');
+  const locale = useLocale() as Locale;
+  const isId = locale === 'id';
+  const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const [savedProfile, setSavedProfile] = React.useState<ProfileFormState>(() =>
+    buildInitialProfileForm(business)
+  );
+  const [savedDefaults, setSavedDefaults] = React.useState<DefaultsFormState>(
+    () => buildInitialDefaultsForm(business)
+  );
+  const [savedFullName, setSavedFullName] = React.useState(
+    profile.full_name ?? ''
+  );
+
+  React.useEffect(() => {
+    setSavedProfile(buildInitialProfileForm(business));
+    setSavedDefaults(buildInitialDefaultsForm(business));
+  }, [business]);
+
+  React.useEffect(() => {
+    setSavedFullName(profile.full_name ?? '');
+  }, [profile.full_name]);
+
+  const initialNewBank = React.useMemo<NewBankFormState>(
+    () => ({
+      bank_name: '',
+      account_name: business.name ?? '',
+      account_number: '',
+      is_default: initialBankAccounts.length === 0,
+    }),
+    [business.name, initialBankAccounts.length]
+  );
+  const initialNewTax = React.useMemo<NewTaxFormState>(
+    () => ({
+      name: '',
+      rate: '',
+      is_withholding: false,
+      is_default: false,
+    }),
+    []
+  );
+
+  // Active tab (persisted across EN/ID switches)
+  const [activeTab, setActiveTab] = React.useState<SettingsTab>('profile');
+
+  // Tab 1: Business profile
+  const [profileForm, setProfileForm] =
+    React.useState<ProfileFormState>(savedProfile);
+  const [savingProfile, setSavingProfile] = React.useState(false);
+
+  // Tab 2: Invoice defaults
+  const [defaultsForm, setDefaultsForm] =
+    React.useState<DefaultsFormState>(savedDefaults);
   const [savingDefaults, setSavingDefaults] = React.useState(false);
 
   // Tab 3: Payments & Bank accounts
@@ -96,33 +218,172 @@ export function SettingsClient({
   const [togglingOnline, setTogglingOnline] = React.useState(false);
   const [bankAccounts, setBankAccounts] =
     React.useState<BankAccount[]>(initialBankAccounts);
-  const [newBank, setNewBank] = React.useState({
-    bank_name: '',
-    account_name: business.name ?? '',
-    account_number: '',
-    is_default: initialBankAccounts.length === 0,
-  });
+  const [newBank, setNewBank] = React.useState<NewBankFormState>(initialNewBank);
   const [addingBank, setAddingBank] = React.useState(false);
   const [busyBankId, setBusyBankId] = React.useState<string | null>(null);
 
   // Tab 4: Tax rates
   const [taxRates, setTaxRates] = React.useState<TaxRate[]>(initialTaxRates);
-  const [newTax, setNewTax] = React.useState({
-    name: '',
-    rate: '',
-    is_withholding: false,
-    is_default: false,
-  });
+  const [newTax, setNewTax] = React.useState<NewTaxFormState>(initialNewTax);
   const [addingTax, setAddingTax] = React.useState(false);
   const [busyTaxId, setBusyTaxId] = React.useState<string | null>(null);
 
   // Tab 5: Account
-  const [fullName, setFullName] = React.useState(profile.full_name ?? '');
+  const [fullName, setFullName] = React.useState(savedFullName);
   const [savingAccount, setSavingAccount] = React.useState(false);
   const [switchingLocale, setSwitchingLocale] = React.useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = React.useState('');
   const [deletingAccount, setDeletingAccount] = React.useState(false);
+
+  const draftHydratedRef = React.useRef(false);
+
+  const writeDraftToStorage = React.useCallback(
+    (overrides?: Partial<SettingsDraftPayload>) => {
+      if (typeof window === 'undefined') return;
+      try {
+        const nextTab = overrides?.activeTab ?? activeTab;
+        const nextProfile = overrides?.profileForm ?? profileForm;
+        const nextDefaults = overrides?.defaultsForm ?? defaultsForm;
+        const nextNewBank = overrides?.newBank ?? newBank;
+        const nextNewTax = overrides?.newTax ?? newTax;
+        const nextFullName = overrides?.fullName ?? fullName;
+
+        const profileDirty = !shallowEqual(
+          nextProfile as unknown as Record<string, unknown>,
+          savedProfile as unknown as Record<string, unknown>
+        );
+        const defaultsDirty = !shallowEqual(
+          nextDefaults as unknown as Record<string, unknown>,
+          savedDefaults as unknown as Record<string, unknown>
+        );
+        const bankDirty =
+          nextNewBank.bank_name.trim().length > 0 ||
+          nextNewBank.account_number.trim().length > 0;
+        const taxDirty =
+          nextNewTax.name.trim().length > 0 || nextNewTax.rate.trim().length > 0;
+        const accountDirty = nextFullName !== savedFullName;
+
+        const hasAnyDraft =
+          nextTab !== 'profile' ||
+          profileDirty ||
+          defaultsDirty ||
+          bankDirty ||
+          taxDirty ||
+          accountDirty;
+
+        if (!hasAnyDraft) {
+          window.sessionStorage.removeItem(SETTINGS_DRAFT_STORAGE_KEY);
+          return;
+        }
+
+        const payload: SettingsDraftPayload = {
+          businessId: business.id,
+          activeTab: nextTab,
+        };
+        if (profileDirty) payload.profileForm = nextProfile;
+        if (defaultsDirty) payload.defaultsForm = nextDefaults;
+        if (bankDirty) payload.newBank = nextNewBank;
+        if (taxDirty) payload.newTax = nextNewTax;
+        if (accountDirty) payload.fullName = nextFullName;
+
+        window.sessionStorage.setItem(
+          SETTINGS_DRAFT_STORAGE_KEY,
+          JSON.stringify(payload)
+        );
+      } catch {
+        // Ignore storage quota or private-mode errors
+      }
+    },
+    [
+      activeTab,
+      business.id,
+      defaultsForm,
+      fullName,
+      newBank,
+      newTax,
+      profileForm,
+      savedDefaults,
+      savedFullName,
+      savedProfile,
+    ]
+  );
+
+  const clearDraftSection = React.useCallback(
+    (section: 'profileForm' | 'defaultsForm' | 'newBank' | 'newTax' | 'fullName') => {
+      if (typeof window === 'undefined') return;
+      try {
+        const raw = window.sessionStorage.getItem(SETTINGS_DRAFT_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as SettingsDraftPayload;
+        if (!parsed || parsed.businessId !== business.id) {
+          window.sessionStorage.removeItem(SETTINGS_DRAFT_STORAGE_KEY);
+          return;
+        }
+        delete parsed[section];
+        const hasRemainingFormDraft = Boolean(
+          parsed.profileForm ||
+            parsed.defaultsForm ||
+            parsed.newBank ||
+            parsed.newTax ||
+            parsed.fullName !== undefined
+        );
+        if (!hasRemainingFormDraft && (!parsed.activeTab || parsed.activeTab === 'profile')) {
+          window.sessionStorage.removeItem(SETTINGS_DRAFT_STORAGE_KEY);
+        } else if (!hasRemainingFormDraft) {
+          // Clear unsaved draft completely on successful save
+          window.sessionStorage.removeItem(SETTINGS_DRAFT_STORAGE_KEY);
+        } else {
+          window.sessionStorage.setItem(
+            SETTINGS_DRAFT_STORAGE_KEY,
+            JSON.stringify(parsed)
+          );
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    [business.id]
+  );
+
+  // Restore draft & active tab from sessionStorage on mount (e.g., after EN/ID toggle)
+  React.useEffect(() => {
+    if (draftHydratedRef.current) return;
+    draftHydratedRef.current = true;
+    try {
+      const raw = window.sessionStorage.getItem(SETTINGS_DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as SettingsDraftPayload;
+      if (!parsed || parsed.businessId !== business.id) return;
+
+      if (isValidSettingsTab(parsed.activeTab)) {
+        setActiveTab(parsed.activeTab);
+      }
+      if (parsed.profileForm) {
+        setProfileForm((prev) => ({ ...prev, ...parsed.profileForm }));
+      }
+      if (parsed.defaultsForm) {
+        setDefaultsForm((prev) => ({ ...prev, ...parsed.defaultsForm }));
+      }
+      if (parsed.newBank) {
+        setNewBank((prev) => ({ ...prev, ...parsed.newBank }));
+      }
+      if (parsed.newTax) {
+        setNewTax((prev) => ({ ...prev, ...parsed.newTax }));
+      }
+      if (typeof parsed.fullName === 'string') {
+        setFullName(parsed.fullName);
+      }
+    } catch {
+      // Ignore malformed draft
+    }
+  }, [business.id]);
+
+  // Persist unsaved form edits and active tab to sessionStorage
+  React.useEffect(() => {
+    if (!draftHydratedRef.current) return;
+    writeDraftToStorage();
+  }, [writeDraftToStorage]);
 
   const currentYear = new Date().getFullYear();
   const previewNumber = `${(defaultsForm.invoice_prefix || 'INV').toUpperCase()}-${currentYear}-${String(
@@ -133,25 +394,33 @@ export function SettingsClient({
     e.preventDefault();
     setSavingProfile(true);
     const res = await updateBusinessProfileAction({
-      name: profileForm.name,
-      legal_name: profileForm.legal_name || null,
-      email: profileForm.email || null,
-      phone: profileForm.phone || null,
-      npwp: profileForm.npwp || null,
-      address_line1: profileForm.address_line1 || null,
-      address_line2: profileForm.address_line2 || null,
-      city: profileForm.city || null,
-      province: profileForm.province || null,
-      postal_code: profileForm.postal_code || null,
-      country: profileForm.country || 'ID',
+      name: profileForm.name.trim(),
+      legal_name: profileForm.legal_name.trim() || null,
+      email: profileForm.email.trim() || null,
+      phone: profileForm.phone.trim() || null,
+      npwp: profileForm.npwp.trim() || null,
+      address_line1: profileForm.address_line1.trim() || null,
+      address_line2: profileForm.address_line2.trim() || null,
+      city: profileForm.city.trim() || null,
+      province: profileForm.province.trim() || null,
+      postal_code: profileForm.postal_code.trim() || null,
+      country: profileForm.country.trim().toUpperCase() || 'ID',
     });
     setSavingProfile(false);
 
     if (res.ok) {
+      const nextProfile = buildInitialProfileForm(res.business);
+      setSavedProfile(nextProfile);
+      setProfileForm(nextProfile);
+      clearDraftSection('profileForm');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
-      toast({ title: 'Could not save', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal menyimpan' : 'Could not save',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -161,17 +430,25 @@ export function SettingsClient({
     const res = await updateInvoiceDefaultsAction({
       default_currency: defaultsForm.default_currency,
       payment_terms_days: Number(defaultsForm.payment_terms_days),
-      invoice_prefix: defaultsForm.invoice_prefix.trim().toUpperCase(),
-      default_notes: defaultsForm.default_notes || null,
-      default_terms: defaultsForm.default_terms || null,
+      invoice_prefix: defaultsForm.invoice_prefix.trim().toUpperCase() || 'INV',
+      default_notes: defaultsForm.default_notes.trim() || null,
+      default_terms: defaultsForm.default_terms.trim() || null,
     });
     setSavingDefaults(false);
 
     if (res.ok) {
+      const nextDefaults = buildInitialDefaultsForm(res.business);
+      setSavedDefaults(nextDefaults);
+      setDefaultsForm(nextDefaults);
+      clearDraftSection('defaultsForm');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
-      toast({ title: 'Could not save', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal menyimpan' : 'Could not save',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -186,14 +463,22 @@ export function SettingsClient({
       toast({
         title: t('saved'),
         description: next
-          ? 'Online payments enabled on public invoice pages.'
-          : 'Online payments paused. Bank transfer details remain visible.',
+          ? isId
+            ? 'Pembayaran online diaktifkan di halaman invoice publik.'
+            : 'Online payments enabled on public invoice pages.'
+          : isId
+            ? 'Pembayaran online dijeda. Detail transfer bank tetap ditampilkan.'
+            : 'Online payments paused. Bank transfer details remain visible.',
         variant: 'success',
       });
       router.refresh();
     } else {
       setOnlineEnabled(!next);
-      toast({ title: 'Update failed', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal memperbarui' : 'Update failed',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -201,9 +486,9 @@ export function SettingsClient({
     e.preventDefault();
     setAddingBank(true);
     const res = await createBankAccountAction({
-      bank_name: newBank.bank_name,
-      account_name: newBank.account_name,
-      account_number: newBank.account_number,
+      bank_name: newBank.bank_name.trim(),
+      account_name: newBank.account_name.trim(),
+      account_number: newBank.account_number.trim(),
       is_default: newBank.is_default,
     });
     setAddingBank(false);
@@ -221,11 +506,12 @@ export function SettingsClient({
         account_number: '',
         is_default: false,
       });
+      clearDraftSection('newBank');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
       toast({
-        title: 'Could not add bank account',
+        title: isId ? 'Gagal menambah rekening bank' : 'Could not add bank account',
         description: res.error,
         variant: 'error',
       });
@@ -244,7 +530,11 @@ export function SettingsClient({
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
-      toast({ title: 'Update failed', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal memperbarui' : 'Update failed',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -261,10 +551,17 @@ export function SettingsClient({
         }
         return remaining;
       });
-      toast({ title: 'Bank account removed', variant: 'success' });
+      toast({
+        title: isId ? 'Rekening bank dihapus' : 'Bank account removed',
+        variant: 'success',
+      });
       router.refresh();
     } else {
-      toast({ title: 'Remove failed', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal menghapus' : 'Remove failed',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -272,7 +569,7 @@ export function SettingsClient({
     e.preventDefault();
     setAddingTax(true);
     const res = await createTaxRateAction({
-      name: newTax.name,
+      name: newTax.name.trim(),
       rate: Number(newTax.rate),
       is_withholding: newTax.is_withholding,
       is_default: newTax.is_default,
@@ -287,11 +584,12 @@ export function SettingsClient({
         is_withholding: false,
         is_default: false,
       });
+      clearDraftSection('newTax');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
       toast({
-        title: 'Could not add tax rate',
+        title: isId ? 'Gagal menambah tarif pajak' : 'Could not add tax rate',
         description: res.error,
         variant: 'error',
       });
@@ -313,7 +611,11 @@ export function SettingsClient({
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
-      toast({ title: 'Update failed', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal memperbarui' : 'Update failed',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
@@ -324,31 +626,56 @@ export function SettingsClient({
 
     if (res.ok) {
       setTaxRates((prev) => prev.filter((item) => item.id !== id));
-      toast({ title: 'Tax rate removed', variant: 'success' });
+      toast({
+        title: isId ? 'Tarif pajak dihapus' : 'Tax rate removed',
+        variant: 'success',
+      });
       router.refresh();
     } else {
-      toast({ title: 'Remove failed', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal menghapus' : 'Remove failed',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingAccount(true);
-    const res = await updateAccountAction({ full_name: fullName });
+    const trimmedName = fullName.trim();
+    const res = await updateAccountAction({ full_name: trimmedName || null });
     setSavingAccount(false);
 
     if (res.ok) {
+      setSavedFullName(trimmedName);
+      setFullName(trimmedName);
+      clearDraftSection('fullName');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
-      toast({ title: 'Could not save', description: res.error, variant: 'error' });
+      toast({
+        title: isId ? 'Gagal menyimpan' : 'Could not save',
+        description: res.error,
+        variant: 'error',
+      });
     }
   };
 
   const handleSwitchLanguage = async (nextLocale: Locale) => {
     if (nextLocale === locale) return;
     setSwitchingLocale(true);
-    await updateAccountAction({ locale: nextLocale });
+    writeDraftToStorage({ activeTab });
+    const res = await updateAccountAction({ locale: nextLocale });
+    if (!res.ok) {
+      setSwitchingLocale(false);
+      toast({
+        title: isId ? 'Gagal mengubah bahasa' : 'Could not switch language',
+        description: res.error,
+        variant: 'error',
+      });
+      return;
+    }
     router.replace(pathname, { locale: nextLocale });
     setSwitchingLocale(false);
   };
@@ -438,7 +765,15 @@ export function SettingsClient({
         </h1>
       </header>
 
-      <Tabs defaultValue="profile" className="w-full">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (isValidSettingsTab(value)) {
+            setActiveTab(value);
+          }
+        }}
+        className="w-full"
+      >
         <TabsList>
           <TabsTrigger value="profile">{t('tabs.profile')}</TabsTrigger>
           <TabsTrigger value="invoices">{t('tabs.invoices')}</TabsTrigger>
@@ -456,13 +791,15 @@ export function SettingsClient({
                   {t('tabs.profile')}
                 </h2>
                 <p className="mt-1 text-[14px] text-[#6b6f7a]">
-                  Appears on your invoices, PDFs, and client emails.
+                  {isId
+                    ? 'Ditampilkan pada invoice, PDF, dan email kepada klien.'
+                    : 'Appears on your invoices, PDFs, and client emails.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Business name"
+                  label={isId ? 'Nama bisnis' : 'Business name'}
                   value={profileForm.name}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, name: e.target.value }))
@@ -470,7 +807,7 @@ export function SettingsClient({
                   required
                 />
                 <Input
-                  label="Legal name"
+                  label={isId ? 'Nama badan usaha' : 'Legal name'}
                   value={profileForm.legal_name}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, legal_name: e.target.value }))
@@ -482,7 +819,7 @@ export function SettingsClient({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
                   type="email"
-                  label="Business email"
+                  label={isId ? 'Email bisnis' : 'Business email'}
                   value={profileForm.email}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, email: e.target.value }))
@@ -490,7 +827,7 @@ export function SettingsClient({
                   placeholder="billing@studio.id"
                 />
                 <Input
-                  label="Phone"
+                  label={isId ? 'Telepon' : 'Phone'}
                   value={profileForm.phone}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, phone: e.target.value }))
@@ -506,12 +843,16 @@ export function SettingsClient({
                   setProfileForm((p) => ({ ...p, npwp: e.target.value }))
                 }
                 placeholder="01.234.567.8-901.000"
-                hint="15–16 digits (optional)"
+                hint={
+                  isId
+                    ? '15–16 digit (opsional)'
+                    : '15–16 digits (optional)'
+                }
               />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Address line 1"
+                  label={isId ? 'Alamat baris 1' : 'Address line 1'}
                   value={profileForm.address_line1}
                   onChange={(e) =>
                     setProfileForm((p) => ({
@@ -521,7 +862,7 @@ export function SettingsClient({
                   }
                 />
                 <Input
-                  label="Address line 2"
+                  label={isId ? 'Alamat baris 2' : 'Address line 2'}
                   value={profileForm.address_line2}
                   onChange={(e) =>
                     setProfileForm((p) => ({
@@ -534,21 +875,21 @@ export function SettingsClient({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Input
-                  label="City"
+                  label={isId ? 'Kota' : 'City'}
                   value={profileForm.city}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, city: e.target.value }))
                   }
                 />
                 <Input
-                  label="Province"
+                  label={isId ? 'Provinsi' : 'Province'}
                   value={profileForm.province}
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, province: e.target.value }))
                   }
                 />
                 <Input
-                  label="Postal code"
+                  label={isId ? 'Kode pos' : 'Postal code'}
                   value={profileForm.postal_code}
                   onChange={(e) =>
                     setProfileForm((p) => ({
@@ -577,13 +918,15 @@ export function SettingsClient({
                   {t('tabs.invoices')}
                 </h2>
                 <p className="mt-1 text-[14px] text-[#6b6f7a]">
-                  Pre-filled whenever you start a new invoice.
+                  {isId
+                    ? 'Terisi otomatis setiap kali kamu membuat invoice baru.'
+                    : 'Pre-filled whenever you start a new invoice.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Select
-                  label="Default currency"
+                  label={isId ? 'Mata uang bawaan' : 'Default currency'}
                   value={defaultsForm.default_currency}
                   onChange={(e) =>
                     setDefaultsForm((p) => ({
@@ -603,7 +946,9 @@ export function SettingsClient({
                   type="number"
                   min={0}
                   max={365}
-                  label="Payment terms (days)"
+                  label={
+                    isId ? 'Jatuh tempo bawaan (hari)' : 'Payment terms (days)'
+                  }
                   value={String(defaultsForm.payment_terms_days)}
                   onChange={(e) =>
                     setDefaultsForm((p) => ({
@@ -614,7 +959,7 @@ export function SettingsClient({
                 />
 
                 <Input
-                  label="Invoice prefix"
+                  label={isId ? 'Awalan nomor invoice' : 'Invoice prefix'}
                   maxLength={10}
                   value={defaultsForm.invoice_prefix}
                   onChange={(e) =>
@@ -623,12 +968,16 @@ export function SettingsClient({
                       invoice_prefix: e.target.value.toUpperCase(),
                     }))
                   }
-                  hint={`Next: ${previewNumber}`}
+                  hint={
+                    isId
+                      ? `Berikutnya: ${previewNumber}`
+                      : `Next: ${previewNumber}`
+                  }
                 />
               </div>
 
               <Textarea
-                label="Default notes"
+                label={isId ? 'Catatan bawaan' : 'Default notes'}
                 rows={3}
                 value={defaultsForm.default_notes}
                 onChange={(e) =>
@@ -637,11 +986,17 @@ export function SettingsClient({
                     default_notes: e.target.value,
                   }))
                 }
-                placeholder="Thank you for working with us."
+                placeholder={
+                  isId
+                    ? 'Terima kasih telah bekerja sama dengan kami.'
+                    : 'Thank you for working with us.'
+                }
               />
 
               <Textarea
-                label="Default payment terms"
+                label={
+                  isId ? 'Ketentuan pembayaran bawaan' : 'Default payment terms'
+                }
                 rows={3}
                 value={defaultsForm.default_terms}
                 onChange={(e) =>
@@ -650,7 +1005,11 @@ export function SettingsClient({
                     default_terms: e.target.value,
                   }))
                 }
-                placeholder="Payment due within 14 days via bank transfer, QRIS, or Virtual Account."
+                placeholder={
+                  isId
+                    ? 'Pembayaran jatuh tempo dalam 14 hari melalui transfer bank, QRIS, atau Virtual Account.'
+                    : 'Payment due within 14 days via bank transfer, QRIS, or Virtual Account.'
+                }
               />
 
               <div className="flex justify-end pt-2">
@@ -673,19 +1032,23 @@ export function SettingsClient({
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-[520px]">
                 <h2 className="text-[20px] font-[450] text-[#17191c]">
-                  Online payments
+                  {isId ? 'Pembayaran online' : 'Online payments'}
                 </h2>
                 <p className="mt-1 text-[14px] leading-[1.5] text-[#6b6f7a]">
-                  Allow clients to pay IDR invoices online with Xendit (QRIS,
-                  Virtual Accounts, OVO, DANA, cards) and international
-                  currencies via Stripe Checkout.
+                  {isId
+                    ? 'Izinkan klien membayar invoice IDR secara online melalui Xendit (QRIS, Virtual Account, OVO, DANA, kartu) dan mata uang asing via Stripe Checkout.'
+                    : 'Allow clients to pay IDR invoices online with Xendit (QRIS, Virtual Accounts, OVO, DANA, cards) and international currencies via Stripe Checkout.'}
                 </p>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={onlineEnabled}
-                aria-label="Toggle online payments"
+                aria-label={
+                  isId
+                    ? 'Aktifkan atau nonaktifkan pembayaran online'
+                    : 'Toggle online payments'
+                }
                 disabled={togglingOnline}
                 onClick={handleToggleOnline}
                 className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-colors duration-150 ${
@@ -705,11 +1068,12 @@ export function SettingsClient({
           <Card variant="neutral" padding="lg" className="space-y-6">
             <div>
               <h2 className="text-[20px] font-[450] text-[#17191c]">
-                Bank accounts
+                {isId ? 'Rekening bank' : 'Bank accounts'}
               </h2>
               <p className="mt-1 text-[14px] text-[#6b6f7a]">
-                Shown on invoice PDFs and public payment pages for direct
-                transfers.
+                {isId
+                  ? 'Ditampilkan pada PDF invoice dan halaman pembayaran publik untuk transfer langsung.'
+                  : 'Shown on invoice PDFs and public payment pages for direct transfers.'}
               </p>
             </div>
 
@@ -744,7 +1108,7 @@ export function SettingsClient({
                           disabled={busyBankId === bank.id}
                           onClick={() => handleSetDefaultBank(bank.id)}
                         >
-                          Set default
+                          {isId ? 'Jadikan bawaan' : 'Set default'}
                         </Button>
                       )}
                       <Button
@@ -771,7 +1135,7 @@ export function SettingsClient({
               </p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Input
-                  label="Bank name"
+                  label={isId ? 'Nama bank' : 'Bank name'}
                   value={newBank.bank_name}
                   onChange={(e) =>
                     setNewBank((p) => ({ ...p, bank_name: e.target.value }))
@@ -780,7 +1144,7 @@ export function SettingsClient({
                   required
                 />
                 <Input
-                  label="Account holder"
+                  label={isId ? 'Nama pemilik rekening' : 'Account holder'}
                   value={newBank.account_name}
                   onChange={(e) =>
                     setNewBank((p) => ({ ...p, account_name: e.target.value }))
@@ -789,7 +1153,7 @@ export function SettingsClient({
                   required
                 />
                 <Input
-                  label="Account number"
+                  label={isId ? 'Nomor rekening' : 'Account number'}
                   value={newBank.account_number}
                   onChange={(e) =>
                     setNewBank((p) => ({
@@ -815,7 +1179,11 @@ export function SettingsClient({
                     }
                     className="h-4 w-4 accent-[#17191c] cursor-pointer"
                   />
-                  <span>Use as default bank account</span>
+                  <span>
+                    {isId
+                      ? 'Gunakan sebagai rekening bank bawaan'
+                      : 'Use as default bank account'}
+                  </span>
                 </label>
 
                 <Button
@@ -840,8 +1208,9 @@ export function SettingsClient({
                 {t('tabs.taxes')}
               </h2>
               <p className="mt-1 text-[14px] text-[#6b6f7a]">
-                Configure additive taxes (such as PPN 11%) and withholding taxes
-                (such as PPh 23).
+                {isId
+                  ? 'Atur pajak tambahan (seperti PPN 11%) dan pajak potong (seperti PPh 23).'
+                  : 'Configure additive taxes (such as PPN 11%) and withholding taxes (such as PPh 23).'}
               </p>
             </div>
 
@@ -861,7 +1230,13 @@ export function SettingsClient({
                         {tax.rate}%
                       </span>
                       <Badge variant="neutral">
-                        {tax.is_withholding ? 'Withholding' : 'Additive'}
+                        {tax.is_withholding
+                          ? isId
+                            ? 'Pajak potong'
+                            : 'Withholding'
+                          : isId
+                            ? 'Tambahan'
+                            : 'Additive'}
                       </Badge>
                       {tax.is_default && (
                         <Badge variant="ink">{t('default')}</Badge>
@@ -875,7 +1250,13 @@ export function SettingsClient({
                         disabled={busyTaxId === tax.id}
                         onClick={() => handleToggleDefaultTax(tax)}
                       >
-                        {tax.is_default ? 'Unset default' : 'Set default'}
+                        {tax.is_default
+                          ? isId
+                            ? 'Hapus bawaan'
+                            : 'Unset default'
+                          : isId
+                            ? 'Jadikan bawaan'
+                            : 'Set default'}
                       </Button>
                       <Button
                         variant="subtle"
@@ -902,12 +1283,12 @@ export function SettingsClient({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Tax name"
+                  label={isId ? 'Nama pajak' : 'Tax name'}
                   value={newTax.name}
                   onChange={(e) =>
                     setNewTax((p) => ({ ...p, name: e.target.value }))
                   }
-                  placeholder="PPN 12% or PPh 23"
+                  placeholder={isId ? 'PPN 12% atau PPh 23' : 'PPN 12% or PPh 23'}
                   required
                 />
                 <Input
@@ -915,7 +1296,7 @@ export function SettingsClient({
                   step="0.01"
                   min={0}
                   max={100}
-                  label="Rate (%)"
+                  label={isId ? 'Tarif (%)' : 'Rate (%)'}
                   value={newTax.rate}
                   onChange={(e) =>
                     setNewTax((p) => ({ ...p, rate: e.target.value }))
@@ -981,13 +1362,15 @@ export function SettingsClient({
                   {t('tabs.account')}
                 </h2>
                 <p className="mt-1 text-[14px] text-[#6b6f7a]">
-                  Personal details and workspace language.
+                  {isId
+                    ? 'Detail pribadi dan bahasa ruang kerja.'
+                    : 'Personal details and workspace language.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Full name"
+                  label={isId ? 'Nama lengkap' : 'Full name'}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Winston Juliand"
@@ -999,15 +1382,17 @@ export function SettingsClient({
               <div className="flex flex-col gap-3 rounded-[16px] border border-[#ececec] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[15px] font-[450] text-[#17191c]">
-                    Interface language
+                    {isId ? 'Bahasa antarmuka' : 'Interface language'}
                   </p>
                   <p className="text-[13px] text-[#6b6f7a]">
-                    Switch Tagihin between English and Bahasa Indonesia.
+                    {isId
+                      ? 'Ganti bahasa Tagihin antara English dan Bahasa Indonesia.'
+                      : 'Switch Tagihin between English and Bahasa Indonesia.'}
                   </p>
                 </div>
                 <div
                   role="group"
-                  aria-label="Language"
+                  aria-label={isId ? 'Bahasa' : 'Language'}
                   className="inline-flex items-center rounded-full bg-[#f2f2f3] p-1"
                 >
                   {(['en', 'id'] as const).map((code) => {
@@ -1042,13 +1427,24 @@ export function SettingsClient({
           {isDemo && (
             <Card variant="peach" padding="md">
               <p className="text-[15px] font-[480] text-[#5d2a1a]">
-                Demo mode is active
+                {isId ? 'Mode demo sedang aktif' : 'Demo mode is active'}
               </p>
               <p className="mt-1 text-[14px] leading-[1.5] text-[#5d2a1a]/85">
-                You are exploring Tagihin with pre-populated Winston Studio data
-                stored locally. Add your Supabase keys in{' '}
-                <code className="font-mono text-[13px]">.env.local</code>{' '}
-                anytime to switch to live Postgres and Auth.
+                {isId ? (
+                  <>
+                    Kamu sedang menjelajahi Tagihin dengan data Winston Studio
+                    yang tersimpan lokal. Tambahkan kunci Supabase di{' '}
+                    <code className="font-mono text-[13px]">.env.local</code>{' '}
+                    kapan saja untuk beralih ke Postgres dan Auth asli.
+                  </>
+                ) : (
+                  <>
+                    You are exploring Tagihin with pre-populated Winston Studio
+                    data stored locally. Add your Supabase keys in{' '}
+                    <code className="font-mono text-[13px]">.env.local</code>{' '}
+                    anytime to switch to live Postgres and Auth.
+                  </>
+                )}
               </p>
             </Card>
           )}
@@ -1140,7 +1536,9 @@ export function SettingsClient({
                   {tNav('signOut')}
                 </p>
                 <p className="text-[13px] text-[#6b6f7a]">
-                  End your current session on this browser.
+                  {isId
+                    ? 'Akhiri sesi aktif kamu di browser ini.'
+                    : 'End your current session on this browser.'}
                 </p>
               </div>
               <Button

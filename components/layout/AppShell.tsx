@@ -41,11 +41,41 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = React.useState(false);
+  const [navigatingTo, setNavigatingTo] = React.useState<string | null>(null);
 
   const demoActive =
     typeof isDemoMode === 'boolean'
       ? isDemoMode
       : !process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  React.useEffect(() => {
+    setNavigatingTo(null);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!navigatingTo) return;
+    const timer = window.setTimeout(() => setNavigatingTo(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [navigatingTo]);
+
+  const handleNavClick = React.useCallback(
+    (href: string, event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+      if (pathname === href) {
+        return;
+      }
+      setNavigatingTo(href);
+    },
+    [pathname]
+  );
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -98,6 +128,18 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-white text-[#17191c]">
+      {/* Subtle Top Route-Transition Progress Pulse */}
+      {navigatingTo && (
+        <div
+          role="progressbar"
+          aria-label="Navigating"
+          aria-busy="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] overflow-hidden bg-[#ececec]/80 dark:bg-white/10"
+        >
+          <div className="h-full w-2/3 animate-pulse rounded-r-full bg-[#17191c] transition-all duration-300 dark:bg-[#f2f2f3]" />
+        </div>
+      )}
+
       {/* Top Bar */}
       <header
         className={cn(
@@ -112,6 +154,8 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <Link
               href="/app/dashboard"
+              prefetch={true}
+              onClick={(e) => handleNavClick('/app/dashboard', e)}
               className="shrink-0"
               aria-label="Tagihin dashboard"
             >
@@ -134,23 +178,29 @@ export function AppShell({
           >
             {navItems.map((item) => {
               const active = item.matches(pathname);
+              const pending = navigatingTo === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
+                  onClick={(e) => handleNavClick(item.href, e)}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'relative py-1 text-[16px] transition-colors',
-                    active
+                    active || pending
                       ? 'font-[450] text-[#17191c]'
                       : 'font-normal text-[#777b86] hover:text-[#17191c]'
                   )}
                 >
                   {item.label}
-                  {active && (
+                  {(active || pending) && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-1 h-[1.5px] rounded-full bg-[#17191c]"
+                      className={cn(
+                        'absolute inset-x-0 -bottom-1 h-[1.5px] rounded-full bg-[#17191c]',
+                        pending && !active && 'opacity-50 animate-pulse'
+                      )}
                     />
                   )}
                 </Link>
@@ -164,6 +214,8 @@ export function AppShell({
 
             <Link
               href="/app/invoices/new"
+              prefetch={true}
+              onClick={(e) => handleNavClick('/app/invoices/new', e)}
               className={buttonStyles({
                 variant: 'primary',
                 size: 'sm',
@@ -209,6 +261,8 @@ export function AppShell({
                     <DropdownMenu.Item asChild>
                       <Link
                         href="/app/settings"
+                        prefetch={true}
+                        onClick={(e) => handleNavClick('/app/settings', e)}
                         className="flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] focus:bg-[#f2f2f3]"
                       >
                         <Sliders className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
@@ -265,21 +319,24 @@ export function AppShell({
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.matches(pathname);
+            const pending = navigatingTo === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
+                onClick={(e) => handleNavClick(item.href, e)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[12px] transition-colors',
-                  active
+                  'flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[12px] transition-colors active:scale-[0.97]',
+                  active || pending
                     ? 'font-[450] text-[#17191c]'
                     : 'font-normal text-[#6b6f7a]'
                 )}
               >
                 <Icon
                   className="h-5 w-5"
-                  strokeWidth={active ? 1.85 : 1.5}
+                  strokeWidth={active || pending ? 1.85 : 1.5}
                 />
                 <span className="truncate">{item.label}</span>
               </Link>

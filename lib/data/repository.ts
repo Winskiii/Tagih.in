@@ -1,6 +1,7 @@
 import 'server-only';
 
 import crypto from 'node:crypto';
+import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isDemoMode } from '@/lib/env';
 import {
@@ -263,6 +264,89 @@ export interface ApplyOnlinePaymentInput {
 // ---------------------------------------------------------------------------
 // Internal Helpers
 // ---------------------------------------------------------------------------
+
+const withRequestCache = <T extends (...args: never[]) => unknown>(fn: T): T =>
+  typeof cache === 'function' ? cache(fn) : fn;
+
+function normalizeNullableText(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeCountryCode(value: string | null | undefined): string {
+  const cleaned = (value ?? '').trim().toUpperCase();
+  return cleaned.length === 2 ? cleaned : 'ID';
+}
+
+function normalizeInvoicePrefix(value: string | null | undefined): string {
+  const cleaned = (value ?? '').trim().toUpperCase();
+  return cleaned.length > 0 ? cleaned : 'INV';
+}
+
+function normalizeBusinessPatch(
+  fields: Omit<UpdateBusinessProfileInput, 'full_name' | 'locale'>
+): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+
+  if (fields.name !== undefined) {
+    const trimmed = fields.name.trim();
+    if (trimmed) patch.name = trimmed;
+  }
+  if (fields.legal_name !== undefined) {
+    patch.legal_name = normalizeNullableText(fields.legal_name);
+  }
+  if (fields.email !== undefined) {
+    patch.email = normalizeNullableText(fields.email);
+  }
+  if (fields.phone !== undefined) {
+    patch.phone = normalizeNullableText(fields.phone);
+  }
+  if (fields.address_line1 !== undefined) {
+    patch.address_line1 = normalizeNullableText(fields.address_line1);
+  }
+  if (fields.address_line2 !== undefined) {
+    patch.address_line2 = normalizeNullableText(fields.address_line2);
+  }
+  if (fields.city !== undefined) {
+    patch.city = normalizeNullableText(fields.city);
+  }
+  if (fields.province !== undefined) {
+    patch.province = normalizeNullableText(fields.province);
+  }
+  if (fields.postal_code !== undefined) {
+    patch.postal_code = normalizeNullableText(fields.postal_code);
+  }
+  if (fields.country !== undefined) {
+    patch.country = normalizeCountryCode(fields.country);
+  }
+  if (fields.npwp !== undefined) {
+    patch.npwp = normalizeNullableText(fields.npwp);
+  }
+  if (fields.logo_path !== undefined) {
+    patch.logo_path = normalizeNullableText(fields.logo_path);
+  }
+  if (fields.default_currency !== undefined) {
+    patch.default_currency = fields.default_currency;
+  }
+  if (fields.payment_terms_days !== undefined) {
+    patch.payment_terms_days = fields.payment_terms_days;
+  }
+  if (fields.invoice_prefix !== undefined) {
+    patch.invoice_prefix = normalizeInvoicePrefix(fields.invoice_prefix);
+  }
+  if (fields.default_notes !== undefined) {
+    patch.default_notes = normalizeNullableText(fields.default_notes);
+  }
+  if (fields.default_terms !== undefined) {
+    patch.default_terms = normalizeNullableText(fields.default_terms);
+  }
+  if (fields.online_payments_enabled !== undefined) {
+    patch.online_payments_enabled = Boolean(fields.online_payments_enabled);
+  }
+
+  return patch;
+}
 
 const MONTH_SHORT_LABELS = [
   'Jan',
@@ -666,7 +750,8 @@ function computeClientTotals(
 async function hydrateSupabaseInvoices(
   client: SupabaseClient,
   rawInvoices: Record<string, unknown>[],
-  business: Business
+  business: Business,
+  prefetchedBankAccounts?: BankAccount[]
 ): Promise<InvoiceWithRelations[]> {
   if (rawInvoices.length === 0) return [];
 
@@ -677,7 +762,9 @@ async function hydrateSupabaseInvoices(
   const [clientsRes, banksRes, itemsRes, taxesRes, paymentsRes, linksRes, eventsRes] =
     await Promise.all([
       client.from('clients').select('*').in('id', clientIds),
-      client.from('bank_accounts').select('*').eq('business_id', business.id),
+      prefetchedBankAccounts
+        ? Promise.resolve({ data: prefetchedBankAccounts, error: null })
+        : client.from('bank_accounts').select('*').eq('business_id', business.id),
       client
         .from('invoice_items')
         .select('*')
@@ -790,6 +877,112 @@ async function hydrateSupabaseInvoices(
 // 1. Active Context, Profile, Business, Bank Accounts & Tax Rates
 // ---------------------------------------------------------------------------
 
+const loadSupabaseActiveContext = withRequestCache(
+  async (): Promise<ActiveContext> => {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      throw new Error('Unauthorized');
+    }
+
+    const [profileRes, businessRes] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      supabase.from('businesses').select('*').eq('owner_id', user.id).maybeSingle(),
+    ]);
+
+    const nowIso = new Date().toISOString();
+    let profile: Profile;
+    if (profileRes.data) {
+      const profileRow = profileRes.data;
+      profile = {
+        id: String(profileRow.id),
+        email: user.email ?? '',
+        full_name: (profileRow.full_name as string | null) ?? null,
+        avatar_url: (profileRow.avatar_url as string | null) ?? null,
+        locale: (profileRow.locale === 'id' ? 'id' : 'en') as Locale,
+        created_at: String(profileRow.created_at),
+        updated_at: String(profileRow.updated_at),
+      };
+    } else {
+      const { data: insertedProfile, error: profileErr } = await supabase
+        .from('profiles')
+        .insert({
+          id: user.id,
+          full_name: normalizeNullableText(
+            (user.user_metadata?.full_name as string | undefined) ?? null
+          ),
+          avatar_url: normalizeNullableText(
+            (user.user_metadata?.avatar_url as string | undefined) ?? null
+          ),
+          locale: 'en',
+        })
+        .select('*')
+        .single();
+      if (profileErr || !insertedProfile) {
+        throw new Error(profileErr?.message ?? 'Failed to initialize profile');
+      }
+      profile = {
+        id: String(insertedProfile.id),
+        email: user.email ?? '',
+        full_name: (insertedProfile.full_name as string | null) ?? null,
+        avatar_url: (insertedProfile.avatar_url as string | null) ?? null,
+        locale: (insertedProfile.locale === 'id' ? 'id' : 'en') as Locale,
+        created_at: String(insertedProfile.created_at ?? nowIso),
+        updated_at: String(insertedProfile.updated_at ?? nowIso),
+      };
+    }
+
+    let businessRow = businessRes.data;
+    if (!businessRow) {
+      const starterName = profile.full_name ? `${profile.full_name} Studio` : 'My Business';
+      const { data: createdBiz, error: bizErr } = await supabase
+        .from('businesses')
+        .insert({
+          owner_id: user.id,
+          name: starterName,
+          email: normalizeNullableText(user.email ?? null),
+        })
+        .select('*')
+        .single();
+      if (bizErr || !createdBiz) {
+        throw new Error(bizErr?.message ?? 'Failed to initialize business');
+      }
+      businessRow = createdBiz;
+    }
+
+    const business = normalizeBusinessRow(businessRow as Record<string, unknown>);
+
+    const [banksRes, taxesRes] = await Promise.all([
+      supabase
+        .from('bank_accounts')
+        .select('*')
+        .eq('business_id', business.id)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('tax_rates')
+        .select('*')
+        .eq('business_id', business.id)
+        .is('archived_at', null)
+        .order('created_at', { ascending: true }),
+    ]);
+
+    return {
+      profile,
+      business,
+      bankAccounts: (banksRes.data ?? []) as BankAccount[],
+      taxRates: (taxesRes.data ?? []).map((r) =>
+        normalizeTaxRateRow(r as Record<string, unknown>)
+      ),
+      isDemo: false,
+    };
+  }
+);
+
 export async function getActiveContext(): Promise<ActiveContext> {
   if (isDemoMode()) {
     const db = readDemoStore();
@@ -802,106 +995,7 @@ export async function getActiveContext(): Promise<ActiveContext> {
     };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error('Unauthorized');
-  }
-
-  const { data: profileRow } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  const nowIso = new Date().toISOString();
-  let profile: Profile;
-  if (profileRow) {
-    profile = {
-      id: String(profileRow.id),
-      email: user.email ?? '',
-      full_name: (profileRow.full_name as string | null) ?? null,
-      avatar_url: (profileRow.avatar_url as string | null) ?? null,
-      locale: (profileRow.locale === 'id' ? 'id' : 'en') as Locale,
-      created_at: String(profileRow.created_at),
-      updated_at: String(profileRow.updated_at),
-    };
-  } else {
-    const { data: insertedProfile, error: profileErr } = await supabase
-      .from('profiles')
-      .insert({
-        id: user.id,
-        full_name: (user.user_metadata?.full_name as string | undefined) ?? null,
-        avatar_url: (user.user_metadata?.avatar_url as string | undefined) ?? null,
-        locale: 'en',
-      })
-      .select('*')
-      .single();
-    if (profileErr || !insertedProfile) {
-      throw new Error(profileErr?.message ?? 'Failed to initialize profile');
-    }
-    profile = {
-      id: String(insertedProfile.id),
-      email: user.email ?? '',
-      full_name: (insertedProfile.full_name as string | null) ?? null,
-      avatar_url: (insertedProfile.avatar_url as string | null) ?? null,
-      locale: (insertedProfile.locale === 'id' ? 'id' : 'en') as Locale,
-      created_at: String(insertedProfile.created_at ?? nowIso),
-      updated_at: String(insertedProfile.updated_at ?? nowIso),
-    };
-  }
-
-  let { data: businessRow } = await supabase
-    .from('businesses')
-    .select('*')
-    .eq('owner_id', user.id)
-    .maybeSingle();
-
-  if (!businessRow) {
-    const starterName = profile.full_name ? `${profile.full_name} Studio` : 'My Business';
-    const { data: createdBiz, error: bizErr } = await supabase
-      .from('businesses')
-      .insert({
-        owner_id: user.id,
-        name: starterName,
-        email: user.email ?? null,
-      })
-      .select('*')
-      .single();
-    if (bizErr || !createdBiz) {
-      throw new Error(bizErr?.message ?? 'Failed to initialize business');
-    }
-    businessRow = createdBiz;
-  }
-
-  const business = normalizeBusinessRow(businessRow as Record<string, unknown>);
-
-  const [banksRes, taxesRes] = await Promise.all([
-    supabase
-      .from('bank_accounts')
-      .select('*')
-      .eq('business_id', business.id)
-      .order('is_default', { ascending: false })
-      .order('created_at', { ascending: true }),
-    supabase
-      .from('tax_rates')
-      .select('*')
-      .eq('business_id', business.id)
-      .is('archived_at', null)
-      .order('created_at', { ascending: true }),
-  ]);
-
-  return {
-    profile,
-    business,
-    bankAccounts: (banksRes.data ?? []) as BankAccount[],
-    taxRates: (taxesRes.data ?? []).map((r) => normalizeTaxRateRow(r as Record<string, unknown>)),
-    isDemo: false,
-  };
+  return loadSupabaseActiveContext();
 }
 
 export async function getBusinessProfile(): Promise<ActiveContext> {
@@ -911,50 +1005,68 @@ export async function getBusinessProfile(): Promise<ActiveContext> {
 export async function updateBusinessProfile(
   input: UpdateBusinessProfileInput
 ): Promise<Business> {
-  const { full_name, locale, ...businessFields } = input;
+  const { full_name, locale, ...rawBusinessFields } = input;
+  const businessPatch = normalizeBusinessPatch(rawBusinessFields);
+  const normalizedFullName =
+    full_name !== undefined ? normalizeNullableText(full_name) : undefined;
 
   if (isDemoMode()) {
     return mutateDemoStore((db) => {
       const nowIso = new Date().toISOString();
-      if (full_name !== undefined) {
-        db.profile.full_name = full_name;
+      if (normalizedFullName !== undefined) {
+        db.profile.full_name = normalizedFullName;
         db.profile.updated_at = nowIso;
       }
       if (locale !== undefined) {
         db.profile.locale = locale;
         db.profile.updated_at = nowIso;
       }
-      Object.assign(db.business, businessFields, { updated_at: nowIso });
+      Object.assign(db.business, businessPatch, { updated_at: nowIso });
       return db.business;
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
-  if (full_name !== undefined || locale !== undefined) {
-    const profilePatch: Record<string, unknown> = {};
-    if (full_name !== undefined) profilePatch.full_name = full_name;
-    if (locale !== undefined) profilePatch.locale = locale;
-    await supabase.from('profiles').update(profilePatch).eq('id', ctx.profile.id);
+  const hasProfileUpdate = normalizedFullName !== undefined || locale !== undefined;
+  const hasBusinessUpdate = Object.keys(businessPatch).length > 0;
+
+  const profilePatch: Record<string, unknown> = {};
+  if (normalizedFullName !== undefined) profilePatch.full_name = normalizedFullName;
+  if (locale !== undefined) profilePatch.locale = locale;
+
+  const [profileUpdateRes, businessUpdateRes] = await Promise.all([
+    hasProfileUpdate
+      ? supabase.from('profiles').update(profilePatch).eq('id', ctx.profile.id)
+      : Promise.resolve({ error: null }),
+    hasBusinessUpdate
+      ? supabase
+          .from('businesses')
+          .update(businessPatch)
+          .eq('id', ctx.business.id)
+          .select('*')
+          .single()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+
+  if (profileUpdateRes.error) {
+    throw new Error(profileUpdateRes.error.message);
   }
 
-  if (Object.keys(businessFields).length === 0) {
+  if (!hasBusinessUpdate) {
     return ctx.business;
   }
 
-  const { data, error } = await supabase
-    .from('businesses')
-    .update(businessFields)
-    .eq('id', ctx.business.id)
-    .select('*')
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message ?? 'Failed to update business profile');
+  if (businessUpdateRes.error || !businessUpdateRes.data) {
+    throw new Error(
+      businessUpdateRes.error?.message ?? 'Failed to update business profile'
+    );
   }
 
-  return normalizeBusinessRow(data as Record<string, unknown>);
+  return normalizeBusinessRow(businessUpdateRes.data as Record<string, unknown>);
 }
 
 export async function completeOnboarding(
@@ -972,29 +1084,32 @@ export async function completeOnboarding(
         }
       : null);
 
+  const businessPatch = normalizeBusinessPatch({
+    name: businessName || undefined,
+    legal_name: input.legal_name,
+    email: input.email,
+    phone: input.phone,
+    address_line1: input.address_line1,
+    address_line2: input.address_line2,
+    city: input.city,
+    province: input.province,
+    postal_code: input.postal_code,
+    country: input.country,
+    npwp: input.npwp,
+    default_currency: input.default_currency,
+    payment_terms_days: input.payment_terms_days,
+    invoice_prefix: input.invoice_prefix,
+    default_notes: input.default_notes,
+    default_terms: input.default_terms,
+    online_payments_enabled: input.online_payments_enabled,
+  });
+
   if (isDemoMode()) {
     return mutateDemoStore((db) => {
-      if (businessName) db.business.name = businessName;
-      if (input.legal_name !== undefined) db.business.legal_name = input.legal_name;
-      if (input.email !== undefined) db.business.email = input.email;
-      if (input.phone !== undefined) db.business.phone = input.phone;
-      if (input.address_line1 !== undefined) db.business.address_line1 = input.address_line1;
-      if (input.address_line2 !== undefined) db.business.address_line2 = input.address_line2;
-      if (input.city !== undefined) db.business.city = input.city;
-      if (input.province !== undefined) db.business.province = input.province;
-      if (input.postal_code !== undefined) db.business.postal_code = input.postal_code;
-      if (input.country !== undefined) db.business.country = input.country;
-      if (input.npwp !== undefined) db.business.npwp = input.npwp;
-      if (input.default_currency !== undefined) db.business.default_currency = input.default_currency;
-      if (input.payment_terms_days !== undefined) db.business.payment_terms_days = input.payment_terms_days;
-      if (input.invoice_prefix !== undefined) db.business.invoice_prefix = input.invoice_prefix;
-      if (input.default_notes !== undefined) db.business.default_notes = input.default_notes;
-      if (input.default_terms !== undefined) db.business.default_terms = input.default_terms;
-      if (input.online_payments_enabled !== undefined) {
-        db.business.online_payments_enabled = input.online_payments_enabled;
-      }
-      db.business.onboarding_completed_at = nowIso;
-      db.business.updated_at = nowIso;
+      Object.assign(db.business, businessPatch, {
+        onboarding_completed_at: nowIso,
+        updated_at: nowIso,
+      });
 
       if (resolvedBank && resolvedBank.bank_name.trim() && resolvedBank.account_number.trim()) {
         db.bank_accounts.forEach((b) => {
@@ -1022,31 +1137,15 @@ export async function completeOnboarding(
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   const patch: Record<string, unknown> = {
+    ...businessPatch,
     onboarding_completed_at: nowIso,
   };
-  if (businessName) patch.name = businessName;
-  if (input.legal_name !== undefined) patch.legal_name = input.legal_name;
-  if (input.email !== undefined) patch.email = input.email;
-  if (input.phone !== undefined) patch.phone = input.phone;
-  if (input.address_line1 !== undefined) patch.address_line1 = input.address_line1;
-  if (input.address_line2 !== undefined) patch.address_line2 = input.address_line2;
-  if (input.city !== undefined) patch.city = input.city;
-  if (input.province !== undefined) patch.province = input.province;
-  if (input.postal_code !== undefined) patch.postal_code = input.postal_code;
-  if (input.country !== undefined) patch.country = input.country;
-  if (input.npwp !== undefined) patch.npwp = input.npwp;
-  if (input.default_currency !== undefined) patch.default_currency = input.default_currency;
-  if (input.payment_terms_days !== undefined) patch.payment_terms_days = input.payment_terms_days;
-  if (input.invoice_prefix !== undefined) patch.invoice_prefix = input.invoice_prefix;
-  if (input.default_notes !== undefined) patch.default_notes = input.default_notes;
-  if (input.default_terms !== undefined) patch.default_terms = input.default_terms;
-  if (input.online_payments_enabled !== undefined) {
-    patch.online_payments_enabled = input.online_payments_enabled;
-  }
 
   const { data, error } = await supabase
     .from('businesses')
@@ -1059,32 +1158,63 @@ export async function completeOnboarding(
     throw new Error(error?.message ?? 'Failed to complete onboarding');
   }
 
+  const followUps: Promise<unknown>[] = [];
+
   if (resolvedBank && resolvedBank.bank_name.trim() && resolvedBank.account_number.trim()) {
-    await createBankAccount({
-      bank_name: resolvedBank.bank_name.trim(),
-      account_name: resolvedBank.account_name.trim(),
-      account_number: resolvedBank.account_number.trim(),
-      is_default: true,
-    });
+    followUps.push(
+      createBankAccount({
+        bank_name: resolvedBank.bank_name.trim(),
+        account_name: resolvedBank.account_name.trim(),
+        account_number: resolvedBank.account_number.trim(),
+        is_default: true,
+      })
+    );
   }
 
   if (ctx.taxRates.length === 0) {
-    await supabase.from('tax_rates').insert([
-      {
-        business_id: ctx.business.id,
-        name: 'PPN 11%',
-        rate: 11,
-        is_withholding: false,
-        is_default: input.apply_default_ppn ?? true,
-      },
-      {
-        business_id: ctx.business.id,
-        name: 'PPh 23',
-        rate: 2,
-        is_withholding: true,
-        is_default: false,
-      },
-    ]);
+    followUps.push(
+      (async () => {
+        const { error: taxErr } = await supabase.from('tax_rates').insert([
+          {
+            business_id: ctx.business.id,
+            name: 'PPN 11%',
+            rate: 11,
+            is_withholding: false,
+            is_default: input.apply_default_ppn ?? true,
+          },
+          {
+            business_id: ctx.business.id,
+            name: 'PPh 23',
+            rate: 2,
+            is_withholding: true,
+            is_default: false,
+          },
+        ]);
+        if (taxErr) {
+          throw new Error(taxErr.message);
+        }
+      })()
+    );
+  } else if (input.apply_default_ppn !== undefined) {
+    const ppn = ctx.taxRates.find((t) => !t.archived_at && !t.is_withholding && t.rate === 11);
+    if (ppn) {
+      followUps.push(
+        (async () => {
+          const { error: taxErr } = await supabase
+            .from('tax_rates')
+            .update({ is_default: Boolean(input.apply_default_ppn) })
+            .eq('id', ppn.id)
+            .eq('business_id', ctx.business.id);
+          if (taxErr) {
+            throw new Error(taxErr.message);
+          }
+        })()
+      );
+    }
+  }
+
+  if (followUps.length > 0) {
+    await Promise.all(followUps);
   }
 
   return normalizeBusinessRow(data as Record<string, unknown>);
@@ -1115,15 +1245,21 @@ export async function createBankAccount(
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
   const makeDefault = input.is_default ?? ctx.bankAccounts.length === 0;
 
   if (makeDefault) {
-    await supabase
+    const { error: unsetError } = await supabase
       .from('bank_accounts')
       .update({ is_default: false })
-      .eq('business_id', ctx.business.id);
+      .eq('business_id', ctx.business.id)
+      .eq('is_default', true);
+    if (unsetError) {
+      throw new Error(unsetError.message);
+    }
   }
 
   const { data, error } = await supabase
@@ -1145,6 +1281,61 @@ export async function createBankAccount(
   return data as BankAccount;
 }
 
+export async function setDefaultBankAccount(id: string): Promise<void> {
+  if (isDemoMode()) {
+    mutateDemoStore((db) => {
+      const exists = db.bank_accounts.some((b) => b.id === id);
+      if (!exists) throw new Error('Bank account not found.');
+      db.bank_accounts.forEach((b) => {
+        b.is_default = b.id === id;
+      });
+    });
+    return;
+  }
+
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
+
+  const { data: target, error: findErr } = await supabase
+    .from('bank_accounts')
+    .select('id, is_default')
+    .eq('id', id)
+    .eq('business_id', ctx.business.id)
+    .maybeSingle();
+
+  if (findErr) {
+    throw new Error(findErr.message);
+  }
+  if (!target) {
+    throw new Error('Bank account not found.');
+  }
+  if (target.is_default) {
+    return;
+  }
+
+  const { error: unsetErr } = await supabase
+    .from('bank_accounts')
+    .update({ is_default: false })
+    .eq('business_id', ctx.business.id)
+    .eq('is_default', true);
+
+  if (unsetErr) {
+    throw new Error(unsetErr.message);
+  }
+
+  const { error: setErr } = await supabase
+    .from('bank_accounts')
+    .update({ is_default: true })
+    .eq('id', id)
+    .eq('business_id', ctx.business.id);
+
+  if (setErr) {
+    throw new Error(setErr.message);
+  }
+}
+
 export async function deleteBankAccount(id: string): Promise<void> {
   if (isDemoMode()) {
     mutateDemoStore((db) => {
@@ -1163,16 +1354,38 @@ export async function deleteBankAccount(id: string): Promise<void> {
     return;
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
+  const { data: deleted, error } = await supabase
     .from('bank_accounts')
     .delete()
     .eq('id', id)
-    .eq('business_id', ctx.business.id);
+    .eq('business_id', ctx.business.id)
+    .select('id, is_default')
+    .maybeSingle();
 
   if (error) {
     throw new Error(error.message);
+  }
+
+  if (deleted?.is_default) {
+    const { data: nextDefault } = await supabase
+      .from('bank_accounts')
+      .select('id')
+      .eq('business_id', ctx.business.id)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (nextDefault?.id) {
+      await supabase
+        .from('bank_accounts')
+        .update({ is_default: true })
+        .eq('id', nextDefault.id)
+        .eq('business_id', ctx.business.id);
+    }
   }
 }
 
@@ -1194,8 +1407,10 @@ export async function createTaxRate(input: CreateTaxRateInput): Promise<TaxRate>
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
   const { data, error } = await supabase
     .from('tax_rates')
     .insert({
@@ -1215,6 +1430,40 @@ export async function createTaxRate(input: CreateTaxRateInput): Promise<TaxRate>
   return normalizeTaxRateRow(data as Record<string, unknown>);
 }
 
+export async function toggleDefaultTaxRate(
+  id: string,
+  isDefault: boolean
+): Promise<void> {
+  if (isDemoMode()) {
+    mutateDemoStore((db) => {
+      const target = db.tax_rates.find((t) => t.id === id && !t.archived_at);
+      if (!target) throw new Error('Tax rate not found.');
+      target.is_default = Boolean(isDefault);
+    });
+    return;
+  }
+
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
+  const { data, error } = await supabase
+    .from('tax_rates')
+    .update({ is_default: Boolean(isDefault) })
+    .eq('id', id)
+    .eq('business_id', ctx.business.id)
+    .is('archived_at', null)
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!data) {
+    throw new Error('Tax rate not found.');
+  }
+}
+
 export async function deleteTaxRate(id: string): Promise<void> {
   const nowIso = new Date().toISOString();
 
@@ -1229,8 +1478,10 @@ export async function deleteTaxRate(id: string): Promise<void> {
     return;
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
   const { error } = await supabase
     .from('tax_rates')
     .update({ archived_at: nowIso, is_default: false })
@@ -1266,8 +1517,10 @@ export async function listClients(
       .sort((a, b) => (a.company ?? a.name).localeCompare(b.company ?? b.name));
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   let clientQuery = supabase
     .from('clients')
@@ -1331,8 +1584,10 @@ export async function getClientById(
     };
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   const [clientRes, invoicesRes] = await Promise.all([
     supabase
@@ -1364,6 +1619,9 @@ export async function getClientById(
 
 export async function createClient(input: CreateClientInput): Promise<Client> {
   const nowIso = new Date().toISOString();
+  const cleanCcEmails = (input.cc_emails ?? [])
+    .map((e) => e.trim())
+    .filter((e) => e.length > 0);
 
   if (isDemoMode()) {
     return mutateDemoStore((db) => {
@@ -1371,15 +1629,15 @@ export async function createClient(input: CreateClientInput): Promise<Client> {
         id: crypto.randomUUID(),
         business_id: db.business.id,
         name: input.name.trim(),
-        company: input.company?.trim() || null,
-        email: input.email?.trim() || null,
-        cc_emails: input.cc_emails ?? [],
-        phone: input.phone?.trim() || null,
-        address: input.address?.trim() || null,
-        npwp: input.npwp?.trim() || null,
+        company: normalizeNullableText(input.company),
+        email: normalizeNullableText(input.email),
+        cc_emails: cleanCcEmails,
+        phone: normalizeNullableText(input.phone),
+        address: normalizeNullableText(input.address),
+        npwp: normalizeNullableText(input.npwp),
         currency: input.currency ?? null,
         locale: input.locale ?? 'en',
-        notes: input.notes?.trim() || null,
+        notes: normalizeNullableText(input.notes),
         archived_at: null,
         created_at: nowIso,
         updated_at: nowIso,
@@ -1389,23 +1647,25 @@ export async function createClient(input: CreateClientInput): Promise<Client> {
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   const { data, error } = await supabase
     .from('clients')
     .insert({
       business_id: ctx.business.id,
       name: input.name.trim(),
-      company: input.company?.trim() || null,
-      email: input.email?.trim() || null,
-      cc_emails: input.cc_emails ?? [],
-      phone: input.phone?.trim() || null,
-      address: input.address?.trim() || null,
-      npwp: input.npwp?.trim() || null,
+      company: normalizeNullableText(input.company),
+      email: normalizeNullableText(input.email),
+      cc_emails: cleanCcEmails,
+      phone: normalizeNullableText(input.phone),
+      address: normalizeNullableText(input.address),
+      npwp: normalizeNullableText(input.npwp),
       currency: input.currency ?? null,
       locale: input.locale ?? 'en',
-      notes: input.notes?.trim() || null,
+      notes: normalizeNullableText(input.notes),
     })
     .select('*')
     .single();
@@ -1422,6 +1682,10 @@ export async function updateClient(
   input: UpdateClientInput
 ): Promise<Client> {
   const nowIso = new Date().toISOString();
+  const cleanCcEmails =
+    input.cc_emails !== undefined
+      ? input.cc_emails.map((e) => e.trim()).filter((e) => e.length > 0)
+      : undefined;
 
   if (isDemoMode()) {
     return mutateDemoStore((db) => {
@@ -1429,35 +1693,37 @@ export async function updateClient(
       if (!client) throw new Error('Client not found');
 
       if (input.name !== undefined) client.name = input.name.trim();
-      if (input.company !== undefined) client.company = input.company?.trim() || null;
-      if (input.email !== undefined) client.email = input.email?.trim() || null;
-      if (input.cc_emails !== undefined) client.cc_emails = input.cc_emails;
-      if (input.phone !== undefined) client.phone = input.phone?.trim() || null;
-      if (input.address !== undefined) client.address = input.address?.trim() || null;
-      if (input.npwp !== undefined) client.npwp = input.npwp?.trim() || null;
+      if (input.company !== undefined) client.company = normalizeNullableText(input.company);
+      if (input.email !== undefined) client.email = normalizeNullableText(input.email);
+      if (cleanCcEmails !== undefined) client.cc_emails = cleanCcEmails;
+      if (input.phone !== undefined) client.phone = normalizeNullableText(input.phone);
+      if (input.address !== undefined) client.address = normalizeNullableText(input.address);
+      if (input.npwp !== undefined) client.npwp = normalizeNullableText(input.npwp);
       if (input.currency !== undefined) client.currency = input.currency;
       if (input.locale !== undefined) client.locale = input.locale;
-      if (input.notes !== undefined) client.notes = input.notes?.trim() || null;
+      if (input.notes !== undefined) client.notes = normalizeNullableText(input.notes);
       client.updated_at = nowIso;
 
       return client;
     });
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   const patch: Record<string, unknown> = {};
   if (input.name !== undefined) patch.name = input.name.trim();
-  if (input.company !== undefined) patch.company = input.company?.trim() || null;
-  if (input.email !== undefined) patch.email = input.email?.trim() || null;
-  if (input.cc_emails !== undefined) patch.cc_emails = input.cc_emails;
-  if (input.phone !== undefined) patch.phone = input.phone?.trim() || null;
-  if (input.address !== undefined) patch.address = input.address?.trim() || null;
-  if (input.npwp !== undefined) patch.npwp = input.npwp?.trim() || null;
+  if (input.company !== undefined) patch.company = normalizeNullableText(input.company);
+  if (input.email !== undefined) patch.email = normalizeNullableText(input.email);
+  if (cleanCcEmails !== undefined) patch.cc_emails = cleanCcEmails;
+  if (input.phone !== undefined) patch.phone = normalizeNullableText(input.phone);
+  if (input.address !== undefined) patch.address = normalizeNullableText(input.address);
+  if (input.npwp !== undefined) patch.npwp = normalizeNullableText(input.npwp);
   if (input.currency !== undefined) patch.currency = input.currency;
   if (input.locale !== undefined) patch.locale = input.locale;
-  if (input.notes !== undefined) patch.notes = input.notes?.trim() || null;
+  if (input.notes !== undefined) patch.notes = normalizeNullableText(input.notes);
 
   const { data, error } = await supabase
     .from('clients')
@@ -1524,8 +1790,10 @@ export async function listInvoices(
           b.created_at.localeCompare(a.created_at)
       );
   } else {
-    const ctx = await getActiveContext();
-    const supabase = await createSupabaseServerClient();
+    const [ctx, supabase] = await Promise.all([
+      getActiveContext(),
+      createSupabaseServerClient(),
+    ]);
 
     let query = supabase
       .from('invoices')
@@ -1549,7 +1817,8 @@ export async function listInvoices(
     hydrated = await hydrateSupabaseInvoices(
       supabase,
       (data ?? []) as Record<string, unknown>[],
-      ctx.business
+      ctx.business,
+      ctx.bankAccounts
     );
   }
 
@@ -1598,8 +1867,10 @@ export async function getInvoiceById(
     return inv ? hydrateDemoInvoice(db, inv) : null;
   }
 
-  const ctx = await getActiveContext();
-  const supabase = await createSupabaseServerClient();
+  const [ctx, supabase] = await Promise.all([
+    getActiveContext(),
+    createSupabaseServerClient(),
+  ]);
 
   const { data } = await supabase
     .from('invoices')
@@ -1613,7 +1884,8 @@ export async function getInvoiceById(
   const [hydrated] = await hydrateSupabaseInvoices(
     supabase,
     [data as Record<string, unknown>],
-    ctx.business
+    ctx.business,
+    ctx.bankAccounts
   );
   return hydrated ?? null;
 }
@@ -1661,34 +1933,44 @@ export async function getPublicInvoiceByToken(
   const invoiceId = String(invRow.id);
   const businessId = String(invRow.business_id);
 
-  if (options.recordView !== false && invRow.status === 'sent') {
-    const nowIso = new Date().toISOString();
-    await admin
-      .from('invoices')
-      .update({
-        status: 'viewed',
-        viewed_at: invRow.viewed_at ?? nowIso,
-      })
-      .eq('id', invoiceId)
-      .eq('status', 'sent');
+  const shouldRecordView =
+    options.recordView !== false && invRow.status === 'sent';
+  const nowIso = new Date().toISOString();
 
-    await admin.from('invoice_events').insert({
-      business_id: businessId,
-      invoice_id: invoiceId,
-      type: 'viewed',
-      actor_id: null,
-      metadata: {},
-    });
-
-    invRow.status = 'viewed';
-    invRow.viewed_at = invRow.viewed_at ?? nowIso;
-  }
-
-  const { data: bizRow } = await admin
+  const bizQuery = admin
     .from('businesses')
     .select('*')
     .eq('id', businessId)
     .single();
+
+  let bizRow: Record<string, unknown> | null = null;
+  if (shouldRecordView) {
+    const [, , bizRes] = await Promise.all([
+      admin
+        .from('invoices')
+        .update({
+          status: 'viewed',
+          viewed_at: invRow.viewed_at ?? nowIso,
+        })
+        .eq('id', invoiceId)
+        .eq('status', 'sent'),
+      admin.from('invoice_events').insert({
+        business_id: businessId,
+        invoice_id: invoiceId,
+        type: 'viewed',
+        actor_id: null,
+        metadata: {},
+      }),
+      bizQuery,
+    ]);
+
+    invRow.status = 'viewed';
+    invRow.viewed_at = invRow.viewed_at ?? nowIso;
+    bizRow = (bizRes.data as Record<string, unknown> | null) ?? null;
+  } else {
+    const { data } = await bizQuery;
+    bizRow = (data as Record<string, unknown> | null) ?? null;
+  }
 
   if (!bizRow) return null;
 
@@ -1860,42 +2142,43 @@ export async function createInvoice(
 
   const invoiceId = String(insertedInv.id);
 
-  if (itemsInput.length > 0) {
-    const { error: itemsErr } = await supabase.from('invoice_items').insert(
-      itemsInput.map((it, idx) => ({
-        invoice_id: invoiceId,
-        position: idx,
-        description: it.description.trim(),
-        quantity: it.quantity,
-        unit: it.unit?.trim() || null,
-        unit_price: it.unit_price,
-        amount: totals.item_amounts[idx],
-      }))
-    );
-    if (itemsErr) throw new Error(itemsErr.message);
-  }
+  const [itemsRes, taxesRes] = await Promise.all([
+    itemsInput.length > 0
+      ? supabase.from('invoice_items').insert(
+          itemsInput.map((it, idx) => ({
+            invoice_id: invoiceId,
+            position: idx,
+            description: it.description.trim(),
+            quantity: it.quantity,
+            unit: it.unit?.trim() || null,
+            unit_price: it.unit_price,
+            amount: totals.item_amounts[idx],
+          }))
+        )
+      : Promise.resolve({ error: null }),
+    taxesInput.length > 0
+      ? supabase.from('invoice_taxes').insert(
+          taxesInput.map((tx, idx) => ({
+            invoice_id: invoiceId,
+            tax_rate_id: tx.tax_rate_id ?? null,
+            name: tx.name.trim(),
+            rate: tx.rate,
+            is_withholding: tx.is_withholding,
+            amount: totals.tax_amounts[idx],
+          }))
+        )
+      : Promise.resolve({ error: null }),
+    supabase.from('invoice_events').insert({
+      business_id: ctx.business.id,
+      invoice_id: invoiceId,
+      type: 'created',
+      actor_id: ctx.profile.id,
+      metadata: { number },
+    }),
+  ]);
 
-  if (taxesInput.length > 0) {
-    const { error: taxesErr } = await supabase.from('invoice_taxes').insert(
-      taxesInput.map((tx, idx) => ({
-        invoice_id: invoiceId,
-        tax_rate_id: tx.tax_rate_id ?? null,
-        name: tx.name.trim(),
-        rate: tx.rate,
-        is_withholding: tx.is_withholding,
-        amount: totals.tax_amounts[idx],
-      }))
-    );
-    if (taxesErr) throw new Error(taxesErr.message);
-  }
-
-  await supabase.from('invoice_events').insert({
-    business_id: ctx.business.id,
-    invoice_id: invoiceId,
-    type: 'created',
-    actor_id: ctx.profile.id,
-    metadata: { number },
-  });
+  if (itemsRes.error) throw new Error(itemsRes.error.message);
+  if (taxesRes.error) throw new Error(taxesRes.error.message);
 
   if (input.send_immediately) {
     return markInvoiceSent(invoiceId);
@@ -2305,28 +2588,38 @@ export async function markInvoiceSent(
 
   if (error) throw new Error(error.message);
 
-  await supabase.from('invoice_events').insert({
-    business_id: ctx.business.id,
-    invoice_id: id,
-    type: options.isReminder ? 'reminder_sent' : 'sent',
-    actor_id: ctx.profile.id,
-    metadata: { to: options.emailLog?.to_email ?? existing.client.email },
-  });
+  const postSendTasks: Promise<unknown>[] = [
+    Promise.resolve(
+      supabase.from('invoice_events').insert({
+        business_id: ctx.business.id,
+        invoice_id: id,
+        type: options.isReminder ? 'reminder_sent' : 'sent',
+        actor_id: ctx.profile.id,
+        metadata: { to: options.emailLog?.to_email ?? existing.client.email },
+      })
+    ),
+  ];
 
   if (options.emailLog) {
     const admin = createSupabaseAdminClient();
-    await admin.from('email_logs').insert({
-      business_id: ctx.business.id,
-      invoice_id: id,
-      type: options.emailLog.type,
-      to_email: options.emailLog.to_email,
-      cc_emails: options.emailLog.cc_emails ?? [],
-      subject: options.emailLog.subject,
-      provider_message_id: options.emailLog.provider_message_id ?? null,
-      status: options.emailLog.status ?? 'sent',
-      error: options.emailLog.error ?? null,
-    });
+    postSendTasks.push(
+      Promise.resolve(
+        admin.from('email_logs').insert({
+          business_id: ctx.business.id,
+          invoice_id: id,
+          type: options.emailLog.type,
+          to_email: options.emailLog.to_email,
+          cc_emails: options.emailLog.cc_emails ?? [],
+          subject: options.emailLog.subject,
+          provider_message_id: options.emailLog.provider_message_id ?? null,
+          status: options.emailLog.status ?? 'sent',
+          error: options.emailLog.error ?? null,
+        })
+      )
+    );
   }
+
+  await Promise.all(postSendTasks);
 
   const updated = await getInvoiceById(id);
   if (!updated) throw new Error('Failed to load sent invoice');
@@ -2388,19 +2681,20 @@ export async function voidInvoice(
   if (error) throw new Error(error.message);
 
   const admin = createSupabaseAdminClient();
-  await admin
-    .from('payment_links')
-    .update({ status: 'expired' })
-    .eq('invoice_id', id)
-    .eq('status', 'pending');
-
-  await supabase.from('invoice_events').insert({
-    business_id: ctx.business.id,
-    invoice_id: id,
-    type: 'voided',
-    actor_id: ctx.profile.id,
-    metadata: { reason: cleanReason },
-  });
+  await Promise.all([
+    admin
+      .from('payment_links')
+      .update({ status: 'expired' })
+      .eq('invoice_id', id)
+      .eq('status', 'pending'),
+    supabase.from('invoice_events').insert({
+      business_id: ctx.business.id,
+      invoice_id: id,
+      type: 'voided',
+      actor_id: ctx.profile.id,
+      metadata: { reason: cleanReason },
+    }),
+  ]);
 
   const updated = await getInvoiceById(id);
   if (!updated) throw new Error('Failed to load voided invoice');
@@ -3046,8 +3340,10 @@ export async function getDashboardSummary(
     allInvoices = db.invoices;
     allPayments = db.payments;
   } else {
-    const ctx = await getActiveContext();
-    const supabase = await createSupabaseServerClient();
+    const [ctx, supabase] = await Promise.all([
+      getActiveContext(),
+      createSupabaseServerClient(),
+    ]);
     targetCurrency = currency ?? ctx.business.default_currency;
 
     const [invRes, payRes] = await Promise.all([
@@ -3174,8 +3470,10 @@ export async function getMonthlyRevenue(
       }
     }
   } else {
-    const ctx = await getActiveContext();
-    const supabase = await createSupabaseServerClient();
+    const [ctx, supabase] = await Promise.all([
+      getActiveContext(),
+      createSupabaseServerClient(),
+    ]);
     const targetCurrency = currency ?? ctx.business.default_currency;
 
     const { data, error } = await supabase.rpc('get_monthly_revenue', {

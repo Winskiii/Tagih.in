@@ -310,3 +310,83 @@ html.dark svg circle[fill="#5d2a1a"] {
 html.dark svg circle[fill="#ffffff"] {
   fill: #181a1f;
 }
+
+/* =========================================================================
+   Steep Radix Select Dropdown (Light + Dark Mode, Editorial Popover)
+   ========================================================================= */
+@keyframes steep-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes steep-select-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+.steep-select-content[data-state="open"] {
+  animation: steep-select-in 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.steep-select-content[data-state="closed"] {
+  animation: steep-select-out 110ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steep-select-content[data-state="open"],
+  .steep-select-content[data-state="closed"] {
+    animation: none;
+  }
+}
+
+.steep-select-trigger:focus-visible {
+  outline: none;
+}
+
+html.dark .steep-select-trigger {
+  background-color: #16181d;
+  border-color: #2a2d35;
+  color: #f4f4f6;
+}
+html.dark .steep-select-trigger:hover:not(:disabled) {
+  border-color: #3a3e49;
+}
+html.dark .steep-select-trigger:focus,
+html.dark .steep-select-trigger[data-state="open"] {
+  border-color: #f4f4f6;
+  box-shadow: 0 0 0 3px rgba(244, 244, 246, 0.1);
+}
+html.dark .steep-select-trigger:disabled {
+  background-color: #1d1f24;
+  color: #6f737f;
+}
+
+html.dark .steep-select-content {
+  background-color: #181a1f;
+  border-color: #2a2d35;
+  color: #f4f4f6;
+  box-shadow: var(--shadow-subtle-2);
+}
+
+html.dark .steep-select-item {
+  color: #f4f4f6;
+}
+html.dark .steep-select-item[data-highlighted] {
+  background-color: #262930;
+  color: #ffffff;
+}
+html.dark .steep-select-item[data-state="checked"] {
+  color: #ffffff;
+}

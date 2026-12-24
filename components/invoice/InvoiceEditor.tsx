@@ -55,6 +55,7 @@ import {
   toMinorUnits,
 } from '@/lib/money';
 import { calculateInvoiceTotals, getTodayJakarta } from '@/lib/totals';
+import { useFormDraft } from '@/lib/use-form-draft';
 import { cn } from '@/lib/utils';
 import type {
   BankAccount,
@@ -293,60 +294,153 @@ export function InvoiceEditor({
     );
   }, [bankAccounts, initialInvoice]);
 
-  const [clientId, setClientId] = React.useState<string>(
-    initialInvoice?.client_id ?? defaultClient?.id ?? '',
-  );
-  const [issueDate, setIssueDate] = React.useState<string>(
-    initialInvoice?.issue_date ?? today,
-  );
-  const [dueDate, setDueDate] = React.useState<string>(
-    initialInvoice?.due_date ??
-      addDaysYmd(today, business.payment_terms_days || 14),
-  );
-  const [dueDateTouched, setDueDateTouched] = React.useState<boolean>(
-    Boolean(initialInvoice),
-  );
-  const [currency, setCurrency] = React.useState<CurrencyCode>(
-    initialInvoice?.currency ??
-      defaultClient?.currency ??
-      business.default_currency,
-  );
-  const [docLocale, setDocLocale] = React.useState<Locale>(
-    initialInvoice?.locale ?? defaultClient?.locale ?? 'en',
-  );
-  const [bankAccountId, setBankAccountId] = React.useState<string>(defaultBankId);
+  const initialDraft = React.useMemo(() => {
+    const initialItems: DraftLineItem[] =
+      initialInvoice && initialInvoice.items.length > 0
+        ? [...initialInvoice.items]
+            .sort((a, b) => a.position - b.position)
+            .map((it) => ({
+              id: it.id,
+              description: it.description,
+              quantity: String(it.quantity),
+              unit: it.unit ?? '',
+              unitPriceMajor: formatMinorToMajorInput(
+                it.unit_price,
+                initialInvoice.currency,
+              ),
+            }))
+        : [makeEmptyLineItem()];
 
-  const [items, setItems] = React.useState<DraftLineItem[]>(() => {
-    if (initialInvoice && initialInvoice.items.length > 0) {
-      return [...initialInvoice.items]
-        .sort((a, b) => a.position - b.position)
-        .map((it) => ({
-          id: it.id,
-          description: it.description,
-          quantity: String(it.quantity),
-          unit: it.unit ?? '',
-          unitPriceMajor: formatMinorToMajorInput(
-            it.unit_price,
-            initialInvoice.currency,
-          ),
-        }));
-    }
-    return [makeEmptyLineItem()];
-  });
+    const initialDiscountInput =
+      !initialInvoice || initialInvoice.discount_type === 'none'
+        ? ''
+        : initialInvoice.discount_type === 'percent'
+          ? String(initialInvoice.discount_value / 1000)
+          : formatMinorToMajorInput(
+              initialInvoice.discount_value,
+              initialInvoice.currency,
+            );
 
-  const [discountType, setDiscountType] = React.useState<DiscountType>(
-    initialInvoice?.discount_type ?? 'none',
+    const initialTaxKeys = initialInvoice
+      ? initialInvoice.taxes.map((tx) => {
+          const match = taxRates.find(
+            (tr) =>
+              tr.id === tx.tax_rate_id ||
+              (tr.name === tx.name &&
+                tr.rate === tx.rate &&
+                tr.is_withholding === tx.is_withholding),
+          );
+          return match ? match.id : (tx.tax_rate_id ?? `existing-${tx.id}`);
+        })
+      : taxRates.filter((tr) => tr.is_default).map((tr) => tr.id);
+
+    return {
+      clientId: initialInvoice?.client_id ?? defaultClient?.id ?? '',
+      issueDate: initialInvoice?.issue_date ?? today,
+      dueDate:
+        initialInvoice?.due_date ??
+        addDaysYmd(today, business.payment_terms_days || 14),
+      dueDateTouched: Boolean(initialInvoice),
+      currency:
+        initialInvoice?.currency ??
+        defaultClient?.currency ??
+        business.default_currency,
+      docLocale: (initialInvoice?.locale ?? defaultClient?.locale ?? 'en') as Locale,
+      bankAccountId: defaultBankId,
+      items: initialItems,
+      discountType: (initialInvoice?.discount_type ?? 'none') as DiscountType,
+      discountInput: initialDiscountInput,
+      selectedTaxKeys: initialTaxKeys,
+      notes: initialInvoice
+        ? (initialInvoice.notes ?? '')
+        : (business.default_notes ?? ''),
+      terms: initialInvoice
+        ? (initialInvoice.terms ?? '')
+        : (business.default_terms ?? ''),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialInvoice?.id]);
+
+  const draftKey = `invoice-editor-${initialInvoice?.id ?? 'new'}`;
+  const [draft, setDraft, clearDraft] = useFormDraft(draftKey, initialDraft);
+
+  const {
+    clientId,
+    issueDate,
+    dueDate,
+    dueDateTouched,
+    currency,
+    docLocale,
+    bankAccountId,
+    items,
+    discountType,
+    discountInput,
+    selectedTaxKeys,
+    notes,
+    terms,
+  } = draft;
+
+  const setClientId = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, clientId: v })),
+    [setDraft],
   );
-  const [discountInput, setDiscountInput] = React.useState<string>(() => {
-    if (!initialInvoice || initialInvoice.discount_type === 'none') return '';
-    if (initialInvoice.discount_type === 'percent') {
-      return String(initialInvoice.discount_value / 1000);
-    }
-    return formatMinorToMajorInput(
-      initialInvoice.discount_value,
-      initialInvoice.currency,
-    );
-  });
+  const setIssueDate = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, issueDate: v })),
+    [setDraft],
+  );
+  const setDueDate = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, dueDate: v })),
+    [setDraft],
+  );
+  const setDueDateTouched = React.useCallback(
+    (v: boolean) => setDraft((p) => ({ ...p, dueDateTouched: v })),
+    [setDraft],
+  );
+  const setCurrency = React.useCallback(
+    (v: CurrencyCode) => setDraft((p) => ({ ...p, currency: v })),
+    [setDraft],
+  );
+  const setDocLocale = React.useCallback(
+    (v: Locale) => setDraft((p) => ({ ...p, docLocale: v })),
+    [setDraft],
+  );
+  const setBankAccountId = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, bankAccountId: v })),
+    [setDraft],
+  );
+  const setItems = React.useCallback(
+    (updater: React.SetStateAction<DraftLineItem[]>) =>
+      setDraft((p) => ({
+        ...p,
+        items: typeof updater === 'function' ? updater(p.items) : updater,
+      })),
+    [setDraft],
+  );
+  const setDiscountType = React.useCallback(
+    (v: DiscountType) => setDraft((p) => ({ ...p, discountType: v })),
+    [setDraft],
+  );
+  const setDiscountInput = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, discountInput: v })),
+    [setDraft],
+  );
+  const setSelectedTaxKeys = React.useCallback(
+    (updater: React.SetStateAction<string[]>) =>
+      setDraft((p) => ({
+        ...p,
+        selectedTaxKeys:
+          typeof updater === 'function' ? updater(p.selectedTaxKeys) : updater,
+      })),
+    [setDraft],
+  );
+  const setNotes = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, notes: v })),
+    [setDraft],
+  );
+  const setTerms = React.useCallback(
+    (v: string) => setDraft((p) => ({ ...p, terms: v })),
+    [setDraft],
+  );
 
   // Merge active business tax rates + any existing taxes on initialInvoice
   const availableTaxes = React.useMemo<SelectableTax[]>(() => {
@@ -380,29 +474,6 @@ export function InvoiceEditor({
     }
     return list;
   }, [initialInvoice, taxRates]);
-
-  const [selectedTaxKeys, setSelectedTaxKeys] = React.useState<string[]>(() => {
-    if (initialInvoice) {
-      return initialInvoice.taxes.map((tx) => {
-        const match = taxRates.find(
-          (tr) =>
-            tr.id === tx.tax_rate_id ||
-            (tr.name === tx.name &&
-              tr.rate === tx.rate &&
-              tr.is_withholding === tx.is_withholding),
-        );
-        return match ? match.id : (tx.tax_rate_id ?? `existing-${tx.id}`);
-      });
-    }
-    return taxRates.filter((tr) => tr.is_default).map((tr) => tr.id);
-  });
-
-  const [notes, setNotes] = React.useState<string>(
-    initialInvoice ? (initialInvoice.notes ?? '') : (business.default_notes ?? ''),
-  );
-  const [terms, setTerms] = React.useState<string>(
-    initialInvoice ? (initialInvoice.terms ?? '') : (business.default_terms ?? ''),
-  );
 
   // Mobile toggle: 'edit' | 'preview'
   const [mobileView, setMobileView] = React.useState<'edit' | 'preview'>('edit');
@@ -720,6 +791,7 @@ export function InvoiceEditor({
     }
 
     setSavedInvoiceForSend(res.data);
+    clearDraft();
     return res.data;
   }
 
@@ -1225,6 +1297,7 @@ export function InvoiceEditor({
           invoice={savedInvoiceForSend}
           mode="send"
           onSent={(updated) => {
+            clearDraft();
             router.push(`/app/invoices/${updated.id}`);
           }}
         />

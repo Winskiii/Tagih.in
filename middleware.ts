@@ -34,12 +34,41 @@ export default async function middleware(request: NextRequest) {
   // Run next-intl routing first (also handles /auth/callback -> /[locale]/auth/callback)
   const response = intlMiddleware(request);
 
+  const { localePrefix, stripped } = stripLocalePrefix(pathname);
+  const isProtectedRoute =
+    stripped === '/app' ||
+    stripped.startsWith('/app/') ||
+    stripped === '/onboarding' ||
+    stripped.startsWith('/onboarding/');
+
+  // Public routes (/, /pricing, /privacy, /terms, /login, /dev/ui, /auth/callback, etc.)
+  // skip the remote Supabase auth round-trip completely.
+  if (!isProtectedRoute) {
+    return response;
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   // In Demo Mode (no Supabase keys), allow full workspace preview without login gate
   if (!supabaseUrl || !supabaseAnonKey) {
     return response;
+  }
+
+  // Fast-path: if no Supabase auth cookie exists on a protected route, redirect
+  // immediately without incurring a remote supabase.auth.getUser() network call.
+  const hasSupabaseAuthCookie = request.cookies
+    .getAll()
+    .some(
+      (cookie) =>
+        cookie.name.startsWith('sb-') &&
+        cookie.name.includes('-auth-token') &&
+        cookie.value.length > 0
+    );
+
+  if (!hasSupabaseAuthCookie) {
+    const loginUrl = new URL(`${localePrefix}/login`, request.url);
+    return NextResponse.redirect(loginUrl);
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
@@ -68,13 +97,7 @@ export default async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { localePrefix, stripped } = stripLocalePrefix(pathname);
-  const isProtectedRoute =
-    stripped === '/app' ||
-    stripped.startsWith('/app/') ||
-    stripped === '/onboarding';
-
-  if (isProtectedRoute && !user) {
+  if (!user) {
     const loginUrl = new URL(`${localePrefix}/login`, request.url);
     return NextResponse.redirect(loginUrl);
   }
