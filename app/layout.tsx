@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Source_Serif_4, Inter } from 'next/font/google';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { ScrollProgress } from '@/components/ui/ScrollProgress';
 import '@/styles/globals.css';
 
 const sourceSerif4 = Source_Serif_4({
@@ -70,6 +71,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen overflow-x-hidden bg-white text-[#17191c] antialiased transition-colors duration-200 selection:bg-[#fbe1d1] selection:text-[#5d2a1a]">
         <ToastProvider>
+          <ScrollProgress />
           {children}
           <ThemeToggle />
         </ToastProvider>

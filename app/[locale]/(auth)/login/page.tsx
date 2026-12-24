@@ -22,15 +22,38 @@ function LoginFormContent() {
   const { toast } = useToast();
 
   const [email, setEmail] = React.useState('');
+  const [otpCode, setOtpCode] = React.useState('');
   const [loadingEmail, setLoadingEmail] = React.useState(false);
+  const [loadingOtp, setLoadingOtp] = React.useState(false);
   const [loadingGoogle, setLoadingGoogle] = React.useState(false);
   const [emailSent, setEmailSent] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(() => {
     const err = searchParams.get('error');
-    if (err === 'expired') return 'Link expired. Please request a new sign-in link.';
-    if (err) return 'Sign-in could not be completed. Please try again.';
+    if (err === 'expired') {
+      return locale === 'id'
+        ? 'Tautan masuk sudah kedaluwarsa atau dibuka di profil browser berbeda. Minta tautan baru lalu buka di browser yang sama.'
+        : 'Sign-in link expired or opened in a different browser profile. Request a new link and open it in the same browser.';
+    }
+    if (err) {
+      return locale === 'id'
+        ? 'Gagal masuk. Silakan coba lagi.'
+        : 'Sign-in could not be completed. Please try again.';
+    }
     return null;
   });
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.hash) return;
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
+    const hashErrorCode = hashParams.get('error_code');
+    if (hashErrorCode === 'otp_expired') {
+      setErrorMessage(
+        locale === 'id'
+          ? 'Tautan masuk sudah kedaluwarsa atau sudah pernah diklik/di-prefetch email. Silakan kirim ulang tautan baru atau masukkan kode 6 digit.'
+          : 'Sign-in link expired or was already used. Please request a fresh link or enter the 6-digit code.'
+      );
+    }
+  }, [locale]);
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -75,6 +98,45 @@ function LoginFormContent() {
       setErrorMessage('Unable to send sign-in link right now.');
     } finally {
       setLoadingEmail(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    const token = otpCode.trim();
+    if (!token || token.length < 6 || !supabaseUrl || !supabaseAnonKey) {
+      setErrorMessage(
+        locale === 'id'
+          ? 'Masukkan kode 6 digit dari emailmu.'
+          : 'Please enter the 6-digit code from your email.'
+      );
+      return;
+    }
+
+    setLoadingOtp(true);
+    try {
+      const { createBrowserClient } = await import('@supabase/ssr');
+      const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
+      const { error } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token,
+        type: 'email',
+      });
+      if (error) {
+        setErrorMessage(error.message);
+      } else {
+        router.push('/app/dashboard');
+        router.refresh();
+      }
+    } catch {
+      setErrorMessage(
+        locale === 'id'
+          ? 'Kode tidak valid atau sudah kedaluwarsa.'
+          : 'Invalid or expired code.'
+      );
+    } finally {
+      setLoadingOtp(false);
     }
   };
 
@@ -174,7 +236,38 @@ function LoginFormContent() {
               <p className="mt-2 text-[15px] leading-[1.45] text-[#777b86]">
                 {t('checkEmailBody')}
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+
+              {!isDemoMode && (
+                <form
+                  onSubmit={handleVerifyOtp}
+                  className="mt-5 space-y-3 border-t border-[#ececec] pt-5 text-left"
+                >
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    label={
+                      locale === 'id'
+                        ? 'Atau masukkan kode 6 digit (jika tautan dibuka di browser lain)'
+                        : 'Or enter 6-digit code (if opened in another browser)'
+                    }
+                    placeholder="123456"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    maxLength={8}
+                  />
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    loading={loadingOtp}
+                    className="w-full"
+                  >
+                    {locale === 'id' ? 'Verifikasi kode' : 'Verify code'}
+                  </Button>
+                </form>
+              )}
+
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -236,15 +329,17 @@ function LoginFormContent() {
           )}
         </Card>
 
-        <p className="mt-6 text-center text-[14px] text-[#6b6f7a]">
-          Want to preview the onboarding flow?{' '}
-          <Link
-            href="/onboarding"
-            className="text-[#17191c] underline-offset-4 hover:underline"
-          >
-            Try setup →
-          </Link>
-        </p>
+        {isDemoMode && (
+          <p className="mt-6 text-center text-[14px] text-[#6b6f7a]">
+            Want to preview the onboarding flow?{' '}
+            <Link
+              href="/onboarding"
+              className="text-[#17191c] underline-offset-4 hover:underline"
+            >
+              Try setup →
+            </Link>
+          </p>
+        )}
       </main>
     </div>
   );

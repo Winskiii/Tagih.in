@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import type { EmailOtpType } from '@supabase/supabase-js';
 
 export async function GET(
   request: NextRequest,
@@ -10,10 +10,12 @@ export async function GET(
   const localePrefix = locale === 'id' ? '/id' : '';
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
+  const tokenHash = url.searchParams.get('token_hash');
+  const type = url.searchParams.get('type') as EmailOtpType | null;
   const next = url.searchParams.get('next');
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   // Automatic Demo Mode fallback when Supabase is not configured
   if (!supabaseUrl || !supabaseAnonKey) {
@@ -22,56 +24,77 @@ export async function GET(
     );
   }
 
-  if (!code) {
+  if (!code && !(tokenHash && type)) {
     return NextResponse.redirect(
       new URL(`${localePrefix}/login?error=expired`, url.origin)
     );
   }
 
-  const cookieStore = await cookies();
+  const pendingCookies: Array<{
+    name: string;
+    value: string;
+    options?: CookieOptions;
+  }> = [];
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
-        return cookieStore.getAll();
+        return request.cookies.getAll();
       },
       setAll(
         cookiesToSet: Array<{
           name: string;
           value: string;
-          options?: Parameters<typeof cookieStore.set>[2];
+          options?: CookieOptions;
         }>
       ) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Ignore cookie writes when headers are immutable
-        }
+        cookiesToSet.forEach((c) => pendingCookies.push(c));
       },
     },
   });
 
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) {
+  let userId: string | null = null;
+
+  if (tokenHash && type) {
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type,
+    });
+    if (!error && data.user) {
+      userId = data.user.id;
+    }
+  } else if (code) {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      userId = data.user.id;
+    }
+  }
+
+  if (!userId) {
     return NextResponse.redirect(
       new URL(`${localePrefix}/login?error=expired`, url.origin)
     );
   }
 
+  let destination = `${localePrefix}/onboarding`;
   if (next && next.startsWith('/')) {
-    return NextResponse.redirect(new URL(next, url.origin));
+    destination = next;
+  } else {
+    const { data: business } = await supabase
+      .from('businesses')
+      .select('id, onboarding_completed_at')
+      .eq('owner_id', userId)
+      .maybeSingle();
+
+    destination = business?.onboarding_completed_at
+      ? `${localePrefix}/app/dashboard`
+      : `${localePrefix}/onboarding`;
   }
 
-  const { data: business } = await supabase
-    .from('businesses')
-    .select('id, onboarding_completed_at')
-    .eq('owner_id', data.user.id)
-    .maybeSingle();
+  const response = NextResponse.redirect(new URL(destination, url.origin));
+  pendingCookies.forEach(({ name, value, options }) => {
+    response.cookies.set(name, value, options);
+  });
 
-  const destination = business?.onboarding_completed_at
-    ? `${localePrefix}/app/dashboard`
-    : `${localePrefix}/onboarding`;
-
-  return NextResponse.redirect(new URL(destination, url.origin));
+  return response;
 }

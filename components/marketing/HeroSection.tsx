@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { buttonStyles } from '@/components/ui/Button';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import type { DisplayInvoiceStatus } from '@/lib/types';
 
 const HERO_INVOICES: Array<{
@@ -55,7 +56,7 @@ export function HeroSection() {
     <section className="relative overflow-hidden bg-white pb-14 pt-8 sm:pt-12 md:pt-16 lg:pb-24 lg:pt-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
         {/* Centered Editorial Display Headline */}
-        <div className="relative z-10 mx-auto max-w-[820px] text-center">
+        <ScrollReveal variant="blur-rise" duration={750} className="relative z-10 mx-auto max-w-[820px] text-center">
           <h1 className="font-serif-display text-[40px] font-normal leading-[1.12] tracking-[-0.025em] text-[#17191c] sm:text-[54px] md:text-[64px] lg:text-[90px] lg:leading-[1.12] lg:tracking-[-2.25px]">
             {t('heroTitleStart')}{' '}
             {t('heroTitleItalic')}
@@ -81,15 +82,16 @@ export function HeroSection() {
               {t('ctaSecondary')}
             </NextLink>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* 4 Floating Product Artifacts Mosaic */}
         <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-12 lg:mt-16 lg:gap-7">
           {/* Artifact 1: Compact 5-row Invoice Table */}
+          <ScrollReveal variant="rise" delay={80} className="md:col-span-7 lg:col-span-7">
           <Card
             variant="artifact"
             padding="none"
-            className="animate-steep-float md:col-span-7 lg:col-span-7 overflow-hidden"
+            className="animate-steep-float h-full overflow-hidden"
           >
             <div className="flex items-center justify-between border-b border-[#ececec] px-5 py-3.5">
               <span className="text-[14px] font-[450] text-[#17191c]">
@@ -140,12 +142,14 @@ export function HeroSection() {
               </table>
             </div>
           </Card>
+          </ScrollReveal>
 
-          {/* Artifact 2: "Paid this month" Stat Card + Sienna sparkline + AF Avatar cursor */}
+          {/* Artifact 2: "Paid this month" Stat Card + Sienna sparkline + WJ Avatar cursor */}
+          <ScrollReveal variant="rise" delay={180} className="md:col-span-5 lg:col-span-5 lg:-mt-4">
           <Card
             variant="artifact"
             padding="md"
-            className="animate-steep-float md:col-span-5 lg:col-span-5 lg:-mt-4 flex flex-col justify-between"
+            className="animate-steep-float flex h-full flex-col justify-between"
             style={{ animationDelay: '1.2s' }}
           >
             <div className="flex items-start justify-between gap-4">
@@ -200,12 +204,14 @@ export function HeroSection() {
               </div>
             </div>
           </Card>
+          </ScrollReveal>
 
           {/* Artifact 3: Revenue Line Chart (Aug–Dec Sienna SVG line, no gridlines) */}
+          <ScrollReveal variant="rise" delay={120} className="md:col-span-5 lg:col-span-5">
           <Card
             variant="artifact"
             padding="md"
-            className="animate-steep-float md:col-span-5 lg:col-span-5"
+            className="animate-steep-float h-full"
             style={{ animationDelay: '2.4s' }}
           >
             <div className="flex items-baseline justify-between">
@@ -260,12 +266,14 @@ export function HeroSection() {
               </div>
             </div>
           </Card>
+          </ScrollReveal>
 
           {/* Artifact 4: Quick-create Composer Card */}
+          <ScrollReveal variant="rise" delay={220} className="md:col-span-7 lg:col-span-7 lg:mt-4">
           <Card
             variant="artifact"
             padding="md"
-            className="animate-steep-float md:col-span-7 lg:col-span-7 lg:mt-4 flex flex-col justify-between"
+            className="animate-steep-float flex h-full flex-col justify-between"
             style={{ animationDelay: '3.6s' }}
           >
             <div className="flex items-center justify-between">
@@ -313,6 +321,7 @@ export function HeroSection() {
               </div>
             </div>
           </Card>
+          </ScrollReveal>
         </div>
       </div>
     </section>

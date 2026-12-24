@@ -5,6 +5,7 @@ import { Link } from '@/i18n/routing';
 import { Card, CategoryTag } from '@/components/ui/Card';
 import { buttonStyles } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/Badge';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 const PAYMENT_RAILS = [
   'QRIS',
@@ -52,22 +53,27 @@ export function LandingSections() {
       {/* Section 1: 3-Column Neutral Feature Cards (Fog White) */}
       <section id="features" className="bg-[#fafafb] py-14 md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
-          <div className="max-w-[680px]">
+          <ScrollReveal variant="blur-rise" className="max-w-[680px]">
             <h2 className="font-serif-display text-[40px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
               {t('featuresTitle')}
             </h2>
             <p className="mt-4 text-[17px] leading-[1.45] text-[#777b86] md:text-[18px]">
               {t('featuresSubtitle')}
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {features.map((feat) => (
-              <Card
+            {features.map((feat, idx) => (
+              <ScrollReveal
                 key={feat.title}
+                variant="rise"
+                delay={idx * 100}
+                className="h-full"
+              >
+              <Card
                 variant="neutral"
                 padding="lg"
-                className="flex flex-col justify-between"
+                className="flex h-full flex-col justify-between"
               >
                 <div>
                   <CategoryTag>{feat.tag}</CategoryTag>
@@ -97,6 +103,7 @@ export function LandingSections() {
                   )}
                 </div>
               </Card>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -106,7 +113,7 @@ export function LandingSections() {
       <section id="payments" className="bg-white py-14 md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+            <ScrollReveal variant="slide-left" className="lg:col-span-6">
               <CategoryTag>Indonesia &amp; global</CategoryTag>
               <h2 className="font-serif-display mt-3 text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px] lg:tracking-[-0.66px]">
                 {t('paymentsTitle')}
@@ -134,10 +141,10 @@ export function LandingSections() {
                   {t('feature2Link')}
                 </NextLink>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Floating Invoice Document Preview Snippet */}
-            <div className="lg:col-span-6">
+            <ScrollReveal variant="slide-right" delay={120} className="lg:col-span-6">
               <Card variant="artifact" padding="lg">
                 <div className="flex items-start justify-between gap-4 border-b border-[#ececec] pb-5">
                   <div>
@@ -232,7 +239,7 @@ export function LandingSections() {
                   </NextLink>
                 </div>
               </Card>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -240,6 +247,7 @@ export function LandingSections() {
       {/* Section 3: ONE Accent Blush Peach Testimonial Card (on Paper White) */}
       <section id="customers" className="bg-white pb-14 pt-4 md:pb-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
+          <ScrollReveal variant="scale" duration={750}>
           <Card variant="peach" padding="xl" className="p-6 sm:p-8 md:p-10">
             <p className="text-[14px] font-normal text-[#5d2a1a]/75">
               {t('testimonialLabel')}
@@ -256,13 +264,14 @@ export function LandingSections() {
               </p>
             </div>
           </Card>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Section 4: Pricing Teaser (Fog White) */}
       <section className="bg-[#fafafb] py-14 md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <ScrollReveal variant="rise" className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-[580px]">
               <h2 className="font-serif-display text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px]">
                 {t('pricingTitle')}
@@ -277,10 +286,11 @@ export function LandingSections() {
             >
               Compare plans →
             </Link>
-          </div>
+          </ScrollReveal>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card variant="neutral" padding="lg" className="flex flex-col justify-between">
+            <ScrollReveal variant="rise" delay={80} className="h-full">
+            <Card variant="neutral" padding="lg" className="flex h-full flex-col justify-between">
               <div>
                 <CategoryTag>Public beta</CategoryTag>
                 <p className="mt-3 font-serif-display text-[44px] leading-none text-[#17191c] tabular-nums">
@@ -305,8 +315,10 @@ export function LandingSections() {
                 </Link>
               </div>
             </Card>
+            </ScrollReveal>
 
-            <Card variant="neutral" padding="lg" className="flex flex-col justify-between">
+            <ScrollReveal variant="rise" delay={180} className="h-full">
+            <Card variant="neutral" padding="lg" className="flex h-full flex-col justify-between">
               <div>
                 <CategoryTag>Studio &amp; Teams</CategoryTag>
                 <p className="mt-3 font-serif-display text-[44px] leading-none text-[#17191c]">
@@ -328,13 +340,14 @@ export function LandingSections() {
                 </Link>
               </div>
             </Card>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* Section 5: Final 64px Serif CTA (Paper White) */}
       <section className="bg-white py-16 md:py-24">
-        <div className="mx-auto max-w-[780px] px-4 text-center sm:px-6 lg:px-10">
+        <ScrollReveal variant="blur-rise" duration={750} className="mx-auto max-w-[780px] px-4 text-center sm:px-6 lg:px-10">
           <h2 className="font-serif-display text-[36px] font-normal leading-[1.18] tracking-[-0.015em] text-[#17191c] sm:text-[44px] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
             {t('finalCtaTitle')}
           </h2>
@@ -355,7 +368,7 @@ export function LandingSections() {
               {t('ctaSecondary')}
             </NextLink>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );
