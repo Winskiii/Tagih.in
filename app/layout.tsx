@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Source_Serif_4, Inter } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
@@ -75,6 +76,7 @@ export default function RootLayout({
           {children}
           <ThemeToggle />
         </ToastProvider>
+        <Analytics />
       </body>
     </html>
   );
