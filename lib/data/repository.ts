@@ -2842,7 +2842,16 @@ export async function applyOnlinePayment(
     const result = mutateDemoStore((db) => {
       const link = db.payment_links.find((l) => l.external_id === input.external_id);
       if (!link) {
-        throw new Error(`Unknown payment link ${input.external_id}`);
+        if (input.webhook_event_id) {
+          const ev = db.payment_events.find(
+            (e) => e.provider === input.provider && e.event_id === input.webhook_event_id
+          );
+          if (ev) {
+            ev.processed_at = new Date().toISOString();
+            ev.error = `ignored: unknown payment link ${input.external_id}`;
+          }
+        }
+        return { applied: false, paymentId: null, invoice: null };
       }
       if (link.status === 'paid') {
         const inv = db.invoices.find((i) => i.id === link.invoice_id);
@@ -2921,12 +2930,19 @@ export async function applyOnlinePayment(
   });
 
   if (error) {
+    const isUnknownLink = /unknown payment link/i.test(error.message ?? '');
     if (input.webhook_event_id) {
       await admin
         .from('payment_events')
-        .update({ error: error.message })
+        .update({
+          processed_at: isUnknownLink ? new Date().toISOString() : null,
+          error: isUnknownLink ? `ignored: ${error.message}` : error.message,
+        })
         .eq('provider', input.provider)
         .eq('event_id', input.webhook_event_id);
+    }
+    if (isUnknownLink) {
+      return { applied: false, paymentId: null, invoice: null };
     }
     throw new Error(error.message);
   }
