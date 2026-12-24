@@ -43,11 +43,11 @@
     "paymentsSubtitle": "Tidak perlu lagi mencocokkan bukti transfer di WhatsApp. Webhook menandai lunas dan mengirim kwitansi secara otomatis.",
     "testimonialLabel": "Catatan pengguna",
     "testimonialQuote": "“Dulu klien butuh tiga minggu untuk bayar invoice Word kami. Dengan tautan Tagihin dan tombol QRIS, enam tagihan terakhir lunas kurang dari empat hari.”",
-    "testimonialAuthor": "Raka Pratama — Pendiri, Studio Raka Jakarta",
+    "testimonialAuthor": "Winston Juliand — Pendiri, Winston Studio Jakarta",
     "pricingTitle": "Harga yang sederhana dan tenang.",
     "pricingSubtitle": "Gratis selama beta publik — klien, PDF, dan tautan pembayaran lokal tanpa batas.",
     "finalCtaTitle": "Invoice berikutnya cukup tiga menit.",
-    "finalCtaSubtitle": "Coba Tagihin langsung dengan data demo Studio Raka atau hubungkan proyek Supabase milikmu."
+    "finalCtaSubtitle": "Coba Tagihin langsung dengan data demo Winston Studio atau hubungkan proyek Supabase milikmu."
   },
   "auth": {
     "welcomeBack": "Selamat datang kembali.",
@@ -57,7 +57,7 @@
     "sendMagicLink": "Kirim tautan masuk",
     "continueWithGoogle": "Lanjut dengan Google",
     "continueDemo": "Masuk Ruang Demo",
-    "demoNotice": "Berjalan dalam Mode Demo otomatis dengan data Studio Raka. Tambahkan kunci Supabase di .env.local kapan saja untuk autentikasi asli.",
+    "demoNotice": "Berjalan dalam Mode Demo otomatis dengan data Winston Studio. Tambahkan kunci Supabase di .env.local kapan saja untuk autentikasi asli.",
     "checkEmailTitle": "Periksa kotak masukmu.",
     "checkEmailBody": "Kami sudah mengirim tautan masuk ke alamat emailmu."
   },

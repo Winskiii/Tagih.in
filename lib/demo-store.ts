@@ -128,8 +128,8 @@ export function createInitialDemoData(): DemoDatabase {
 
   const profile: Profile = {
     id: profileId,
-    email: 'raka@studioraka.id',
-    full_name: 'Raka Pratama',
+    email: 'winston@tagihin.id',
+    full_name: 'Winston Juliand',
     avatar_url: null,
     locale: 'en',
     created_at: createdBase,
@@ -139,9 +139,9 @@ export function createInitialDemoData(): DemoDatabase {
   const business: Business = {
     id: businessId,
     owner_id: profileId,
-    name: 'Studio Raka',
-    legal_name: 'PT Raka Kreatif Nusantara',
-    email: 'raka@studioraka.id',
+    name: 'Winston Studio',
+    legal_name: 'PT Winston Kreatif Nusantara',
+    email: 'winston@tagihin.id',
     phone: '+62 812 8899 1122',
     address_line1: 'Jl. Kemang Raya No. 12',
     address_line2: 'Lantai 3, Kemang',
@@ -156,7 +156,7 @@ export function createInitialDemoData(): DemoDatabase {
     invoice_prefix: 'INV',
     next_invoice_seq: 45,
     default_notes:
-      'Thank you for working with Studio Raka. Please include the invoice number in your transfer reference.',
+      'Thank you for working with Winston Studio. Please include the invoice number in your transfer reference.',
     default_terms:
       'Payment due within 14 days via bank transfer, QRIS, or Virtual Account.',
     online_payments_enabled: true,
@@ -170,7 +170,7 @@ export function createInitialDemoData(): DemoDatabase {
       id: bankBcaId,
       business_id: businessId,
       bank_name: 'BCA',
-      account_name: 'Raka Pratama',
+      account_name: 'Winston Juliand',
       account_number: '1234567890',
       is_default: true,
       created_at: createdBase,
@@ -179,7 +179,7 @@ export function createInitialDemoData(): DemoDatabase {
       id: bankMandiriId,
       business_id: businessId,
       bank_name: 'Bank Mandiri',
-      account_name: 'Raka Pratama',
+      account_name: 'Winston Juliand',
       account_number: '1400098765432',
       is_default: false,
       created_at: createdBase,
@@ -423,7 +423,7 @@ export function createInitialDemoData(): DemoDatabase {
       discount_type: 'percent',
       discount_value: 10000, // 10%
       bank_account_id: bankBcaId,
-      notes: 'Thank you for choosing Studio Raka for your brand identity refresh. Please reference INV-2026-0042 on payment.',
+      notes: 'Thank you for choosing Winston Studio for your brand identity refresh. Please reference INV-2026-0042 on payment.',
       terms: 'Payment due within 14 days via BCA transfer, QRIS, or Virtual Account.',
       items: [
         { description: 'Brand identity design', quantity: 1, unit: 'package', unit_price: 12000000 },

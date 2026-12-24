@@ -28,7 +28,7 @@ export default async function AppAreaLayout({
   return (
     <AppShell
       businessName={business.name}
-      userName={profile.full_name ?? 'Raka'}
+      userName={profile.full_name ?? 'Winston'}
       userEmail={profile.email}
       isDemoMode={isDemo}
     >

@@ -39,9 +39,9 @@ export default function OnboardingPage() {
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
   const [form, setForm] = React.useState<OnboardingFormState>({
-    name: 'Studio Raka',
+    name: 'Winston Studio',
     legal_name: '',
-    email: 'raka@studioraka.id',
+    email: 'winston@tagihin.id',
     npwp: '',
     address_line1: 'Jl. Kemang Raya No. 18',
     city: 'Jakarta Selatan',
@@ -50,7 +50,7 @@ export default function OnboardingPage() {
     invoice_prefix: 'INV',
     locale: currentLocale,
     bank_name: 'BCA',
-    account_name: 'Raka Pratama',
+    account_name: 'Winston Juliand',
     account_number: '1234567890',
     online_payments_enabled: true,
   });
@@ -215,14 +215,14 @@ export default function OnboardingPage() {
                 value={form.name}
                 onChange={(e) => updateField('name', e.target.value)}
                 error={errors.name}
-                placeholder="Studio Raka"
+                placeholder="Winston Studio"
                 required
               />
               <Input
                 label={t('legalName')}
                 value={form.legal_name}
                 onChange={(e) => updateField('legal_name', e.target.value)}
-                placeholder="PT Raka Desain Nusantara"
+                placeholder="PT Winston Desain Nusantara"
               />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
@@ -327,7 +327,7 @@ export default function OnboardingPage() {
                   label={t('accountName')}
                   value={form.account_name}
                   onChange={(e) => updateField('account_name', e.target.value)}
-                  placeholder="Raka Pratama"
+                  placeholder="Winston Juliand"
                 />
                 <Input
                   label={t('accountNumber')}

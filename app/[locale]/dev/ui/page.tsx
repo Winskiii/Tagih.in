@@ -81,7 +81,7 @@ export default function DevUiKitchenSinkPage() {
         <section>
           <CategoryTag>Design System</CategoryTag>
           <h1 className="font-serif-display mt-2 text-[44px] font-normal leading-[1.15] tracking-[-0.66px] md:text-[64px]">
-            Serif invoicing on <em className="italic">warm</em> paper.
+            Serif invoicing on warm paper.
           </h1>
           <p className="mt-4 max-w-[640px] text-[17px] leading-[1.45] text-[#777b86]">
             97% achromatic monochrome with Blush Peach and Sienna Brown as the
@@ -135,7 +135,7 @@ export default function DevUiKitchenSinkPage() {
                 Display · 90px / 400
               </span>
               <p className="font-serif-display text-[48px] leading-[1.15] tracking-[-0.025em] md:text-[72px]">
-                Get paid like you <em className="italic">mean</em> it.
+                Get paid like you mean it.
               </p>
             </div>
             <div>
@@ -143,7 +143,7 @@ export default function DevUiKitchenSinkPage() {
                 Heading · 44px / 400
               </span>
               <p className="font-serif-display text-[36px] leading-[1.2] tracking-[-0.66px] md:text-[44px]">
-                Good morning, <em className="italic">Raka</em>.
+                Good morning, Winston.
               </p>
             </div>
             <div>
@@ -258,7 +258,7 @@ export default function DevUiKitchenSinkPage() {
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <Input
                 label="Business name"
-                placeholder="Studio Raka"
+                placeholder="Winston Studio"
                 hint="Displayed on invoices and PDF headers."
               />
               <Input

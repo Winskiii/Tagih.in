@@ -15,7 +15,7 @@ export default function NotFound() {
       <main className="mx-auto flex flex-1 max-w-[680px] flex-col items-center justify-center px-6 py-20 text-center">
         <p className="text-[14px] text-[#979799]">404</p>
         <h1 className="font-serif-display mt-3 text-[40px] leading-[1.2] tracking-[-0.015em] text-[#17191c] sm:text-[64px]">
-          This page does <em className="italic">not</em> exist.
+          This page does not exist.
         </h1>
         <p className="mt-5 max-w-md text-[17px] leading-[1.45] text-[#777b86]">
           The link may have expired, been regenerated, or moved somewhere quieter.

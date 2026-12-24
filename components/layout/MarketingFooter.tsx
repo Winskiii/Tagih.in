@@ -11,7 +11,7 @@ export function MarketingFooter() {
 
   return (
     <footer className="border-t border-[#ececec] bg-white">
-      <div className="mx-auto max-w-[1200px] px-6 py-16 lg:px-10">
+      <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-16 lg:px-10">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/" aria-label="Tagihin home">
@@ -100,7 +100,7 @@ export function MarketingFooter() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#ececec] pt-6 text-[14px] text-[#6b6f7a] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Tagihin. Crafted for Indonesia.</p>
+          <p>© {new Date().getFullYear()} Tagihin™ — Built by Winston Juliand.</p>
           <p>IDR · USD · SGD · EUR · AUD</p>
         </div>
       </div>

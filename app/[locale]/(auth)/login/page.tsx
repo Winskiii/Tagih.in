@@ -50,7 +50,7 @@ function LoginFormContent() {
       setEmailSent(true);
       toast({
         title: 'Demo Mode active',
-        description: 'No email sent — enter the Studio Raka demo workspace directly.',
+        description: 'No email sent — enter the Winston Studio demo workspace directly.',
         variant: 'success',
       });
       return;

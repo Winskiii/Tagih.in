@@ -130,11 +130,11 @@ export function InvoicesListClient({
           <h1 className="font-serif-display text-[32px] md:text-[44px] leading-[1.3] tracking-[-0.66px] text-[#17191c]">
             {locale === 'id' ? (
               <>
-                Daftar <em className="italic">invoice</em>
+                Daftar invoice
               </>
             ) : (
               <>
-                Your <em className="italic">invoices</em>
+                Your invoices
               </>
             )}
           </h1>

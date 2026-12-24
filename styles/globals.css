@@ -102,3 +102,157 @@ body {
   outline: 2px solid #17191c;
   outline-offset: 2px;
 }
+
+/* Floating Theme Toggle Button */
+.steep-theme-toggle {
+  background-color: #17191c;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================================================
+   Steep Editorial Dark Mode (97% achromatic warm charcoal + muted peach)
+   ========================================================================= */
+html.dark {
+  color-scheme: dark;
+  --color-ink-black: #f4f4f6;
+  --color-paper-white: #111214;
+  --color-mist-gray: #1d1f24;
+  --color-fog-white: #15171b;
+  --color-slate-gray: #a1a5b0;
+  --color-slate-gray-aa: #a6aab5;
+  --color-ash-gray: #848894;
+  --color-smoke-gray: #6f737f;
+  --color-blush-peach: #38231a;
+  --color-sienna-brown: #f6cdb4;
+  --color-hairline: #2a2d35;
+  --shadow-subtle: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 24px 0 rgba(0, 0, 0, 0.45);
+  --shadow-subtle-2: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 12px 40px 0 rgba(0, 0, 0, 0.55);
+  --shadow-subtle-3: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 28px -6px rgba(0, 0, 0, 0.6), 0 8px 12px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark *:focus-visible {
+  outline-color: #f4f4f6;
+}
+
+html.dark .steep-theme-toggle {
+  background-color: #f4f4f6;
+  color: #111214;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Surfaces */
+html.dark .bg-white {
+  background-color: #111214;
+}
+html.dark .bg-white\/95 {
+  background-color: rgba(17, 18, 20, 0.94);
+}
+html.dark .bg-\[\#fafafb\] {
+  background-color: #15171b;
+}
+html.dark .bg-\[\#f2f2f3\] {
+  background-color: #1d1f24;
+}
+html.dark .bg-white[class*="shadow-"] {
+  background-color: #181a1f;
+}
+html.dark .bg-\[\#fbe1d1\] {
+  background-color: #38231a;
+}
+
+/* Inverted Primary Ink surfaces (filled pills, Paid badges, send buttons) */
+html.dark .bg-\[\#17191c\] {
+  background-color: #f4f4f6;
+}
+html.dark .bg-\[\#17191c\].text-white,
+html.dark .bg-\[\#17191c\] .text-white {
+  color: #111214;
+}
+html.dark .hover\:bg-\[\#2a2d31\]:hover {
+  background-color: #dfe1e6;
+}
+
+/* Hover states */
+html.dark .hover\:bg-\[\#f2f2f3\]:hover,
+html.dark .focus\:bg-\[\#f2f2f3\]:focus {
+  background-color: #262930;
+}
+html.dark .hover\:bg-\[\#fafafb\]:hover {
+  background-color: #1f2228;
+}
+
+/* Typography */
+html.dark .text-\[\#17191c\] {
+  color: #f4f4f6;
+}
+html.dark .text-\[\#17191c\]\/85 {
+  color: rgba(244, 244, 246, 0.85);
+}
+html.dark .hover\:text-\[\#17191c\]:hover {
+  color: #f4f4f6;
+}
+html.dark .text-\[\#777b86\],
+html.dark .text-\[\#6b6f7a\] {
+  color: #a1a5b0;
+}
+html.dark .text-\[\#979799\] {
+  color: #848894;
+}
+html.dark .text-\[\#a3a6af\] {
+  color: #6f737f;
+}
+html.dark .text-\[\#5d2a1a\] {
+  color: #f6cdb4;
+}
+html.dark .text-\[\#5d2a1a\]\/75 {
+  color: rgba(246, 205, 180, 0.78);
+}
+html.dark .text-\[\#5d2a1a\]\/85 {
+  color: rgba(246, 205, 180, 0.88);
+}
+html.dark .bg-\[\#5d2a1a\]\/10 {
+  background-color: rgba(246, 205, 180, 0.14);
+}
+
+/* Borders & Dividers */
+html.dark .border-\[\#ececec\],
+html.dark .divide-\[\#ececec\] > :not(:last-child) {
+  border-color: #2a2d35;
+}
+html.dark .border-\[\#17191c\] {
+  border-color: #f4f4f6;
+}
+html.dark .border-\[\#5d2a1a\] {
+  border-color: #f6cdb4;
+}
+html.dark .bg-\[\#e2e2e5\] {
+  background-color: #2a2d35;
+}
+
+/* Inputs & Form controls in Dark Mode */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #16181d;
+  color: #f4f4f6;
+  border-color: #2a2d35;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6f737f;
+}
+
+/* SVG Sparklines & Revenue Charts in Dark Mode */
+html.dark svg path[stroke="#5d2a1a"],
+html.dark svg circle[stroke="#5d2a1a"] {
+  stroke: #f0b896;
+}
+html.dark svg circle[fill="#5d2a1a"] {
+  fill: #f0b896;
+}
+html.dark svg circle[fill="#ffffff"] {
+  fill: #181a1f;
+}

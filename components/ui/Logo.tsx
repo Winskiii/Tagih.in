@@ -21,7 +21,7 @@ export function Logo({ className, size = 'md' }: LogoProps) {
         className
       )}
     >
-      Tagihi<em className="italic">n</em>
+      Tagihin
     </span>
   );
 }
@@ -31,7 +31,7 @@ export function LogoMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'font-serif-display inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#17191c] text-[18px] italic font-normal leading-none text-white select-none',
+        'font-serif-display inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#17191c] text-[18px] font-normal leading-none text-white select-none',
         className
       )}
     >

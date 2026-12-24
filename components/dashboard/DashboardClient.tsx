@@ -86,7 +86,7 @@ export function DashboardClient({
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif-display text-[32px] font-normal leading-[1.2] tracking-[-0.66px] text-[#17191c] sm:text-[44px]">
-            {t(greetingKey)} <em className="italic">{firstName}</em>.
+            {t(greetingKey)} {firstName}.
           </h1>
           <p className="mt-1.5 text-[15px] text-[#777b86]">{todayLabel}</p>
         </div>

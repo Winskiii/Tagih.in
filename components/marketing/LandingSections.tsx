@@ -50,8 +50,8 @@ export function LandingSections() {
   return (
     <>
       {/* Section 1: 3-Column Neutral Feature Cards (Fog White) */}
-      <section id="features" className="bg-[#fafafb] py-20">
-        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+      <section id="features" className="bg-[#fafafb] py-14 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <div className="max-w-[680px]">
             <h2 className="font-serif-display text-[40px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
               {t('featuresTitle')}
@@ -103,8 +103,8 @@ export function LandingSections() {
       </section>
 
       {/* Section 2: Local Payments 2-Column Showcase (Paper White) */}
-      <section id="payments" className="bg-white py-20">
-        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+      <section id="payments" className="bg-white py-14 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <CategoryTag>Indonesia &amp; global</CategoryTag>
@@ -142,7 +142,7 @@ export function LandingSections() {
                 <div className="flex items-start justify-between gap-4 border-b border-[#ececec] pb-5">
                   <div>
                     <p className="text-[16px] font-[500] text-[#17191c]">
-                      Studio Raka
+                      Winston Studio
                     </p>
                     <p className="mt-0.5 text-[13px] text-[#6b6f7a]">
                       NPWP 01.234.567.8-901.000
@@ -238,9 +238,9 @@ export function LandingSections() {
       </section>
 
       {/* Section 3: ONE Accent Blush Peach Testimonial Card (on Paper White) */}
-      <section id="customers" className="bg-white pb-20 pt-4">
-        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
-          <Card variant="peach" padding="xl">
+      <section id="customers" className="bg-white pb-14 pt-4 md:pb-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
+          <Card variant="peach" padding="xl" className="p-6 sm:p-8 md:p-10">
             <p className="text-[14px] font-normal text-[#5d2a1a]/75">
               {t('testimonialLabel')}
             </p>
@@ -248,8 +248,8 @@ export function LandingSections() {
               {t('testimonialQuote')}
             </blockquote>
             <div className="mt-7 flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#5d2a1a]/10 text-[14px] font-medium text-[#5d2a1a]">
-                RP
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5d2a1a]/10 text-[14px] font-medium text-[#5d2a1a]">
+                WJ
               </span>
               <p className="text-[15px] font-normal text-[#5d2a1a]">
                 {t('testimonialAuthor')}
@@ -260,8 +260,8 @@ export function LandingSections() {
       </section>
 
       {/* Section 4: Pricing Teaser (Fog White) */}
-      <section className="bg-[#fafafb] py-20">
-        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+      <section className="bg-[#fafafb] py-14 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-[580px]">
               <h2 className="font-serif-display text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px]">
@@ -333,24 +333,24 @@ export function LandingSections() {
       </section>
 
       {/* Section 5: Final 64px Serif CTA (Paper White) */}
-      <section className="bg-white py-24">
-        <div className="mx-auto max-w-[780px] px-6 text-center lg:px-10">
-          <h2 className="font-serif-display text-[40px] font-normal leading-[1.18] tracking-[-0.015em] text-[#17191c] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
+      <section className="bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-[780px] px-4 text-center sm:px-6 lg:px-10">
+          <h2 className="font-serif-display text-[36px] font-normal leading-[1.18] tracking-[-0.015em] text-[#17191c] sm:text-[44px] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
             {t('finalCtaTitle')}
           </h2>
-          <p className="mx-auto mt-5 max-w-[540px] text-[17px] leading-[1.45] text-[#777b86]">
+          <p className="mx-auto mt-5 max-w-[540px] text-[16px] leading-[1.45] text-[#777b86] sm:text-[17px]">
             {t('finalCtaSubtitle')}
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
               href="/app/dashboard"
-              className={buttonStyles({ variant: 'primary', size: 'lg' })}
+              className={buttonStyles({ variant: 'primary', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaPrimary')}
             </Link>
             <NextLink
               href="/i/demo-inv-2026-0042"
-              className={buttonStyles({ variant: 'ghost', size: 'lg' })}
+              className={buttonStyles({ variant: 'ghost', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaSecondary')}
             </NextLink>

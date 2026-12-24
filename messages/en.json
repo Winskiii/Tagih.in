@@ -43,11 +43,11 @@
     "paymentsSubtitle": "No more matching transfer screenshots in WhatsApp. Webhooks reconcile payments and email receipts the moment funds clear.",
     "testimonialLabel": "Customer note",
     "testimonialQuote": "“Clients used to take three weeks to pay our Word invoices. With Tagihin's link and QRIS button, our last six retainers settled in under four days.”",
-    "testimonialAuthor": "Raka Pratama — Founder, Studio Raka Jakarta",
+    "testimonialAuthor": "Winston Juliand — Founder, Winston Studio Jakarta",
     "pricingTitle": "Simple, quiet pricing.",
     "pricingSubtitle": "Free during public beta — unlimited clients, PDFs, and local payment links.",
     "finalCtaTitle": "Your next invoice takes three minutes.",
-    "finalCtaSubtitle": "Try Tagihin immediately with Studio Raka demo data or connect your own Supabase account."
+    "finalCtaSubtitle": "Try Tagihin immediately with Winston Studio demo data or connect your own Supabase account."
   },
   "auth": {
     "welcomeBack": "Welcome back.",
@@ -57,7 +57,7 @@
     "sendMagicLink": "Send magic link",
     "continueWithGoogle": "Continue with Google",
     "continueDemo": "Enter Demo Workspace",
-    "demoNotice": "Running in automatic Demo Mode with pre-populated Studio Raka data. Connect Supabase keys in .env.local anytime for live auth.",
+    "demoNotice": "Running in automatic Demo Mode with pre-populated Winston Studio data. Connect Supabase keys in .env.local anytime for live auth.",
     "checkEmailTitle": "Check your inbox.",
     "checkEmailBody": "We sent a sign-in link to your email address."
   },

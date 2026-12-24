@@ -65,11 +65,11 @@ export function ClientsListClient({
           <h1 className="font-serif-display text-[32px] md:text-[44px] leading-[1.3] tracking-[-0.66px] text-[#17191c]">
             {locale === 'id' ? (
               <>
-                Daftar <em className="italic">klien</em>
+                Daftar klien
               </>
             ) : (
               <>
-                Your <em className="italic">clients</em>
+                Your clients
               </>
             )}
           </h1>

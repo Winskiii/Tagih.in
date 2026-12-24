@@ -32,9 +32,9 @@ export interface AppShellProps {
 
 export function AppShell({
   children,
-  businessName = 'Studio Raka',
-  userName = 'Raka Pratama',
-  userEmail = 'raka@studioraka.id',
+  businessName = 'Winston Studio',
+  userName = 'Winston Juliand',
+  userEmail = 'winston@tagihin.id',
   isDemoMode,
 }: AppShellProps) {
   const t = useTranslations('nav');
@@ -107,7 +107,7 @@ export function AppShell({
             : 'border-b border-transparent bg-white'
         )}
       >
-        <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-4 px-6 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-18 sm:gap-4 sm:px-6 lg:px-10">
           {/* Left: Logo + Demo indicator */}
           <div className="flex items-center gap-3">
             <Link
@@ -252,7 +252,7 @@ export function AppShell({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1200px] px-6 pb-28 pt-8 lg:px-10 lg:pb-16">
+      <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-16">
         {children}
       </main>
 

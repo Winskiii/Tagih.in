@@ -1084,11 +1084,11 @@ export function InvoiceEditor({
             <h1 className="font-serif-display text-[32px] md:text-[44px] leading-[1.3] tracking-[-0.66px] text-[#17191c]">
               {mode === 'create' ? (
                 <>
-                  New <em className="italic">invoice</em>
+                  New invoice
                 </>
               ) : (
                 <>
-                  Edit <em className="italic">{previewNumber}</em>
+                  Edit {previewNumber}
                 </>
               )}
             </h1>

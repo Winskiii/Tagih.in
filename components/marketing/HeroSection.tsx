@@ -52,13 +52,13 @@ export function HeroSection() {
   const tStatus = useTranslations('invoices.status');
 
   return (
-    <section className="relative overflow-hidden bg-white pb-20 pt-10 md:pt-16 lg:pb-24 lg:pt-20">
-      <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+    <section className="relative overflow-hidden bg-white pb-14 pt-8 sm:pt-12 md:pt-16 lg:pb-24 lg:pt-20">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
         {/* Centered Editorial Display Headline */}
         <div className="relative z-10 mx-auto max-w-[820px] text-center">
-          <h1 className="font-serif-display text-[48px] font-normal leading-[1.15] tracking-[-0.025em] text-[#17191c] md:text-[64px] lg:text-[90px] lg:leading-[1.12] lg:tracking-[-2.25px]">
+          <h1 className="font-serif-display text-[40px] font-normal leading-[1.12] tracking-[-0.025em] text-[#17191c] sm:text-[54px] md:text-[64px] lg:text-[90px] lg:leading-[1.12] lg:tracking-[-2.25px]">
             {t('heroTitleStart')}{' '}
-            <em className="italic">{t('heroTitleItalic')}</em>
+            {t('heroTitleItalic')}
             {t('heroTitleEnd').startsWith('.') ? '' : ' '}
             {t('heroTitleEnd')}
           </h1>
@@ -67,16 +67,16 @@ export function HeroSection() {
             {t('heroSubtitle')}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <Link
               href="/app/dashboard"
-              className={buttonStyles({ variant: 'primary', size: 'lg' })}
+              className={buttonStyles({ variant: 'primary', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaPrimary')}
             </Link>
             <NextLink
               href="/i/demo-inv-2026-0042"
-              className={buttonStyles({ variant: 'ghost', size: 'lg' })}
+              className={buttonStyles({ variant: 'ghost', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaSecondary')}
             </NextLink>
@@ -95,40 +95,40 @@ export function HeroSection() {
               <span className="text-[14px] font-[450] text-[#17191c]">
                 Recent invoices
               </span>
-              <span className="text-[13px] text-[#979799]">Studio Raka</span>
+              <span className="text-[13px] text-[#979799]">Winston Studio</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#ececec] text-[12px] font-normal text-[#979799]">
-                    <th className="px-5 py-2.5 font-normal">Client</th>
+                    <th className="px-4 py-2.5 font-normal sm:px-5">Client</th>
                     <th className="hidden px-3 py-2.5 font-normal sm:table-cell">
                       Number
                     </th>
-                    <th className="px-3 py-2.5 text-right font-normal">
+                    <th className="px-2 py-2.5 text-right font-normal sm:px-3">
                       Amount
                     </th>
-                    <th className="px-5 py-2.5 text-right font-normal">
+                    <th className="px-4 py-2.5 text-right font-normal sm:px-5">
                       Status
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ececec] text-[14px]">
+                <tbody className="divide-y divide-[#ececec] text-[13px] sm:text-[14px]">
                   {HERO_INVOICES.map((inv) => (
                     <tr
                       key={inv.number}
                       className="transition-colors hover:bg-[#fafafb]"
                     >
-                      <td className="px-5 py-3 font-[450] text-[#17191c] whitespace-nowrap">
+                      <td className="max-w-[130px] truncate px-4 py-3 font-[450] text-[#17191c] sm:max-w-none sm:px-5 sm:whitespace-nowrap">
                         {inv.client}
                       </td>
                       <td className="hidden px-3 py-3 text-[#6b6f7a] tabular-nums sm:table-cell whitespace-nowrap">
                         {inv.number}
                       </td>
-                      <td className="px-3 py-3 text-right font-[450] text-[#17191c] tabular-nums whitespace-nowrap">
+                      <td className="px-2 py-3 text-right font-[450] text-[#17191c] tabular-nums whitespace-nowrap sm:px-3">
                         {inv.amount}
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                      <td className="px-4 py-3 text-right whitespace-nowrap sm:px-5">
                         <StatusBadge
                           status={inv.status}
                           label={tStatus(inv.status)}
@@ -158,7 +158,7 @@ export function HeroSection() {
                   ↑ 18% vs last month
                 </p>
               </div>
-              <Avatar initials="AF" tint="mist" size="md" cursorMotif />
+              <Avatar initials="WJ" tint="mist" size="md" cursorMotif />
             </div>
 
             <div className="mt-6">

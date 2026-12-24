@@ -1,6 +1,6 @@
 -- Tagihin — supabase/seed.sql
 -- Seed data for local Supabase development:
--- Currencies, demo user (demo@tagihin.id), Studio Raka business, bank accounts,
+-- Currencies, demo user (demo@tagihin.id), Winston Studio business, bank accounts,
 -- tax rates (PPN 11%, PPh 23 2%), 6 clients, 14+ invoices across all statuses over 6 months,
 -- including INV-2026-0042 (public_token = 'demo-inv-2026-0042').
 
@@ -62,7 +62,7 @@ begin
     crypt('tagihin-demo-password', gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
-    '{"full_name":"Raka Pratama"}'::jsonb,
+    '{"full_name":"Winston Juliand"}'::jsonb,
     now(),
     now()
   )
@@ -70,7 +70,7 @@ begin
 
   -- Profile
   insert into profiles (id, full_name, locale)
-  values (v_user_id, 'Raka Pratama', 'en')
+  values (v_user_id, 'Winston Juliand', 'en')
   on conflict (id) do update set full_name = excluded.full_name, locale = excluded.locale;
 
   -- Business
@@ -81,10 +81,10 @@ begin
     default_notes, default_terms, online_payments_enabled, onboarding_completed_at
   )
   values (
-    v_biz_id, v_user_id, 'Studio Raka', 'PT Raka Kreatif Nusantara', 'raka@studioraka.id', '+62 812 8899 1122',
+    v_biz_id, v_user_id, 'Winston Studio', 'PT Winston Kreatif Nusantara', 'winston@tagihin.id', '+62 812 8899 1122',
     'Jl. Kemang Raya No. 12', 'Jakarta Selatan', 'DKI Jakarta', '12730', 'ID', '01.234.567.8-901.000',
     'IDR', 14, 'INV', 45,
-    'Thank you for working with Studio Raka. Please include the invoice number in your transfer reference.',
+    'Thank you for working with Winston Studio. Please include the invoice number in your transfer reference.',
     'Payment due within 14 days via bank transfer, QRIS, or Virtual Account.',
     true, now() - interval '180 days'
   )
@@ -93,8 +93,8 @@ begin
   -- Bank accounts
   insert into bank_accounts (id, business_id, bank_name, account_name, account_number, is_default)
   values
-    (v_bank_bca, v_biz_id, 'BCA', 'Raka Pratama', '1234567890', true),
-    (v_bank_mdr, v_biz_id, 'Bank Mandiri', 'Raka Pratama', '1400098765432', false)
+    (v_bank_bca, v_biz_id, 'BCA', 'Winston Juliand', '1234567890', true),
+    (v_bank_mdr, v_biz_id, 'Bank Mandiri', 'Winston Juliand', '1400098765432', false)
   on conflict (id) do nothing;
 
   -- Tax rates
@@ -116,13 +116,13 @@ begin
   on conflict (id) do nothing;
 
   v_biz_snap := jsonb_build_object(
-    'name', 'Studio Raka',
-    'legal_name', 'PT Raka Kreatif Nusantara',
-    'email', 'raka@studioraka.id',
+    'name', 'Winston Studio',
+    'legal_name', 'PT Winston Kreatif Nusantara',
+    'email', 'winston@tagihin.id',
     'phone', '+62 812 8899 1122',
     'address', 'Jl. Kemang Raya No. 12, Jakarta Selatan, DKI Jakarta 12730',
     'npwp', '01.234.567.8-901.000',
-    'bank', jsonb_build_object('bank_name', 'BCA', 'account_name', 'Raka Pratama', 'account_number', '1234567890')
+    'bank', jsonb_build_object('bank_name', 'BCA', 'account_name', 'Winston Juliand', 'account_number', '1234567890')
   );
 
   -- Signature Sample Invoice: INV-2026-0042 (Backend Schema §9 exact math)
@@ -137,7 +137,7 @@ begin
     v_today - 3, v_today + 11,
     'IDR', 'en', 'percent', 10000,
     15000000, 1500000, 1215000, 14715000, 0,
-    'Thank you for choosing Studio Raka for your Q4 brand refresh.',
+    'Thank you for choosing Winston Studio for your Q4 brand refresh.',
     'Payment due within 14 days via BCA transfer, QRIS, or Virtual Account.',
     v_bank_bca, 'demo-inv-2026-0042',
     jsonb_build_object('name', 'Budi Santoso', 'company', 'PT Acme Indonesia', 'email', 'budi@acme.co.id', 'address', 'Jl. Sudirman Kav. 52, Jakarta Selatan', 'npwp', '02.345.678.9-012.000'),

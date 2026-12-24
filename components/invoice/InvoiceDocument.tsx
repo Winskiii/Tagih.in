@@ -634,7 +634,7 @@ export function InvoiceDocument({
                 : `${doc.business.name} · ${doc.number}`}
             </span>
             <span className="font-serif-display text-[14px] text-[#979799]">
-              Tagihi<em className="italic">n</em>
+              Tagihin
             </span>
           </div>
         </footer>

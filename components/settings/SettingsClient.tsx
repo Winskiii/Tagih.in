@@ -407,7 +407,7 @@ export function SettingsClient({
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, legal_name: e.target.value }))
                   }
-                  placeholder="PT Raka Kreatif Nusantara"
+                  placeholder="PT Winston Kreatif Nusantara"
                 />
               </div>
 
@@ -717,7 +717,7 @@ export function SettingsClient({
                   onChange={(e) =>
                     setNewBank((p) => ({ ...p, account_name: e.target.value }))
                   }
-                  placeholder="Raka Pratama"
+                  placeholder="Winston Juliand"
                   required
                 />
                 <Input
@@ -922,7 +922,7 @@ export function SettingsClient({
                   label="Full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Raka Pratama"
+                  placeholder="Winston Juliand"
                 />
                 <Input label="Email" value={profile.email} disabled />
               </div>
@@ -977,7 +977,7 @@ export function SettingsClient({
                 Demo mode is active
               </p>
               <p className="mt-1 text-[14px] leading-[1.5] text-[#5d2a1a]/85">
-                You are exploring Tagihin with pre-populated Studio Raka data
+                You are exploring Tagihin with pre-populated Winston Studio data
                 stored locally. Add your Supabase keys in{' '}
                 <code className="font-mono text-[13px]">.env.local</code>{' '}
                 anytime to switch to live Postgres and Auth.
