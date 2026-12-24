@@ -229,13 +229,68 @@ html.dark .hover\:bg-\[\#2a2d31\]:hover {
   background-color: #dfe1e6;
 }
 
-/* Hover states */
+/* Hover & Active states (guaranteed AA contrast in Dark Mode) */
 html.dark .hover\:bg-\[\#f2f2f3\]:hover,
 html.dark .focus\:bg-\[\#f2f2f3\]:focus {
-  background-color: #262930;
+  background-color: #282c34;
+  color: #f4f4f6;
 }
-html.dark .hover\:bg-\[\#fafafb\]:hover {
-  background-color: #1f2228;
+html.dark .hover\:bg-\[\#e7e7e9\]:hover,
+html.dark .active\:bg-\[\#e7e7e9\]:active {
+  background-color: #2f343e;
+  color: #f4f4f6;
+}
+html.dark .hover\:bg-\[\#fafafb\]:hover,
+html.dark .focus\:bg-\[\#fafafb\]:focus {
+  background-color: #22252c;
+}
+html.dark .bg-white\/70 {
+  background-color: rgba(24, 26, 31, 0.78);
+}
+html.dark .hover\:bg-white:hover {
+  background-color: #262a33;
+  color: #f4f4f6;
+}
+html.dark .hover\:bg-\[\#f5d1bc\]:hover,
+html.dark .hover\:bg-\[\#fbe1d1\]:hover {
+  background-color: #4b2f22;
+  color: #fde2d0;
+}
+html.dark .hover\:text-\[\#777b86\]:hover {
+  color: #c7cbd6;
+}
+
+/* Active Tabs & Language Switcher in Dark Mode (fixes white-on-white active pill) */
+html.dark [role="tab"][data-state="active"],
+html.dark [role="tab"][aria-selected="true"] {
+  background-color: #2c303a !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+html.dark [role="tab"]:not([data-state="active"]):not([aria-selected="true"]):hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+html.dark [role="group"][aria-label="Language"] button[aria-pressed="true"] {
+  background-color: #2c303a !important;
+  color: #ffffff !important;
+}
+html.dark [role="group"][aria-label="Language"] button[aria-pressed="false"]:hover {
+  color: #ffffff !important;
+}
+
+/* Ghost & Subtle Buttons in Dark Mode */
+html.dark .active\:bg-\[\#17191c\]:active {
+  background-color: #e4e6eb;
+  color: #111214;
+}
+html.dark .disabled\:bg-\[\#a3a6af\]:disabled {
+  background-color: #353945;
+  color: #848894;
+}
+html.dark .border-dashed.border-\[\#979799\] {
+  border-color: #5b606e;
+  color: #b5b9c4;
 }
 
 /* Typography */
@@ -309,6 +364,87 @@ html.dark svg circle[fill="#5d2a1a"] {
 }
 html.dark svg circle[fill="#ffffff"] {
   fill: #181a1f;
+}
+
+/* =========================================================================
+   A4 Print / Ctrl+P PDF Preview Stylesheet (always crisp white paper)
+   ========================================================================= */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    color: #17191c !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  header,
+  nav,
+  aside,
+  footer,
+  .steep-no-print,
+  .steep-theme-toggle,
+  .steep-scroll-progress {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .steep-print-document,
+  .steep-print-document * {
+    box-shadow: none !important;
+  }
+
+  .steep-print-document {
+    background-color: #ffffff !important;
+    color: #17191c !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .steep-print-document .bg-white {
+    background-color: #ffffff !important;
+  }
+  .steep-print-document .bg-\[\#f2f2f3\] {
+    background-color: #f2f2f3 !important;
+  }
+  .steep-print-document .bg-\[\#17191c\] {
+    background-color: #17191c !important;
+    color: #ffffff !important;
+  }
+  .steep-print-document .bg-\[\#fbe1d1\] {
+    background-color: #fbe1d1 !important;
+    color: #5d2a1a !important;
+  }
+  .steep-print-document .text-\[\#17191c\] {
+    color: #17191c !important;
+  }
+  .steep-print-document .text-\[\#777b86\],
+  .steep-print-document .text-\[\#6b6f7a\] {
+    color: #5a5e69 !important;
+  }
+  .steep-print-document .text-\[\#979799\] {
+    color: #777b86 !important;
+  }
+  .steep-print-document .text-\[\#5d2a1a\] {
+    color: #5d2a1a !important;
+  }
+  .steep-print-document .border-\[\#ececec\],
+  .steep-print-document .divide-\[\#ececec\] > :not(:last-child) {
+    border-color: #e4e4e7 !important;
+  }
 }
 
 /* =========================================================================

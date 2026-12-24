@@ -12,6 +12,8 @@ import { renderTagihinEmail } from '@/lib/email/templates';
 import { getSiteUrl, isDemoMode } from '@/lib/env';
 import { formatMoney } from '@/lib/money';
 import { getPaymentProvider } from '@/lib/payments/provider';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isSafePublicToken, verifySameOrigin } from '@/lib/security';
 import type { InvoiceWithRelations, PaymentMethod } from '@/lib/types';
 import { paymentMethodSchema } from '@/lib/validation/schemas';
 
@@ -23,7 +25,33 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json(
+        { ok: false, error: 'Invalid request origin.' },
+        { status: 403 }
+      );
+    }
+
+    const rl = await checkRateLimit({
+      key: `pub-demo-pay:${getClientIp(request)}`,
+      limit: 15,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { ok: false, error: 'Too many requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     const { token } = await context.params;
+    if (!isSafePublicToken(token)) {
+      return NextResponse.json(
+        { ok: false, error: 'Invalid invoice link.' },
+        { status: 400 }
+      );
+    }
+
     const invoice = await getPublicInvoiceByToken(token, {
       recordView: false,
     });
@@ -59,6 +87,19 @@ export async function POST(
     };
 
     const provider = getPaymentProvider(invoice.currency);
+
+    // CRITICAL SECURITY GUARD: never allow simulated/free settlement when a live
+    // payment provider (Xendit / Stripe) is configured for this invoice's currency!
+    if (provider.isLive) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            'Simulated payment is disabled when live payment checkout is active.',
+        },
+        { status: 403 }
+      );
+    }
     const defaultMethod: PaymentMethod =
       invoice.currency === 'IDR' ? 'qris' : 'card';
     const parsedMethod = paymentMethodSchema.safeParse(body?.method);

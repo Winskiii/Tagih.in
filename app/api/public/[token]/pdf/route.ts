@@ -6,6 +6,7 @@ import {
   renderInvoicePdfBuffer,
 } from '@/lib/pdf/InvoicePdf';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isSafePublicToken } from '@/lib/security';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,9 @@ export async function GET(
     }
 
     const { token } = await context.params;
+    if (!isSafePublicToken(token)) {
+      return NextResponse.json({ error: 'Invalid invoice link' }, { status: 400 });
+    }
     const invoice = await getPublicInvoiceByToken(token, {
       recordView: false,
     });

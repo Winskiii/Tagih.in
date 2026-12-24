@@ -19,6 +19,7 @@ import {
   buildInvoicePdfFilename,
   renderInvoicePdfBuffer,
 } from '@/lib/pdf/InvoicePdf';
+import { checkRateLimit } from '@/lib/rate-limit';
 import {
   invoiceInputSchema,
   sendInvoiceSchema,
@@ -125,6 +126,18 @@ export async function sendInvoiceAction(
     }
     if (invoice.status === 'void') {
       return { ok: false, error: 'Void invoices cannot be sent.' };
+    }
+
+    const emailLimit = await checkRateLimit({
+      key: `send-email:${invoice.business_id}`,
+      limit: 20,
+      windowSeconds: 3600,
+    });
+    if (!emailLimit.allowed) {
+      return {
+        ok: false,
+        error: 'Email rate limit reached (20/hour). Please try again later.',
+      };
     }
 
     const siteUrl = getSiteUrl();

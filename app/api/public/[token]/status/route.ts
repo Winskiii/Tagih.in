@@ -1,14 +1,32 @@
 import { NextResponse } from 'next/server';
 import { getPublicInvoiceByToken } from '@/lib/data/repository';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isSafePublicToken } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    const rl = await checkRateLimit({
+      key: `pub-status:${getClientIp(request)}`,
+      limit: 120,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     const { token } = await context.params;
+    if (!isSafePublicToken(token)) {
+      return NextResponse.json({ error: 'Invalid invoice link' }, { status: 400 });
+    }
+
     const invoice = await getPublicInvoiceByToken(token, {
       recordView: false,
     });

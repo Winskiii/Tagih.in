@@ -136,6 +136,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
   );
   const [duplicating, setDuplicating] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [downloadingDirectPdf, setDownloadingDirectPdf] = React.useState(false);
   const [origin, setOrigin] = React.useState('');
 
   React.useEffect(() => {
@@ -211,19 +212,85 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
     }
   }
 
+  function buildPdfBaseName() {
+    const clientName =
+      invoice.client_snapshot?.company ||
+      invoice.client_snapshot?.name ||
+      invoice.client.company ||
+      invoice.client.name ||
+      'client';
+    const slug = clientName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    const safeNum = invoice.number.replace(/[^a-zA-Z0-9\-_]+/g, '-');
+    return `${safeNum}-${slug || 'invoice'}`;
+  }
+
+  function handlePrintPdfPreview() {
+    const previousTitle = document.title;
+    document.title = buildPdfBaseName();
+    const restore = () => {
+      document.title = previousTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    window.print();
+    setTimeout(restore, 2000);
+  }
+
+  async function handleDirectPdfDownload() {
+    setDownloadingDirectPdf(true);
+    try {
+      const res = await fetch(`/api/invoices/${invoice.id}/pdf`, {
+        credentials: 'same-origin',
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/pdf')) {
+        const errData = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        toast({
+          variant: 'error',
+          title: errData?.error || 'Could not generate PDF file',
+          description: 'Use Download PDF (Print Preview) to save as PDF.',
+        });
+        return;
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `${buildPdfBaseName()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      toast({
+        variant: 'error',
+        title: 'PDF download failed',
+        description: 'Use Download PDF (Print Preview) to save as PDF.',
+      });
+    } finally {
+      setDownloadingDirectPdf(false);
+    }
+  }
+
   return (
     <div>
       {/* Back link */}
       <Link
         href="/app/invoices"
-        className="inline-flex items-center gap-1.5 text-[14px] text-[#777b86] transition-colors hover:text-[#17191c]"
+        className="steep-no-print inline-flex items-center gap-1.5 text-[14px] text-[#777b86] transition-colors hover:text-[#17191c]"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
         <span>{t('title')}</span>
       </Link>
 
       {/* Header */}
-      <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="steep-no-print mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-serif-display text-[32px] md:text-[44px] leading-[1.2] tracking-[-0.66px] text-[#17191c] tabular-nums">
@@ -314,14 +381,14 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
             </a>
           )}
 
-          <a
-            href={`/api/invoices/${invoice.id}/pdf`}
-            download
-            className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={<Download className="h-4 w-4" strokeWidth={1.6} />}
+            onClick={handlePrintPdfPreview}
           >
-            <Download className="h-4 w-4" strokeWidth={1.6} />
             {td('downloadPdf')}
-          </a>
+          </Button>
 
           {!isVoid && (
             <Button
@@ -423,6 +490,15 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                   </DropdownMenu.Item>
                 )}
 
+                <DropdownMenu.Item
+                  disabled={downloadingDirectPdf}
+                  onSelect={handleDirectPdfDownload}
+                  className="flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] cursor-pointer"
+                >
+                  <Download className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
+                  {downloadingDirectPdf ? 'Preparing PDF…' : 'Save .pdf directly'}
+                </DropdownMenu.Item>
+
                 {isDraft && (
                   <DropdownMenu.Item
                     onSelect={() => setDeleteDraftOpen(true)}
@@ -440,7 +516,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
 
       {/* Void notice banner if void */}
       {isVoid && invoice.void_reason && (
-        <div className="mt-6 rounded-[16px] bg-[#f2f2f3] px-5 py-3.5 text-[14px] text-[#777b86]">
+        <div className="steep-no-print mt-6 rounded-[16px] bg-[#f2f2f3] px-5 py-3.5 text-[14px] text-[#777b86]">
           <span className="font-[450] text-[#17191c]">Void reason:</span>{' '}
           {invoice.void_reason}
         </div>
@@ -448,11 +524,11 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
 
       {/* Main 12-Col Layout: Document + Payments & Activity */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-8">
+        <div className="steep-print-document lg:col-span-8">
           <InvoiceDocument invoice={invoice} />
         </div>
 
-        <div className="space-y-6 lg:col-span-4">
+        <div className="steep-no-print space-y-6 lg:col-span-4">
           {/* Payments Card */}
           <Card variant="neutral" padding="md">
             <div className="flex items-center justify-between gap-2">

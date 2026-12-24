@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { buildInvoicesCsv } from '@/lib/csv';
 import { getActiveContext, listInvoices } from '@/lib/data/repository';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { DisplayInvoiceStatus } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -21,6 +22,18 @@ const YEAR_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export async function GET(request: Request) {
   try {
+    const rl = await checkRateLimit({
+      key: `inv-export:${getClientIp(request)}`,
+      limit: 20,
+      windowSeconds: 600,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many export requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     await getActiveContext();
 
     const url = new URL(request.url);

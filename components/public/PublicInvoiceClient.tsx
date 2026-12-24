@@ -6,7 +6,6 @@ import { Check, Copy, CreditCard, Download, Landmark, QrCode, Smartphone } from 
 import {
   Badge,
   Button,
-  buttonStyles,
   Card,
   Logo,
   Modal,
@@ -272,7 +271,6 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
     invoice.amount_due > 0 &&
     invoice.business.online_payments_enabled;
 
-  const pdfHref = `/api/public/${encodeURIComponent(invoice.public_token)}/pdf`;
   const formattedDue = formatMoney(
     invoice.amount_due,
     invoice.currency,
@@ -326,6 +324,25 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
       icon: CreditCard,
     },
   ];
+
+  const handlePrintPdfPreview = () => {
+    const clientName = client.company || client.name || 'client';
+    const slug = clientName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    const safeNum = invoice.number.replace(/[^a-zA-Z0-9\-_]+/g, '-');
+    const previousTitle = document.title;
+    document.title = `${safeNum}-${slug || 'invoice'}`;
+    const restore = () => {
+      document.title = previousTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    window.print();
+    setTimeout(restore, 2000);
+  };
 
   const handleCopyAccount = async () => {
     if (!biz.bank?.account_number) return;
@@ -478,7 +495,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left: Centered Elevated White A4 Invoice Document */}
           <div className="lg:col-span-8">
-            <article className="relative overflow-hidden rounded-[20px] bg-white p-6 shadow-[var(--shadow-subtle-3)] sm:p-12">
+            <article className="steep-print-document relative overflow-hidden rounded-[20px] bg-white p-6 shadow-[var(--shadow-subtle-3)] sm:p-12">
               {/* Paid / Void Stamp */}
               {isPaid && (
                 <div
@@ -793,17 +810,15 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                     )}
                   </p>
                 </div>
-                <a
-                  href={pdfHref}
-                  className={buttonStyles({
-                    variant: 'primary',
-                    size: 'md',
-                    className: 'w-full',
-                  })}
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full"
+                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                  onClick={handlePrintPdfPreview}
                 >
-                  <Download className="h-4 w-4" strokeWidth={1.5} />
                   {copy.downloadPdf}
-                </a>
+                </Button>
               </Card>
             ) : isVoid ? (
               <Card variant="artifact" padding="lg" className="space-y-5">
@@ -817,17 +832,15 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                     </p>
                   )}
                 </div>
-                <a
-                  href={pdfHref}
-                  className={buttonStyles({
-                    variant: 'ghost',
-                    size: 'md',
-                    className: 'w-full',
-                  })}
+                <Button
+                  variant="ghost"
+                  size="md"
+                  className="w-full"
+                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                  onClick={handlePrintPdfPreview}
                 >
-                  <Download className="h-4 w-4" strokeWidth={1.5} />
                   {copy.downloadPdf}
-                </a>
+                </Button>
               </Card>
             ) : (
               <>
@@ -865,17 +878,15 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                       </Button>
                     )}
 
-                    <a
-                      href={pdfHref}
-                      className={buttonStyles({
-                        variant: canPayOnline ? 'ghost' : 'primary',
-                        size: 'md',
-                        className: 'w-full',
-                      })}
+                    <Button
+                      variant={canPayOnline ? 'ghost' : 'primary'}
+                      size="md"
+                      className="w-full"
+                      leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                      onClick={handlePrintPdfPreview}
                     >
-                      <Download className="h-4 w-4" strokeWidth={1.5} />
                       {copy.downloadPdf}
-                    </a>
+                    </Button>
                   </div>
 
                   {/* Grayscale Payment Methods */}
@@ -954,7 +965,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
 
       {/* Mobile Sticky Bottom Action Bar */}
       {!isPaid && !isVoid && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#ececec] bg-white/95 px-5 py-3.5 backdrop-blur-sm lg:hidden">
+        <div className="steep-no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#ececec] bg-white/95 px-5 py-3.5 backdrop-blur-sm lg:hidden">
           <div className="mx-auto flex max-w-[600px] items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[12px] text-[#979799]">{copy.amountDue}</p>
@@ -963,14 +974,15 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <a
-                href={pdfHref}
+              <Button
+                variant="ghost"
+                size="sm"
                 aria-label={copy.downloadPdf}
-                className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+                leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                onClick={handlePrintPdfPreview}
               >
-                <Download className="h-4 w-4" strokeWidth={1.5} />
-                <span>PDF</span>
-              </a>
+                PDF
+              </Button>
               {canPayOnline && (
                 <Button
                   variant="primary"

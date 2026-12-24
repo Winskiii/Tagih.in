@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { isDemoMode } from '@/lib/env';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { verifySameOrigin } from '@/lib/security';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -11,6 +13,25 @@ export const dynamic = 'force-dynamic';
 const DEMO_STORE_FILE = path.join(process.cwd(), '.tagihin-demo-data.json');
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: 'Invalid request origin.' },
+      { status: 403 }
+    );
+  }
+
+  const rl = await checkRateLimit({
+    key: `acct-delete:${getClientIp(request)}`,
+    limit: 5,
+    windowSeconds: 900,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many deletion attempts. Please wait and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+    );
+  }
+
   let body: { confirmation?: unknown } | null = null;
   try {
     body = (await request.json()) as { confirmation?: unknown };

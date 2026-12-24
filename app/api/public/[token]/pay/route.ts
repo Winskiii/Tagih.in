@@ -6,6 +6,7 @@ import {
 import { getSiteUrl } from '@/lib/env';
 import { getPaymentProvider } from '@/lib/payments/provider';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isSafePublicToken, verifySameOrigin } from '@/lib/security';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,13 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json(
+        { error: 'Invalid request origin.' },
+        { status: 403 }
+      );
+    }
+
     const rl = await checkRateLimit({
       key: `pub-pay:${getClientIp(request)}`,
       limit: 60,
@@ -28,6 +36,12 @@ export async function POST(
     }
 
     const { token } = await context.params;
+    if (!isSafePublicToken(token)) {
+      return NextResponse.json(
+        { error: 'Invalid invoice link.' },
+        { status: 400 }
+      );
+    }
     const invoice = await getPublicInvoiceByToken(token, {
       recordView: false,
     });

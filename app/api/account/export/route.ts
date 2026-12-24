@@ -5,11 +5,25 @@ import {
   listInvoices,
 } from '@/lib/data/repository';
 
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const rl = await checkRateLimit({
+      key: `acct-export:${getClientIp(request)}`,
+      limit: 20,
+      windowSeconds: 600,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many export requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     const [ctx, clients, invoices] = await Promise.all([
       getActiveContext(),
       listClients({ includeArchived: true }),

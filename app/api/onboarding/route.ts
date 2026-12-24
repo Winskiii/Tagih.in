@@ -4,6 +4,8 @@ import {
   completeOnboarding,
   updateBusinessProfile,
 } from '@/lib/data/repository';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { verifySameOrigin } from '@/lib/security';
 import { localeSchema, onboardingSchema } from '@/lib/validation/schemas';
 
 const OPTIONAL_TEXT_FIELDS = [
@@ -69,6 +71,25 @@ function normalizeOnboardingPayload(
 
 export async function POST(request: Request) {
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json(
+        { ok: false, error: 'Invalid request origin.' },
+        { status: 403 }
+      );
+    }
+
+    const rl = await checkRateLimit({
+      key: `onboarding:${getClientIp(request)}`,
+      limit: 20,
+      windowSeconds: 600,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { ok: false, error: 'Too many requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     const body = (await request.json().catch(() => null)) as Record<
       string,
       unknown

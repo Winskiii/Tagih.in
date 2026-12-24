@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getInvoiceById } from '@/lib/data/repository';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl, isDemoMode } from '@/lib/env';
 import {
   buildInvoicePdfFilename,
   renderInvoicePdfBuffer,
 } from '@/lib/pdf/InvoicePdf';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isValidUuid } from '@/lib/security';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +16,22 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const rl = await checkRateLimit({
+      key: `inv-pdf:${getClientIp(request)}`,
+      limit: 60,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
     const { id } = await context.params;
+    if (!isDemoMode() && !isValidUuid(id)) {
+      return NextResponse.json({ error: 'Invalid invoice ID' }, { status: 400 });
+    }
     const invoice = await getInvoiceById(id);
 
     if (!invoice) {
