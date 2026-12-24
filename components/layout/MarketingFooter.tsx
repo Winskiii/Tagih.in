@@ -94,13 +94,39 @@ export function MarketingFooter() {
                     {tNav('settings')}
                   </Link>
                 </li>
+                <li>
+                  <Link href="/privacy" className="hover:text-[#17191c]">
+                    {tNav('privacy')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-[#17191c]">
+                    {tNav('terms')}
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#ececec] pt-6 text-[14px] text-[#6b6f7a] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Tagihin™ — Built by Winston Juliand.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p>© {new Date().getFullYear()} Tagihin™ — Built by Winston Juliand.</p>
+            <nav aria-label="Legal" className="flex items-center gap-4">
+              <Link
+                href="/privacy"
+                className="transition-colors hover:text-[#17191c]"
+              >
+                {tNav('privacy')}
+              </Link>
+              <Link
+                href="/terms"
+                className="transition-colors hover:text-[#17191c]"
+              >
+                {tNav('terms')}
+              </Link>
+            </nav>
+          </div>
           <p>IDR · USD · SGD · EUR · AUD</p>
         </div>
       </div>

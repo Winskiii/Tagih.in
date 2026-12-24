@@ -1,24 +1,24 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
 <style>
-  body { height: 2090px; position: relative; }
-  .hero { display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: end; }
-  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; font-size: 14px; }
+  body { height: 2100px; position: relative; }
+  .hero { display: grid; grid-template-columns: 1fr 440px; gap: 48px; align-items: end; }
+  .kv { display: grid; grid-template-columns: 112px 1fr; gap: 8px 14px; font-size: 14px; }
   .kv span:nth-child(odd) { color: var(--ash); }
   .problems { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-  .problems .card { padding: 22px; min-height: 190px; display: flex; flex-direction: column; gap: 10px; }
-  .problems .n { font-family: var(--serif); font-size: 36px; line-height: 1; color: var(--ash); font-style: italic; }
+  .problems .card { padding: 22px; min-height: 192px; display: flex; flex-direction: column; gap: 10px; }
+  .problems .n { font-family: var(--serif); font-size: 36px; line-height: 1; color: var(--ash); }
   .personas { grid-template-columns: repeat(3, 1fr); }
   .persona { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
   .persona .top { display: flex; gap: 14px; align-items: center; }
   .persona ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
   .persona li::before { content: "—  "; color: var(--ash); }
   .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 24px; }
-  .f { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 16px; }
-  .f .id { font-size: 13px; color: var(--ash); width: 30px; }
+  .f { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 15.5px; }
+  .f .id { font-size: 13px; color: var(--ash); width: 32px; flex: none; }
   .f .p { margin-left: auto; }
   .p0 { background: var(--ink); color: #fff; }
-  .p1 { border: 1px solid var(--ink); }
+  .p1 { border: 1px solid var(--ink); color: var(--ink); }
   .p2 { border: 1px dashed var(--ash); color: var(--ash); }
   .metrics { grid-template-columns: repeat(4, 1fr); }
   .metric .v { font-size: 44px; font-family: var(--serif); letter-spacing: -0.66px; line-height: 1.1; margin: 8px 0 6px; }
@@ -27,80 +27,80 @@
   .ng span { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--hair); font-size: 14px; color: var(--slate); background: #fff; }
 </style></head>
 <body>
-  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Product Requirements Document<span class="dot"></span>v1.0 · MVP · 24 Dec 2026</div>
+  <div class="eyebrow"><span class="logo">Tagihin</span><span class="dot"></span>Product Requirements Document<span class="dot"></span>v1.1 · 24 Dec 2026 · Built by Winston Juliand</div>
 
   <div class="hero">
     <div>
-      <div class="display">Invoices, written<br>like <em>letters</em>.</div>
-      <p class="sub" style="margin-top:20px;max-width:860px">An editorial invoicing tool for Indonesian freelancers and small businesses — create in three minutes, send a beautiful link, and get paid with QRIS, VA, e-wallets or cards.</p>
+      <div class="display">Invoices, written<br>like letters.</div>
+      <p class="sub" style="margin-top:20px;max-width:860px">An editorial invoicing tool for Indonesian freelancers and small businesses — create in three minutes, share via email or WhatsApp, export monthly tax CSVs, and get paid with QRIS, VA, e-wallets or cards.</p>
     </div>
     <div class="artifact" style="padding:24px">
-      <div class="meta" style="margin-bottom:12px">Product at a glance</div>
+      <div class="meta" style="margin-bottom:12px">Product at a glance · v1.1</div>
       <div class="kv">
-        <span>Users</span><span>Freelancers &amp; SMBs in Indonesia</span>
+        <span>Creator</span><span>Winston Juliand (Winston Studio)</span>
         <span>Currency</span><span>IDR default · USD, SGD, EUR, AUD</span>
-        <span>Language</span><span>English · Bahasa Indonesia</span>
+        <span>Delivery</span><span>Email · WhatsApp (wa.me) · A4 PDF</span>
         <span>Payments</span><span>Xendit (IDR) · Stripe (intl.)</span>
-        <span>Stack</span><span>Next.js 15 · Supabase · Tailwind v4</span>
-        <span>Timeline</span><span>6 weeks to public beta</span>
+        <span>Compliance</span><span>UU PDP · Xendit KYC · Tax CSV</span>
+        <span>Live URL</span><span class="num">tagihin-wjs.vercel.app</span>
       </div>
     </div>
   </div>
 
-  <div style="margin-top:64px">
+  <div style="margin-top:60px">
     <div class="section-title"><b>01</b> The problem</div>
     <div class="grid problems">
-      <div class="card"><span class="n">i.</span><div class="h-sm" style="font-size:20px">Amateur invoices</div><div class="cap">Word &amp; Excel templates and WhatsApp messages look inconsistent.</div></div>
+      <div class="card"><span class="n">i.</span><div class="h-sm" style="font-size:20px">Amateur invoices</div><div class="cap">Word &amp; Excel templates and plain chat texts look inconsistent.</div></div>
       <div class="card"><span class="n">ii.</span><div class="h-sm" style="font-size:20px">Awkward chasing</div><div class="cap">Reminding clients feels <i>sungkan</i>; payments run 30–60+ days late.</div></div>
       <div class="card"><span class="n">iii.</span><div class="h-sm" style="font-size:20px">Fragmented payment</div><div class="cap">Clients want QRIS, VA, e-wallets; transfers need screenshot matching.</div></div>
-      <div class="card"><span class="n">iv.</span><div class="h-sm" style="font-size:20px">Global tools miss local</div><div class="cap">USD-first, no IDR formatting, NPWP, PPN or local methods.</div></div>
-      <div class="card"><span class="n">v.</span><div class="h-sm" style="font-size:20px">No overview</div><div class="cap">Receivables scattered across chats, sheets and bank apps.</div></div>
+      <div class="card"><span class="n">iv.</span><div class="h-sm" style="font-size:20px">Global tools miss local</div><div class="cap">USD-first, no IDR formatting, NPWP, split PPN/PPh CSV, or wa.me.</div></div>
+      <div class="card"><span class="n">v.</span><div class="h-sm" style="font-size:20px">No clear overview</div><div class="cap">Receivables and monthly tax totals scattered across chats and sheets.</div></div>
     </div>
   </div>
 
-  <div style="margin-top:56px">
+  <div style="margin-top:52px">
     <div class="section-title"><b>02</b> Who it's for</div>
     <div class="grid personas">
       <div class="artifact persona">
-        <div class="top"><span class="avatar">RP</span><div><div style="font-weight:480">Raka — Freelance designer</div><div class="meta">Primary · Jakarta · 6–12 clients / month</div></div></div>
-        <ul><li>Bills local clients in IDR, overseas in USD</li><li>Wants to look professional</li><li>Hates manual currency formatting</li></ul>
+        <div class="top"><span class="avatar">WJ</span><div><div style="font-weight:480">Winston Juliand — Studio founder</div><div class="meta">Primary · Winston Studio · Jakarta · 6–12 clients / mo</div></div></div>
+        <ul><li>Bills local clients in IDR, overseas in USD/SGD</li><li>Shares invoices via email &amp; WhatsApp (wa.me)</li><li>Exports monthly PPN &amp; PPh tax-ready CSVs</li></ul>
       </div>
       <div class="artifact persona">
         <div class="top"><span class="avatar">SW</span><div><div style="font-weight:480">Sari — Small business owner</div><div class="meta">Primary · Bandung · 20–60 invoices / month</div></div></div>
-        <ul><li>Needs PPN and quick sending</li><li>Tracks who owes what</li><li>Matches payments by screenshot today</li></ul>
+        <ul><li>Applies PPN &amp; PPh and sends invoices quickly</li><li>Tracks who owes what in one calm view</li><li>Replaces manual screenshot payment matching</li></ul>
       </div>
       <div class="artifact persona">
         <div class="top"><span class="avatar">BS</span><div><div style="font-weight:480">Budi — Client finance staff</div><div class="meta">Secondary · Payer</div></div></div>
-        <ul><li>Opens a clear invoice from a link</li><li>Downloads PDF for records</li><li>Pays with company VA or QRIS</li></ul>
+        <ul><li>Opens a clear invoice from an email or WA link</li><li>Downloads A4 PDF for accounting records</li><li>Pays with company VA, QRIS, or e-wallet</li></ul>
       </div>
     </div>
   </div>
 
-  <div style="margin-top:56px">
-    <div class="section-title"><b>03</b> Scope &amp; priorities <span style="margin-left:auto" class="row"><span class="badge p0">P0 must</span><span class="badge p1">P1 should</span><span class="badge p2">P2 later</span></span></div>
+  <div style="margin-top:52px">
+    <div class="section-title"><b>03</b> Shipped scope &amp; roadmap <span class="row" style="margin-left:auto;gap:10px"><span class="badge p0">MVP shipped</span><span class="badge p1">v1.1 shipped</span><span class="badge p2">v2 later</span></span></div>
     <div class="feat">
-      <div class="f"><span class="id">F1</span>Marketing landing page<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F2</span>Email magic link + Google auth<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F3</span>Onboarding &amp; business profile<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F4</span>Clients CRUD &amp; search<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F5</span>Invoices: items, discount, taxes<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F6</span>Sequential numbering<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F7</span>Status lifecycle &amp; overdue<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F8</span>PDF export<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F9</span>Email sending &amp; manual reminder<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F10</span>Public invoice link<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F11</span>Online payment (Xendit, Stripe)<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F12</span>Manual &amp; partial payments<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F13</span>Dashboard analytics<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F14</span>EN / ID &amp; multi-currency<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F15</span>Settings (taxes, banks, defaults)<span class="badge p0 p">P0</span></div>
-      <div class="f"><span class="id">F16</span>Duplicate invoice<span class="badge p1 p">P1</span></div>
-      <div class="f"><span class="id">F17</span>Activity timeline<span class="badge p1 p">P1</span></div>
-      <div class="f"><span class="id">F19</span>Recurring · auto reminders · teams<span class="badge p2 p">P2</span></div>
+      <div class="f"><span class="id">F1</span>Marketing landing page<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F2</span>Magic link, Google &amp; Demo Mode<span class="badge p1 p">v1.1</span></div>
+      <div class="f"><span class="id">F3</span>Onboarding &amp; business profile<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F4</span>Clients CRUD &amp; search<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F5</span>Invoices: items, discount, PPN/PPh<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F6</span>Sequential numbering &amp; statuses<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F8</span>A4 PDF export &amp; caching<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F9</span>Email sending &amp; reminders<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F10</span>Public invoice link /i/:token<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F11</span>Online pay (Xendit &amp; Stripe)<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F12</span>Manual &amp; partial payments<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F13</span>Dashboard KPIs &amp; revenue chart<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F14</span>EN / ID &amp; multi-currency<span class="badge p0 p">MVP</span></div>
+      <div class="f"><span class="id">F18</span>Monthly tax-ready CSV export<span class="badge p1 p">v1.1</span></div>
+      <div class="f"><span class="id">F19</span>WhatsApp sharing (wa.me)<span class="badge p1 p">v1.1</span></div>
+      <div class="f"><span class="id">F20</span>Editorial Dark Mode toggle<span class="badge p1 p">v1.1</span></div>
+      <div class="f"><span class="id">F21</span>UU PDP: /privacy, /terms, export/del<span class="badge p1 p">v1.1</span></div>
+      <div class="f"><span class="id">F23</span>Recurring · auto reminders · teams<span class="badge p2 p">v2</span></div>
     </div>
   </div>
 
-  <div style="margin-top:56px">
+  <div style="margin-top:52px">
     <div class="section-title"><b>04</b> Success metrics · 90 days after launch</div>
     <div class="grid metrics">
       <div class="artifact metric"><div class="meta">Activation in 24 h</div><div class="v num">≥ 40%</div><div class="cap">of sign-ups send an invoice</div></div>
@@ -113,13 +113,13 @@
   <div class="two" style="margin-top:40px">
     <div class="peach">
       <div style="font-size:14px;opacity:.8;margin-bottom:10px">North star</div>
-      <div class="serif" style="font-size:44px;line-height:1.2;letter-spacing:-0.66px">A client pays a beautiful invoice <i>within a week</i> — without a single awkward message.</div>
+      <div class="serif" style="font-size:42px;line-height:1.2;letter-spacing:-0.6px">A client pays a beautiful invoice within a week — without a single awkward message.</div>
     </div>
     <div class="card">
-      <div class="section-title" style="margin-bottom:16px"><b>Not in MVP</b></div>
-      <div class="ng"><span>Recurring invoices</span><span>Automatic reminders</span><span>Team workspaces</span><span>Quotes / estimates</span><span>Expenses &amp; time tracking</span><span>e-Faktur integration</span><span>Native mobile apps</span><span>FX conversion</span></div>
+      <div class="section-title" style="margin-bottom:16px"><b>Deferred to v2</b></div>
+      <div class="ng"><span>Recurring invoices</span><span>Automatic reminders</span><span>Team workspaces</span><span>Quotes / estimates</span><span>Expenses &amp; time tracking</span><span>Direct DJP e-Faktur API</span><span>Native mobile apps</span><span>FX conversion</span></div>
     </div>
   </div>
 
-  <div class="footer"><span>Tagihin · 01 — Product Requirements Document</span><span>Design system: Steep — serif analytics on warm paper</span></div>
+  <div class="footer"><span>Tagihin™ — Built by Winston Juliand · 01 — Product Requirements Document</span><span>v1.1 · tagihin-wjs.vercel.app · Steep Light &amp; Editorial Dark Mode</span></div>
 </body></html>

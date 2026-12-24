@@ -4,9 +4,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0 (MVP) |
+| Product | **Tagihin™ — Built by Winston Juliand** |
+| Version | 1.1 |
 | Date | 24 December 2026 |
-| Database | Supabase Postgres 15 (Auth, Storage, RLS, pg_cron) |
+| Database | Supabase Postgres 15 (`tagihin-prod` — Auth, Storage, RLS, pg_cron) + local Demo Mode fallback (`lib/demo-store.ts`) |
 | Related | [TRD](./02-TRD.md) · [App Flow](./03-App-Flow.md) · [Implementation Plan](./06-Implementation-Plan.md) |
 
 ---
@@ -17,7 +18,7 @@
 - **Money:** `bigint` in **minor units** of the row's `currency` (IDR exponent 0, USD/SGD/EUR/AUD exponent 2).
 - Quantities: `numeric(12,3)`. Rates: `numeric(6,3)` percent (e.g. `11.000`).
 - Business scoping: every tenant table has `business_id`; RLS uses `is_business_member(business_id)`.
-- Soft delete: `archived_at` for clients; invoices are never deleted once sent (void instead). Drafts can be hard-deleted.
+- Soft delete: `archived_at` for clients; invoices are never deleted once sent (void instead). Drafts can be hard-deleted. Account deletion (`POST /api/account/delete`) cascades cleanly via `on delete cascade` from `auth.users` / `profiles` / `businesses`.
 - Dates are calendar dates in `Asia/Jakarta`.
 
 ## 2. Entity relationship diagram
@@ -101,7 +102,7 @@ create table profiles (
   updated_at  timestamptz not null default now()
 );
 
--- 4.3 Business (one per owner in MVP; team-ready)
+-- 4.3 Business (one per owner in v1.1; team-ready)
 create table businesses (
   id                        uuid primary key default gen_random_uuid(),
   owner_id                  uuid not null references profiles(id) on delete cascade,
@@ -127,7 +128,7 @@ create table businesses (
   onboarding_completed_at   timestamptz,
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now(),
-  unique (owner_id)                                               -- MVP: one business per user
+  unique (owner_id)                                               -- v1.1: one business per user
 );
 
 create table bank_accounts (
@@ -160,11 +161,11 @@ create table clients (
   company        text,
   email          text check (email is null or email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   cc_emails      text[] not null default '{}',
-  phone          text,
+  phone          text,                                     -- used for WhatsApp wa.me sharing
   address        text,
   npwp           text,
   currency       char(3) references currencies(code),     -- null = business default
-  locale         text not null default 'en' check (locale in ('en','id')),   -- language for emails/public page
+  locale         text not null default 'en' check (locale in ('en','id')),   -- language for emails/public page/WhatsApp
   notes          text,
   archived_at    timestamptz,
   created_at     timestamptz not null default now(),
@@ -241,7 +242,7 @@ create table invoice_taxes (
   tax_rate_id     uuid references tax_rates(id) on delete set null,
   name            text not null,                         -- copied so history is stable
   rate            numeric(6,3) not null,
-  is_withholding  boolean not null default false,
+  is_withholding  boolean not null default false,        -- split into PPN vs PPh columns on CSV export
   amount          bigint not null default 0
 );
 
@@ -341,7 +342,7 @@ end $$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function handle_new_user();
 
--- 5.3 Membership helper (owner-only in MVP; extend with business_members later)
+-- 5.3 Membership helper (owner-only in v1.1; extend with business_members in v2)
 create or replace function is_business_member(b uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from businesses where id = b and owner_id = auth.uid());
@@ -528,10 +529,22 @@ create policy "member read" on payment_links for select
 When an invoice is **sent**, `client_snapshot` and `business_snapshot` are written:
 ```json
 {
-  "business": { "name": "Studio Raka", "address": "Jl. Kemang Raya 12, Jakarta Selatan", "npwp": "01.234.567.8-901.000",
-                "email": "hello@studioraka.id", "logo_path": "b1.../logo.png",
-                "bank": { "bank_name": "BCA", "account_name": "Raka Pratama", "account_number": "1234567890" } },
-  "client":   { "name": "Budi Santoso", "company": "PT Acme Indonesia", "email": "budi@acme.co.id", "address": "…", "npwp": "…" }
+  "business": {
+    "name": "Winston Studio",
+    "legal_name": "PT Winston Kreatif Nusantara",
+    "address": "Jl. Kemang Raya 12, Jakarta Selatan",
+    "npwp": "01.234.567.8-901.000",
+    "email": "winston@tagihin.id",
+    "logo_path": "b1.../logo.png",
+    "bank": { "bank_name": "BCA", "account_name": "Winston Juliand", "account_number": "1234567890" }
+  },
+  "client": {
+    "name": "Budi Santoso",
+    "company": "PT Acme Indonesia",
+    "email": "budi@acme.co.id",
+    "address": "…",
+    "npwp": "…"
+  }
 }
 ```
 The PDF and public page render from snapshots (falling back to live data for drafts) so later profile edits don't rewrite history.
@@ -549,6 +562,11 @@ The PDF and public page render from snapshots (falling back to live data for dra
 
 Stored values: `subtotal=15000000, discount_total=1500000, tax_total=1215000, total=14715000`.
 
-## 10. Seed data (`supabase/seed.sql`)
-- Currencies (above).
-- Demo user `demo@tagihin.id` with business "Studio Raka", BCA bank account, tax rates `PPN 11%` (default) and `PPh 23 2%` (withholding), 6 clients, 24 invoices across all statuses over the last 6 months, and matching payments so the dashboard chart is populated.
+## 10. Seed data (`supabase/seed.sql` & `lib/demo-store.ts`)
+- Currencies (`IDR`, `USD`, `SGD`, `EUR`, `AUD`).
+- Demo user `winston@tagihin.id` (**Winston Juliand**) with business **Winston Studio** (`PT Winston Kreatif Nusantara`), BCA bank account (`Winston Juliand`), tax rates `PPN 11%` (default) and `PPh 23 2%` (withholding), 6 clients, and invoices across all statuses over the last 6 months with matching payments so the dashboard chart is populated.
+
+## 11. UU PDP Compliance & Monthly Tax Export Queries (v1.1)
+- **Full JSON Data Export (`GET /api/account/export`):** Queries `profiles`, `businesses`, `bank_accounts`, `tax_rates`, `clients`, `invoices` (with `invoice_items` & `invoice_taxes`), `payments`, `invoice_events`, and `email_logs` scoped to the authenticated owner and returns a downloadable `tagihin-export-YYYY-MM-DD.json`.
+- **Cascading Account Deletion (`POST /api/account/delete`):** Validates explicit `confirmation === "DELETE"`, deletes tenant files in `logos` and `invoice-pdfs` buckets, and removes the user via Supabase Admin Auth (`auth.admin.deleteUser`), cascading through `profiles → businesses → all child tables` (or resets Demo Mode state locally).
+- **Monthly Tax-Ready CSV (`GET /api/invoices/export`):** Aggregates `invoice_taxes` by `is_withholding` so additive PPN (`is_withholding = false`) and withholding PPh (`is_withholding = true`) export into dedicated columns via `lib/csv.ts`.

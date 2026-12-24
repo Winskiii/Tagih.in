@@ -1,12 +1,20 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
 <style>
-  body { height: 2140px; position: relative; }
+  body { height: 2120px; position: relative; }
   .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 14px; }
   .sw { display: flex; flex-direction: column; gap: 8px; }
-  .sw .chip { height: 76px; border-radius: 16px; border: 1px solid var(--hair); }
+  .sw .chip { height: 70px; border-radius: 16px; border: 1px solid var(--hair); }
   .sw .nm { font-size: 13.5px; font-weight: 480; }
   .sw .hx { font-size: 12.5px; color: var(--ash); font-variant-numeric: tabular-nums; }
+  .dark-bar { margin-top: 22px; background: #111214; color: #f4f4f6; border-radius: 24px; padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .dark-swatches { display: flex; gap: 14px; align-items: center; flex-wrap: nowrap; }
+  .dsw { display: flex; align-items: center; gap: 10px; background: #181a1f; border: 1px solid #2a2d35; border-radius: 14px; padding: 10px 12px; }
+  .dsw .dotc { width: 26px; height: 26px; border-radius: 99px; border: 1px solid rgba(255,255,255,.14); flex: none; }
+  .dsw .dn { font-size: 12.5px; font-weight: 480; color: #f4f4f6; line-height: 1.2; }
+  .dsw .dh { font-size: 11.5px; color: #848894; font-variant-numeric: tabular-nums; }
+  .toggle-demo { display: inline-flex; align-items: center; gap: 10px; background: #1d1f24; border: 1px solid #2a2d35; border-radius: 9999px; padding: 6px 14px 6px 8px; font-size: 13px; color: #a1a5b0; flex: none; }
+  .toggle-circle { width: 32px; height: 32px; border-radius: 99px; background: #f4f4f6; color: #111214; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
   .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
   .type-row { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--hair); gap: 20px; }
   .type-row:last-child { border-bottom: none; }
@@ -34,13 +42,13 @@
   .rules li b { font-weight: 500; flex: none; }
 </style></head>
 <body>
-  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Design Brief<span class="dot"></span>Steep visual system applied to invoicing</div>
-  <div class="h-lg">Serif invoicing on <em>warm paper</em>.</div>
-  <p class="sub" style="margin-top:10px;max-width:1020px">97% achromatic monochrome with a single rationed peach accent. Oversized weight-400 serif headlines, half-step Inter weights, 24px soft cards, 9999px pill controls, and floating product artifacts.</p>
+  <div class="eyebrow"><span class="logo">Tagihin</span><span class="dot"></span>Design Brief<span class="dot"></span>v1.1 · Light Paper &amp; Editorial Dark Mode · 24 Dec 2026</div>
+  <div class="h-lg">Serif invoicing on warm paper.</div>
+  <p class="sub" style="margin-top:10px;max-width:1060px">97% achromatic monochrome across Light Paper and Editorial Dark Mode, with a single rationed peach accent. Clean upright weight-400 serif headlines, half-step Inter weights, 24px soft cards, and 9999px pill controls.</p>
 
   <!-- Colors -->
-  <div style="margin-top:48px">
-    <div class="section-title"><b>01</b> Color tokens <span class="meta">No blue, green, or purple — peach + sienna is the sole chromatic pair</span></div>
+  <div style="margin-top:44px">
+    <div class="section-title"><b>01</b> Color tokens <span class="meta">Light Paper (default) + Editorial Dark Mode (html.dark) — zero semantic rainbow colors</span></div>
     <div class="swatches">
       <div class="sw"><div class="chip" style="background:#17191c;border-color:#17191c"></div><div class="nm">Ink Black</div><div class="hx">#17191c</div></div>
       <div class="sw"><div class="chip" style="background:#ffffff"></div><div class="nm">Paper White</div><div class="hx">#ffffff</div></div>
@@ -52,18 +60,33 @@
       <div class="sw"><div class="chip" style="background:#fbe1d1;border-color:#fbe1d1"></div><div class="nm">Blush Peach</div><div class="hx">#fbe1d1</div></div>
       <div class="sw"><div class="chip" style="background:#5d2a1a;border-color:#5d2a1a"></div><div class="nm">Sienna Brown</div><div class="hx">#5d2a1a</div></div>
     </div>
+
+    <div class="dark-bar">
+      <div>
+        <div style="font-family:var(--serif);font-size:22px;color:#f4f4f6;line-height:1.15">Editorial Dark Mode</div>
+        <div style="font-size:13px;color:#a1a5b0;margin-top:4px">Warm charcoal surfaces · ThemeToggle.tsx</div>
+      </div>
+      <div class="dark-swatches">
+        <div class="dsw"><span class="dotc" style="background:#111214"></span><div><div class="dn">Canvas</div><div class="dh">#111214</div></div></div>
+        <div class="dsw"><span class="dotc" style="background:#181a1f"></span><div><div class="dn">Artifact</div><div class="dh">#181a1f</div></div></div>
+        <div class="dsw"><span class="dotc" style="background:#1d1f24"></span><div><div class="dn">Mist</div><div class="dh">#1d1f24</div></div></div>
+        <div class="dsw"><span class="dotc" style="background:#f4f4f6"></span><div><div class="dn">Ink</div><div class="dh">#f4f4f6</div></div></div>
+        <div class="dsw"><span class="dotc" style="background:#38231a;border-color:#f6cdb4"></span><div><div class="dn" style="color:#f6cdb4">Warm Peach</div><div class="dh">#38231a · #f6cdb4</div></div></div>
+      </div>
+      <div class="toggle-demo"><span class="toggle-circle">☾</span><span>Bottom-right Sun/Moon</span></div>
+    </div>
   </div>
 
   <!-- Type + Invoice Document Preview -->
-  <div class="two-col" style="margin-top:48px">
+  <div class="two-col" style="margin-top:44px">
     <div>
-      <div class="section-title"><b>02</b> Typography scale <span class="meta">Source Serif 4 (400 only) + Inter (400–500)</span></div>
+      <div class="section-title"><b>02</b> Typography scale <span class="meta">Upright Source Serif 4 (400 only) + Inter (400–500)</span></div>
       <div class="card" style="padding:24px 28px">
-        <div class="type-row"><div class="serif" style="font-size:64px;line-height:1.05;letter-spacing:-1.4px">Get paid <i>well</i>.</div><div class="type-meta">Display · 90px<br>400 · −2.25px</div></div>
-        <div class="type-row"><div class="serif" style="font-size:44px;line-height:1.15;letter-spacing:-0.66px">Your <i>invoices</i></div><div class="type-meta">Heading · 44px<br>400 · −0.66px</div></div>
+        <div class="type-row"><div class="serif" style="font-size:44px;line-height:1.08;letter-spacing:-1.1px;white-space:nowrap">Get paid like you mean it.</div><div class="type-meta">Display · 90px<br>Upright 400 · −2.25px</div></div>
+        <div class="type-row"><div class="serif" style="font-size:44px;line-height:1.15;letter-spacing:-0.66px">Your invoices</div><div class="type-meta">Heading · 44px<br>Upright 400 · −0.66px</div></div>
         <div class="type-row"><div class="h-sm num">Rp 14.715.000</div><div class="type-meta">Heading-sm · 26px<br>Inter 450 · tabular</div></div>
         <div class="type-row"><div style="font-size:17px">Beautiful invoices, local payments, calm overview.</div><div class="type-meta">Body · 17px<br>Inter 400 · 1.35</div></div>
-        <div class="type-row"><div class="meta">Marketing · Finance · Invoice #INV-2026-0042</div><div class="type-meta">Meta · 14px<br>Inter 400 · Ash</div></div>
+        <div class="type-row"><div class="meta">Winston Studio · Invoice #INV-2026-0042</div><div class="type-meta">Meta · 14px<br>Inter 400 · Ash</div></div>
       </div>
 
       <div class="section-title" style="margin-top:28px"><b>03</b> Controls &amp; status badges</div>
@@ -106,10 +129,10 @@
         <div class="inv-top">
           <div>
             <div class="row" style="gap:12px;align-items:center">
-              <div style="width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-size:22px">r</div>
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:21px">W</div>
               <div>
-                <div style="font-weight:480;font-size:17px">Studio Raka</div>
-                <div class="meta">NPWP 01.234.567.8-901.000</div>
+                <div style="font-weight:480;font-size:17px">Winston Studio</div>
+                <div class="meta">PT Winston Kreatif Nusantara · NPWP 01.234.567.8-901.000</div>
               </div>
             </div>
           </div>
@@ -146,7 +169,7 @@
 
         <div class="hr"></div>
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <div class="meta">BCA · 1234567890 · a.n. Raka Pratama</div>
+          <div class="meta">BCA · 1234567890 · a.n. Winston Juliand</div>
           <div class="row" style="gap:8px">
             <span class="pill ghost sm">Download PDF</span>
             <span class="pill fill sm">Pay now</span>
@@ -187,24 +210,24 @@
   <!-- Do / Don't -->
   <div class="rules" style="margin-top:44px">
     <div class="card">
-      <div class="section-title" style="margin:0"><b>Do</b> Steep discipline</div>
+      <div class="section-title" style="margin:0"><b>Do</b> Steep discipline (Light &amp; Dark)</div>
       <ul>
-        <li><b>✓</b><span>Keep Display &amp; Heading serif strictly at weight 400 with italic emphasis.</span></li>
-        <li><b>✓</b><span>Use Blush Peach (#fbe1d1) + Sienna (#5d2a1a) at most once per screen.</span></li>
+        <li><b>✓</b><span>Keep the Tagihin wordmark and Display serif strictly upright at weight 400.</span></li>
+        <li><b>✓</b><span>Use Blush Peach (#fbe1d1/#5d2a1a) or Dark Peach (#38231a/#f6cdb4) once per screen.</span></li>
         <li><b>✓</b><span>Pair filled + ghost pill buttons (9999px) on the same baseline.</span></li>
-        <li><b>✓</b><span>Reserve shadows exclusively for floating artifacts, dialogs &amp; popovers.</span></li>
+        <li><b>✓</b><span>Reserve shadows for floating artifacts, dialogs, popovers &amp; ThemeToggle.</span></li>
       </ul>
     </div>
     <div class="card">
       <div class="section-title" style="margin:0"><b>Don't</b> Guardrails</div>
       <ul>
+        <li><b>✕</b><span>Never italicize the “n” in Tagihin or force single-word italic display gimmicks.</span></li>
         <li><b>✕</b><span>Never introduce green, red, blue, or purple for status badges or alerts.</span></li>
         <li><b>✕</b><span>Never bold (500–700) the serif or use border-radius under 12px.</span></li>
-        <li><b>✕</b><span>Never add drop shadows to Neutral Mist or Accent Peach cards.</span></li>
-        <li><b>✕</b><span>Never place a Peach card on a dark or colored background.</span></li>
+        <li><b>✕</b><span>Never place bright light peach (#fbe1d1) on dark charcoal surfaces.</span></li>
       </ul>
     </div>
   </div>
 
-  <div class="footer"><span>Tagihin · 04 — Design Brief</span><span>Source: STEEP DESIGN.md · Base unit 4px · Max width 1200px</span></div>
+  <div class="footer"><span>Tagihin™ — Built by Winston Juliand · 04 — Design Brief</span><span>v1.1 · Light Paper &amp; Editorial Dark Mode · Base unit 4px · Max width 1200px</span></div>
 </body></html>

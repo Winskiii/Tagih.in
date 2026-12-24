@@ -16,7 +16,9 @@
     "settings": "Settings",
     "newInvoice": "New invoice",
     "demoBadge": "Demo mode",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
   },
   "landing": {
     "heroTitleStart": "Get paid like you",
@@ -113,6 +115,8 @@
     "newInvoice": "New invoice",
     "editInvoice": "Edit invoice",
     "searchPlaceholder": "Search by number or client…",
+    "exportCsv": "Export CSV",
+    "allMonths": "All months",
     "tabs": {
       "all": "All",
       "draft": "Draft",
@@ -173,6 +177,7 @@
     },
     "detail": {
       "send": "Send invoice",
+      "sendWhatsApp": "Send via WhatsApp",
       "sendReminder": "Send reminder",
       "recordPayment": "Record payment",
       "downloadPdf": "Download PDF",
@@ -227,7 +232,14 @@
     "addTax": "Add tax rate",
     "withholding": "Withholding (subtracts from total)",
     "default": "Default",
-    "remove": "Remove"
+    "remove": "Remove",
+    "dataPrivacyTitle": "Data & privacy (UU PDP)",
+    "exportData": "Export my data (JSON)",
+    "exportDataHint": "Download a complete JSON copy of your business profile, clients, invoices, and payments.",
+    "deleteAccount": "Delete account",
+    "deleteAccountHint": "Permanently delete your account and all associated invoices, clients, and payment history. This cannot be undone.",
+    "deleteConfirmTitle": "Delete your Tagihin account?",
+    "deleteConfirmBody": "Type DELETE below to permanently remove your account and all business records."
   },
   "publicInvoice": {
     "billedTo": "Billed to",

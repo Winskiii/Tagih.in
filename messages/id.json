@@ -16,7 +16,9 @@
     "settings": "Pengaturan",
     "newInvoice": "Buat invoice",
     "demoBadge": "Mode demo",
-    "signOut": "Keluar"
+    "signOut": "Keluar",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat & Ketentuan"
   },
   "landing": {
     "heroTitleStart": "Ditagih dengan",
@@ -113,6 +115,8 @@
     "newInvoice": "Buat invoice",
     "editInvoice": "Ubah invoice",
     "searchPlaceholder": "Cari nomor atau nama klien…",
+    "exportCsv": "Ekspor CSV",
+    "allMonths": "Semua bulan",
     "tabs": {
       "all": "Semua",
       "draft": "Draf",
@@ -173,6 +177,7 @@
     },
     "detail": {
       "send": "Kirim invoice",
+      "sendWhatsApp": "Kirim via WhatsApp",
       "sendReminder": "Kirim pengingat",
       "recordPayment": "Catat pembayaran",
       "downloadPdf": "Unduh PDF",
@@ -227,7 +232,14 @@
     "addTax": "Tambah tarif pajak",
     "withholding": "Pajak potong (mengurangi total)",
     "default": "Bawaan",
-    "remove": "Hapus"
+    "remove": "Hapus",
+    "dataPrivacyTitle": "Data & privasi (UU PDP)",
+    "exportData": "Ekspor data saya (JSON)",
+    "exportDataHint": "Unduh salinan lengkap JSON berisi profil bisnis, klien, invoice, dan pembayaranmu.",
+    "deleteAccount": "Hapus akun",
+    "deleteAccountHint": "Hapus permanen akun dan seluruh data invoice, klien, serta riwayat pembayaran. Tindakan ini tidak dapat dibatalkan.",
+    "deleteConfirmTitle": "Hapus akun Tagihin kamu?",
+    "deleteConfirmBody": "Ketik DELETE di bawah ini untuk menghapus akun dan seluruh data bisnismu secara permanen."
   },
   "publicInvoice": {
     "billedTo": "Ditagihkan kepada",

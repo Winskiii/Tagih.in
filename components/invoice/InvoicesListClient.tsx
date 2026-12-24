@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Download, Plus, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import {
@@ -9,6 +9,7 @@ import {
   Card,
   Input,
   SegmentedTabs,
+  Select,
   StatusBadge,
   buttonStyles,
 } from '@/components/ui';
@@ -30,6 +31,19 @@ function formatDate(isoDate: string, locale: Locale): string {
   const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
     day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dt);
+}
+
+function formatMonthLabel(yearMonth: string, locale: Locale): string {
+  const parts = yearMonth.split('-').map(Number);
+  if (parts.length !== 2 || parts.some((n) => Number.isNaN(n))) {
+    return yearMonth;
+  }
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, 1));
+  return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -60,7 +74,24 @@ export function InvoicesListClient({
   const [activeTab, setActiveTab] = React.useState<InvoiceFilterTab>(() =>
     normalizeTab(initialStatus),
   );
+  const [selectedMonth, setSelectedMonth] = React.useState('');
   const [search, setSearch] = React.useState(initialSearch);
+
+  const availableMonths = React.useMemo(() => {
+    const months = new Set<string>();
+    for (const inv of invoices) {
+      const ym = inv.issue_date.slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym)) {
+        months.add(ym);
+      }
+    }
+    return Array.from(months).sort((a, b) => b.localeCompare(a));
+  }, [invoices]);
+
+  const monthScoped = React.useMemo(() => {
+    if (!selectedMonth) return invoices;
+    return invoices.filter((inv) => inv.issue_date.startsWith(selectedMonth));
+  }, [invoices, selectedMonth]);
 
   const counts = React.useMemo(() => {
     let draft = 0;
@@ -68,7 +99,7 @@ export function InvoicesListClient({
     let overdue = 0;
     let paid = 0;
 
-    for (const inv of invoices) {
+    for (const inv of monthScoped) {
       const display = getDisplayStatus(inv);
       if (inv.status === 'draft') draft++;
       if (
@@ -83,17 +114,17 @@ export function InvoicesListClient({
     }
 
     return {
-      all: invoices.length,
+      all: monthScoped.length,
       draft,
       sent,
       overdue,
       paid,
     };
-  }, [invoices]);
+  }, [monthScoped]);
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    return invoices.filter((inv) => {
+    return monthScoped.filter((inv) => {
       const display = getDisplayStatus(inv);
       if (activeTab === 'draft' && inv.status !== 'draft') return false;
       if (
@@ -120,7 +151,16 @@ export function InvoicesListClient({
       }
       return true;
     });
-  }, [activeTab, invoices, search]);
+  }, [activeTab, monthScoped, search]);
+
+  const exportHref = React.useMemo(() => {
+    const params = new URLSearchParams();
+    if (selectedMonth) params.set('month', selectedMonth);
+    if (activeTab !== 'all') params.set('status', activeTab);
+    if (search.trim()) params.set('search', search.trim());
+    const qs = params.toString();
+    return qs ? `/api/invoices/export?${qs}` : '/api/invoices/export';
+  }, [activeTab, search, selectedMonth]);
 
   return (
     <div>
@@ -140,17 +180,27 @@ export function InvoicesListClient({
           </h1>
         </div>
 
-        <Link
-          href="/app/invoices/new"
-          className={buttonStyles({ variant: 'primary', size: 'md' })}
-        >
-          <Plus className="h-4 w-4" strokeWidth={1.75} />
-          {t('newInvoice')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={exportHref}
+            download
+            className={buttonStyles({ variant: 'ghost', size: 'md' })}
+          >
+            <Download className="h-4 w-4" strokeWidth={1.6} />
+            {t('exportCsv')}
+          </a>
+          <Link
+            href="/app/invoices/new"
+            className={buttonStyles({ variant: 'primary', size: 'md' })}
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.75} />
+            {t('newInvoice')}
+          </Link>
+        </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-7 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SegmentedTabs
           value={activeTab}
           onChange={setActiveTab}
@@ -163,15 +213,32 @@ export function InvoicesListClient({
           ]}
         />
 
-        <div className="w-full md:w-72">
-          <Input
-            type="search"
-            placeholder={t('searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            leftAddon={<Search className="h-4 w-4" strokeWidth={1.5} />}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <Select
+            aria-label={t('allMonths')}
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            containerClassName="w-full sm:w-44"
             className="py-2.5 text-[15px]"
-          />
+          >
+            <option value="">{t('allMonths')}</option>
+            {availableMonths.map((ym) => (
+              <option key={ym} value={ym}>
+                {formatMonthLabel(ym, locale)}
+              </option>
+            ))}
+          </Select>
+
+          <div className="w-full sm:w-64">
+            <Input
+              type="search"
+              placeholder={t('searchPlaceholder')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              leftAddon={<Search className="h-4 w-4" strokeWidth={1.5} />}
+              className="py-2.5 text-[15px]"
+            />
+          </div>
         </div>
       </div>
 
@@ -185,11 +252,12 @@ export function InvoicesListClient({
             {t('emptyBody')}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {(activeTab !== 'all' || search.trim()) && (
+            {(activeTab !== 'all' || selectedMonth || search.trim()) && (
               <Button
                 variant="ghost"
                 onClick={() => {
                   setActiveTab('all');
+                  setSelectedMonth('');
                   setSearch('');
                 }}
               >

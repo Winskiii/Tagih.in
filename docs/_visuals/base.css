@@ -12,10 +12,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1600px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; -webkit-font-smoothing: antialiased; }
 body { padding: 72px 80px; overflow: hidden; }
-.serif { font-family: var(--serif); font-weight: 400; }
-.display { font-family: var(--serif); font-weight: 400; font-size: 90px; line-height: 1.12; letter-spacing: -2.25px; }
-.h-lg { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: 1.15; letter-spacing: -0.96px; }
-.h { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.2; letter-spacing: -0.66px; }
+.serif { font-family: var(--serif); font-weight: 400; font-style: normal; }
+.display { font-family: var(--serif); font-weight: 400; font-style: normal; font-size: 90px; line-height: 1.12; letter-spacing: -2.25px; }
+.h-lg { font-family: var(--serif); font-weight: 400; font-style: normal; font-size: 64px; line-height: 1.15; letter-spacing: -0.96px; }
+.h { font-family: var(--serif); font-weight: 400; font-style: normal; font-size: 44px; line-height: 1.2; letter-spacing: -0.66px; }
 .h-sm { font-size: 26px; font-weight: 450; letter-spacing: -0.23px; line-height: 1.18; }
 .sub { font-size: 22px; font-weight: 430; line-height: 1.5; color: var(--slate); }
 .body { font-size: 17px; line-height: 1.45; }
@@ -24,8 +24,7 @@ body { padding: 72px 80px; overflow: hidden; }
 .muted { color: var(--slate); }
 em, i { font-style: italic; }
 .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ash); margin-bottom: 20px; }
-.eyebrow .logo { font-family: var(--serif); font-size: 26px; color: var(--ink); letter-spacing: -0.4px; }
-.eyebrow .logo i { font-style: italic; }
+.eyebrow .logo { font-family: var(--serif); font-weight: 400; font-style: normal; font-size: 26px; color: var(--ink); letter-spacing: -0.4px; }
 .eyebrow .dot { width: 4px; height: 4px; border-radius: 99px; background: var(--smoke); }
 .card { background: var(--mist); border-radius: 24px; padding: 28px; }
 .peach { background: var(--peach); color: var(--sienna); border-radius: 24px; padding: 32px; }

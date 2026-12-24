@@ -12,6 +12,7 @@ import {
   Download,
   ExternalLink,
   Files,
+  MessageCircle,
   MoreHorizontal,
   Pencil,
   RefreshCw,
@@ -43,6 +44,7 @@ import {
 } from '@/app/actions/invoices';
 import { formatMoney } from '@/lib/money';
 import { getDisplayStatus } from '@/lib/totals';
+import { buildWhatsAppInvoiceUrl } from '@/lib/whatsapp';
 import type {
   InvoiceEvent,
   InvoiceWithRelations,
@@ -134,6 +136,11 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
   );
   const [duplicating, setDuplicating] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [origin, setOrigin] = React.useState('');
+
+  React.useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   const displayStatus = getDisplayStatus(invoice);
   const isDraft = invoice.status === 'draft';
@@ -142,6 +149,18 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
   const canEdit = !isPaid && !isVoid;
   const canRecordPayment = !isVoid && !isPaid && invoice.amount_due > 0;
   const canVoid = !isVoid && !isPaid && invoice.amount_paid === 0;
+
+  const whatsappUrl = React.useMemo(() => {
+    const base = (
+      origin ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      'https://tagihin-wjs.vercel.app'
+    ).replace(/\/+$/, '');
+    const publicUrl = `${base}/i/${invoice.public_token}`;
+    return buildWhatsAppInvoiceUrl(invoice, publicUrl, {
+      isReminder: displayStatus === 'overdue',
+    });
+  }, [displayStatus, invoice, origin]);
 
   async function handleCopyLink() {
     let token = invoice.public_token;
@@ -274,6 +293,25 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
             >
               {td('recordPayment')}
             </Button>
+          )}
+
+          {!isVoid && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (isDraft) {
+                  void markInvoiceSentOnlyAction(invoice.id).then((res) => {
+                    if (res.ok) router.refresh();
+                  });
+                }
+              }}
+              className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
+              {td('sendWhatsApp')}
+            </a>
           )}
 
           <a

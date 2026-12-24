@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
 import {
@@ -16,6 +17,7 @@ import {
 } from '@/app/actions/payments';
 import { formatMoney, fromMinorUnits, getCurrencyExponent, toMinorUnits } from '@/lib/money';
 import { getTodayJakarta } from '@/lib/totals';
+import { buildWhatsAppInvoiceUrl } from '@/lib/whatsapp';
 import type {
   InvoiceWithRelations,
   Locale,
@@ -96,6 +98,22 @@ export function SendInvoiceDialog({
   const [attachPdf, setAttachPdf] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [origin, setOrigin] = React.useState('');
+
+  React.useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const whatsappUrl = React.useMemo(() => {
+    if (!invoice.public_token) return null;
+    const base = (
+      origin ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      'https://tagihin-wjs.vercel.app'
+    ).replace(/\/+$/, '');
+    const publicUrl = `${base}/i/${invoice.public_token}`;
+    return buildWhatsAppInvoiceUrl(invoice, publicUrl, { isReminder });
+  }, [invoice, isReminder, origin]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -238,6 +256,27 @@ export function SendInvoiceDialog({
           />
           <span>Attach A4 PDF copy of {invoice.number}</span>
         </label>
+
+        {whatsappUrl && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ececec] pt-3 text-[13px] text-[#777b86]">
+            <span>
+              {docLocale === 'id'
+                ? 'Klien lebih nyaman lewat chat?'
+                : 'Client prefers chat?'}
+            </span>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-[450] text-[#17191c] transition-colors hover:underline underline-offset-4"
+            >
+              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
+              {docLocale === 'id'
+                ? 'Atau kirim via WhatsApp →'
+                : 'Or share via WhatsApp →'}
+            </a>
+          </div>
+        )}
       </form>
     </Modal>
   );

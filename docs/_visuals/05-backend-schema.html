@@ -22,13 +22,13 @@
   .strip .h-sm { font-size: 18px; margin: 6px 0 6px; }
 </style></head>
 <body>
-  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Backend Schema<span class="dot"></span>Supabase Postgres 15 · 14 tables · RLS on every table</div>
-  <div class="h-lg">Database <em>schema</em> &amp; relations.</div>
-  <p class="sub" style="margin-top:10px;max-width:1040px">Business-scoped multi-tenant Postgres schema ready for future teams. All money stored as integer minor units (<span class="num">bigint</span>); sent invoices freeze business &amp; client snapshots; webhooks are idempotent.</p>
+  <div class="eyebrow"><span class="logo">Tagihin</span><span class="dot"></span>Backend Schema<span class="dot"></span>v1.1 · Supabase tagihin-prod · 14 tables · RLS · 24 Dec 2026</div>
+  <div class="h-lg">Database schema &amp; relations.</div>
+  <p class="sub" style="margin-top:10px;max-width:1080px">Business-scoped multi-tenant Postgres 15 schema on <span class="num">tagihin-prod</span> with automatic local Demo Mode fallback (<span class="num">lib/demo-store.ts</span>). Integer minor units, frozen snapshots, UU PDP portability &amp; cascading deletion.</p>
 
   <!-- Domain Zones -->
-  <div class="group" style="left:80px;top:370px;width:440px;height:600px"><div class="gl"><b>01 Identity &amp; business</b><span>Tenant root</span></div></div>
-  <div class="group" style="left:550px;top:370px;width:520px;height:860px"><div class="gl"><b>02 Clients &amp; invoices</b><span>Core domain</span></div></div>
+  <div class="group" style="left:80px;top:370px;width:440px;height:600px"><div class="gl"><b>01 Identity &amp; business</b><span>Tenant root · Cascade delete</span></div></div>
+  <div class="group" style="left:550px;top:370px;width:520px;height:860px"><div class="gl"><b>02 Clients &amp; invoices</b><span>Core domain · PPN/PPh CSV</span></div></div>
   <div class="group" style="left:1100px;top:370px;width:420px;height:860px"><div class="gl"><b>03 Payments &amp; webhooks</b><span>Idempotent ledger</span></div></div>
   <div class="group" style="left:80px;top:1000px;width:440px;height:230px"><div class="gl"><b>04 Reference &amp; storage</b><span>Shared + private buckets</span></div></div>
   <div class="group" style="left:80px;top:1260px;width:1440px;height:355px"><div class="gl"><b>05 Audit, emails &amp; RPC functions</b><span>Timeline · Resend logs · Race-safe Postgres functions</span></div></div>
@@ -66,7 +66,7 @@
 
   <!-- 01 Identity & Business Tables -->
   <div class="tbl" style="left:104px;top:418px;width:392px">
-    <div class="th s">profiles<span>1:1 auth.users</span></div>
+    <div class="th s">profiles<span>1:1 auth.users · cascade</span></div>
     <div class="cols">
       <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid = auth.users.id</span></div>
       <div class="c"><span class="k"><b class="fk"></b>full_name · avatar_url</span><span class="t">text</span></div>
@@ -75,7 +75,7 @@
   </div>
 
   <div class="tbl" style="left:104px;top:550px;width:392px">
-    <div class="th">businesses<span>1 per owner (MVP)</span></div>
+    <div class="th">businesses<span>1 per owner (v1.1)</span></div>
     <div class="cols">
       <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid</span></div>
       <div class="c"><span class="k"><b class="fk">FK</b>owner_id</span><span class="t">profiles.id (unique)</span></div>
@@ -113,11 +113,11 @@
 
   <!-- 02 Clients & Invoices -->
   <div class="tbl" style="left:576px;top:418px;width:468px">
-    <div class="th s">clients<span>GIN full-text search · soft delete</span></div>
+    <div class="th s">clients<span>GIN search · wa.me phone · soft delete</span></div>
     <div class="cols">
       <div class="c"><span class="k"><b class="pk">PK</b>id &nbsp; <b class="fk">FK</b>business_id</span><span class="t">uuid</span></div>
       <div class="c"><span class="k"><b class="fk"></b>name · company · email · cc_emails[]</span><span class="t">text · text[]</span></div>
-      <div class="c"><span class="k"><b class="fk"></b>phone · address · npwp · notes</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>phone (wa.me) · address · npwp · notes</span><span class="t">text</span></div>
       <div class="c"><span class="k"><b class="fk"></b>currency · locale · archived_at</span><span class="t">char(3) · timestamptz</span></div>
     </div>
   </div>
@@ -155,7 +155,7 @@
       <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>invoice_id</span><span class="t">uuid</span></div>
       <div class="c"><span class="k"><b class="fk">FK</b>tax_rate_id</span><span class="t">nullable</span></div>
       <div class="c"><span class="k"><b class="fk"></b>name · rate</span><span class="t">copied</span></div>
-      <div class="c"><span class="k"><b class="fk"></b>is_withholding</span><span class="t">bool</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>is_withholding</span><span class="t">PPN vs PPh</span></div>
       <div class="c"><span class="k"><b class="fk"></b>amount</span><span class="t">bigint</span></div>
     </div>
   </div>
@@ -247,11 +247,11 @@
 
   <!-- Bottom 4 key rules -->
   <div class="strip">
-    <div class="card"><div class="tag">Money</div><div class="h-sm">Integer minor units</div><div class="cap">IDR exp 0, USD/SGD/EUR/AUD exp 2. Half-up rounding; server always recomputes.</div></div>
-    <div class="card"><div class="tag">Security</div><div class="h-sm">RLS on all 14 tables</div><div class="cap">Service role strictly server-side for /i/:token, webhooks &amp; cron.</div></div>
-    <div class="card"><div class="tag">History</div><div class="h-sm">Frozen snapshots</div><div class="cap">Business &amp; client JSONB frozen on send so profile edits never rewrite past invoices.</div></div>
-    <div class="card"><div class="tag">Webhooks</div><div class="h-sm">Idempotent settlement</div><div class="cap">Unique (provider, event_id) prevents duplicate payments on retries.</div></div>
+    <div class="card"><div class="tag">Money &amp; Tax</div><div class="h-sm">Integer minor units</div><div class="cap">IDR exp 0, USD/SGD/EUR/AUD exp 2. Split PPN additive &amp; PPh withholding CSV export.</div></div>
+    <div class="card"><div class="tag">Security</div><div class="h-sm">RLS + Upstash Redis</div><div class="cap">RLS on all 14 tables; Upstash REST rate limits on public pay &amp; PDF routes.</div></div>
+    <div class="card"><div class="tag">UU PDP</div><div class="h-sm">Export &amp; cascade delete</div><div class="cap">/api/account/export (JSON) and /api/account/delete with DELETE confirmation.</div></div>
+    <div class="card"><div class="tag">Fallback</div><div class="h-sm">Automatic Demo Mode</div><div class="cap">lib/demo-store.ts seeds Winston Studio seamlessly when cloud keys are absent.</div></div>
   </div>
 
-  <div class="footer"><span>Tagihin · 05 — Backend Schema</span><span>Supabase Postgres 15 · Migrations in supabase/migrations/*.sql</span></div>
+  <div class="footer"><span>Tagihin™ — Built by Winston Juliand · 05 — Backend Schema</span><span>v1.1 · Supabase tagihin-prod · Demo Store fallback · supabase/migrations/*.sql</span></div>
 </body></html>

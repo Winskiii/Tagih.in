@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { LogOut, Plus, Trash2 } from 'lucide-react';
+import { Download, LogOut, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/routing';
+import { Link, usePathname, useRouter } from '@/i18n/routing';
 import {
   createBankAccountAction,
   createTaxRateAction,
@@ -19,8 +19,10 @@ import {
 import {
   Badge,
   Button,
+  buttonStyles,
   Card,
   Input,
+  Modal,
   Select,
   Tabs,
   TabsContent,
@@ -55,6 +57,7 @@ export function SettingsClient({
 }: SettingsClientProps) {
   const t = useTranslations('settings');
   const tNav = useTranslations('nav');
+  const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
@@ -117,6 +120,9 @@ export function SettingsClient({
   const [fullName, setFullName] = React.useState(profile.full_name ?? '');
   const [savingAccount, setSavingAccount] = React.useState(false);
   const [switchingLocale, setSwitchingLocale] = React.useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = React.useState('');
+  const [deletingAccount, setDeletingAccount] = React.useState(false);
 
   const currentYear = new Date().getFullYear();
   const previewNumber = `${(defaultsForm.invoice_prefix || 'INV').toUpperCase()}-${currentYear}-${String(
@@ -360,6 +366,68 @@ export function SettingsClient({
       // Safe fallback in demo mode
     }
     router.push('/login');
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (deleteConfirmation !== 'DELETE' || deletingAccount) return;
+
+    setDeletingAccount(true);
+    try {
+      const res = await fetch('/api/account/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmation: deleteConfirmation }),
+      });
+
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        mode?: string;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.ok) {
+        setDeletingAccount(false);
+        toast({
+          title: locale === 'id' ? 'Gagal menghapus akun' : 'Could not delete account',
+          description:
+            data?.error ??
+            (locale === 'id'
+              ? 'Terjadi kesalahan saat menghapus akun.'
+              : 'Something went wrong while deleting your account.'),
+          variant: 'error',
+        });
+        return;
+      }
+
+      setDeleteModalOpen(false);
+      setDeleteConfirmation('');
+      setDeletingAccount(false);
+      toast({
+        title: locale === 'id' ? 'Akun dihapus' : 'Account deleted',
+        description:
+          data.mode === 'demo'
+            ? locale === 'id'
+              ? 'Data demo lokal telah direset.'
+              : 'Local demo workspace has been reset.'
+            : locale === 'id'
+              ? 'Akun dan seluruh data bisnismu telah dihapus permanen.'
+              : 'Your account and all business records have been permanently removed.',
+        variant: 'success',
+      });
+      router.push('/');
+      router.refresh();
+    } catch {
+      setDeletingAccount(false);
+      toast({
+        title: locale === 'id' ? 'Gagal menghapus akun' : 'Could not delete account',
+        description:
+          locale === 'id'
+            ? 'Tidak dapat terhubung ke server.'
+            : 'Unable to reach the server.',
+        variant: 'error',
+      });
+    }
   };
 
   return (
@@ -985,6 +1053,86 @@ export function SettingsClient({
             </Card>
           )}
 
+          {/* Data & Privacy (UU PDP) */}
+          <Card variant="neutral" padding="lg" className="space-y-5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+              <div>
+                <h2 className="text-[20px] font-[450] text-[#17191c]">
+                  {t('dataPrivacyTitle')}
+                </h2>
+                <p className="mt-1 text-[14px] text-[#6b6f7a]">
+                  {locale === 'id'
+                    ? 'Kelola portabilitas dan penghapusan datamu sesuai UU No. 27 Tahun 2022.'
+                    : 'Exercise your data portability and erasure rights under Indonesia UU PDP.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-4 text-[13px] text-[#6b6f7a]">
+                <Link
+                  href="/privacy"
+                  className="underline underline-offset-4 transition-colors hover:text-[#17191c]"
+                >
+                  {tNav('privacy')}
+                </Link>
+                <Link
+                  href="/terms"
+                  className="underline underline-offset-4 transition-colors hover:text-[#17191c]"
+                >
+                  {tNav('terms')}
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {/* Export Data (JSON) */}
+              <div className="flex flex-col gap-4 rounded-[16px] border border-[#ececec] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="max-w-[480px]">
+                  <p className="text-[15px] font-[450] text-[#17191c]">
+                    {t('exportData')}
+                  </p>
+                  <p className="mt-0.5 text-[13px] leading-[1.5] text-[#6b6f7a]">
+                    {t('exportDataHint')}
+                  </p>
+                </div>
+                <a
+                  href="/api/account/export"
+                  download
+                  className={buttonStyles({
+                    variant: 'ghost',
+                    size: 'sm',
+                    className: 'shrink-0 self-start sm:self-center',
+                  })}
+                >
+                  <Download className="h-4 w-4" strokeWidth={1.5} />
+                  {t('exportData')}
+                </a>
+              </div>
+
+              {/* Delete Account */}
+              <div className="flex flex-col gap-4 rounded-[16px] border border-[#ececec] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="max-w-[480px]">
+                  <p className="text-[15px] font-[450] text-[#17191c]">
+                    {t('deleteAccount')}
+                  </p>
+                  <p className="mt-0.5 text-[13px] leading-[1.5] text-[#6b6f7a]">
+                    {t('deleteAccountHint')}
+                  </p>
+                </div>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  className="shrink-0 self-start sm:self-center"
+                  leftIcon={<Trash2 className="h-4 w-4" strokeWidth={1.5} />}
+                  onClick={() => {
+                    setDeleteConfirmation('');
+                    setDeleteModalOpen(true);
+                  }}
+                >
+                  {t('deleteAccount')}
+                </Button>
+              </div>
+            </div>
+          </Card>
+
           <Card variant="neutral" padding="md">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -1007,6 +1155,54 @@ export function SettingsClient({
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Modal
+        open={deleteModalOpen}
+        onOpenChange={(open) => {
+          if (deletingAccount) return;
+          setDeleteModalOpen(open);
+          if (!open) setDeleteConfirmation('');
+        }}
+        title={t('deleteConfirmTitle')}
+        description={t('deleteConfirmBody')}
+      >
+        <form onSubmit={handleDeleteAccount} className="space-y-5">
+          <Input
+            label={
+              locale === 'id' ? 'Konfirmasi penghapusan' : 'Deletion confirmation'
+            }
+            placeholder="DELETE"
+            autoComplete="off"
+            value={deleteConfirmation}
+            onChange={(e) => setDeleteConfirmation(e.target.value)}
+            disabled={deletingAccount}
+          />
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={deletingAccount}
+              onClick={() => {
+                setDeleteModalOpen(false);
+                setDeleteConfirmation('');
+              }}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              size="sm"
+              loading={deletingAccount}
+              disabled={deleteConfirmation !== 'DELETE'}
+              leftIcon={<Trash2 className="h-4 w-4" strokeWidth={1.5} />}
+            >
+              {t('deleteAccount')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
