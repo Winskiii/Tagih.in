@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.tagihin-demo-data.json
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/

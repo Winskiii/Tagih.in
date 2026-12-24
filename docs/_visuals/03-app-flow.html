@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { height: 1640px; position: relative; }
+  .lane { position: absolute; left: 80px; width: 1440px; height: 240px; background: var(--mist); border-radius: 24px; }
+  .ll { position: absolute; left: 104px; }
+  .ll .n { font-family: var(--serif); font-size: 30px; letter-spacing: -0.4px; }
+  .ll .c { font-size: 14px; color: var(--slate); margin-top: 4px; line-height: 1.45; }
+  .node { position: absolute; width: 176px; height: 170px; background: #fff; border-radius: 20px; box-shadow: var(--artifact); padding: 12px 14px; }
+  .node .thumb { height: 46px; border-radius: 10px; background: var(--fog); box-shadow: inset 0 0 0 1px var(--hair); margin-bottom: 10px; position: relative; overflow: hidden; }
+  .node .thumb i { position: absolute; display: block; background: var(--hair); border-radius: 99px; height: 5px; }
+  .node .thumb b { position: absolute; display: block; border-radius: 99px; }
+  .node .k { font-family: var(--serif); font-style: italic; color: var(--ash); font-size: 15px; }
+  .node .t { font-weight: 480; font-size: 16px; margin: 2px 0 4px; }
+  .node .c { font-size: 13px; color: var(--slate); line-height: 1.4; }
+  svg.w { position: absolute; left: 0; top: 0; width: 1600px; height: 1640px; }
+  .lbl { position: absolute; font-size: 12.5px; color: var(--slate); background: #fff; padding: 2px 8px; border-radius: 99px; box-shadow: 0 0 0 1px var(--hair); white-space: nowrap; }
+  .lbl.pe { color: var(--sienna); background: var(--peach); box-shadow: none; }
+  .bottom { position: absolute; left: 80px; right: 80px; top: 1280px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+  .life { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .arr { color: var(--ash); font-size: 18px; }
+  .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin-top: 14px; font-size: 14.5px; }
+  .screens span::before { content: attr(data-n) "  "; color: var(--ash); font-family: var(--serif); font-style: italic; }
+</style></head>
+<body>
+  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>App Flow Document<span class="dot"></span>Owner, payer &amp; system journeys</div>
+  <div class="h-lg">From <em>first click</em> to paid.</div>
+  <p class="sub" style="margin-top:10px;max-width:1000px">The owner creates and sends in under three minutes; the payer opens a link and pays with a local method; the system confirms the payment and updates everything — no awkward follow-up.</p>
+
+  <div class="lane" style="top:400px"></div>
+  <div class="lane" style="top:690px"></div>
+  <div class="lane" style="top:980px"></div>
+
+  <svg class="w" viewBox="0 0 1600 1640">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#17191c"/></marker>
+      <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5d2a1a"/></marker>
+    </defs>
+    <g stroke="#17191c" stroke-width="1.5" fill="none">
+      <!-- owner lane: y center 520 -->
+      <path d="M426 520 L456 520" marker-end="url(#a)"/>
+      <path d="M638 520 L668 520" marker-end="url(#a)"/>
+      <path d="M850 520 L880 520" marker-end="url(#a)"/>
+      <path d="M1062 520 L1092 520" marker-end="url(#a)"/>
+      <path d="M1274 520 L1304 520" marker-end="url(#a)"/>
+      <!-- send -> email -->
+      <path d="M1396 605 L1396 653 Q1396 665 1384 665 L772 665 Q760 665 760 677 L760 721" marker-end="url(#a)"/>
+      <!-- payer lane: y center 810 -->
+      <path d="M850 810 L880 810" marker-end="url(#a)"/>
+      <path d="M1062 810 L1092 810" marker-end="url(#a)"/>
+      <path d="M1274 810 L1304 810" marker-end="url(#a)"/>
+      <!-- system lane: y center 1100 -->
+      <path d="M426 1100 L456 1100" marker-end="url(#a)"/>
+      <path d="M638 1100 L668 1100" marker-end="url(#a)"/>
+      <path d="M1274 1100 L1304 1100" marker-end="url(#a)"/>
+    </g>
+    <g stroke="#5d2a1a" stroke-width="1.6" fill="none" stroke-dasharray="6 5">
+      <path d="M1184 895 L1184 1011" marker-end="url(#s)"/>
+      <!-- paid -> owner dashboard (back up to card 4 center x=972) -->
+      <path d="M1484 1100 L1500 1100 Q1512 1100 1512 1088 L1512 392 Q1512 380 1500 380 L984 380 Q972 380 972 392 L972 431" marker-end="url(#s)"/>
+      <!-- reminder -> payer email -->
+      <path d="M760 1015 L760 899" marker-end="url(#s)"/>
+    </g>
+  </svg>
+
+  <!-- lane labels -->
+  <div class="ll" style="top:430px"><div class="n">Owner</div><div class="c">Raka, Sari<br>signed in</div></div>
+  <div class="ll" style="top:720px;width:500px"><div class="n">Payer</div><div class="c">Budi, client finance.<br>No account needed — pays with<br>QRIS, VA, e-wallet or card.</div></div>
+  <div class="ll" style="top:1010px"><div class="n">System</div><div class="c">Webhooks,<br>cron, email</div></div>
+
+  <!-- owner nodes, top 435 -->
+  <div class="node" style="left:248px;top:435px"><div class="thumb"><i style="left:12px;top:12px;width:60px;height:8px;background:#17191c"></i><i style="left:12px;top:28px;width:110px"></i><b style="right:10px;top:12px;width:34px;height:12px;background:#17191c"></b></div><div class="k">1</div><div class="t">Landing</div><div class="c">Serif hero · “Get started” pill</div></div>
+  <div class="node" style="left:460px;top:435px"><div class="thumb"><i style="left:40px;top:10px;width:70px;height:7px;background:#17191c"></i><i style="left:24px;top:24px;width:100px;height:12px;background:#fff;box-shadow:0 0 0 1px #ececec"></i></div><div class="k">2</div><div class="t">Sign in</div><div class="c">Magic link or Google · auth callback</div></div>
+  <div class="node" style="left:672px;top:435px"><div class="thumb"><b style="left:12px;top:10px;width:24px;height:6px;background:#17191c"></b><b style="left:40px;top:10px;width:24px;height:6px;background:#d7d7da"></b><b style="left:68px;top:10px;width:24px;height:6px;background:#d7d7da"></b><i style="left:12px;top:26px;width:120px;height:10px;background:#fff;box-shadow:0 0 0 1px #ececec"></i></div><div class="k">3</div><div class="t">Onboarding</div><div class="c">Business · defaults · bank · &lt; 90 s</div></div>
+  <div class="node" style="left:884px;top:435px"><div class="thumb"><b style="left:10px;top:9px;width:30px;height:28px;background:#fff;box-shadow:0 0 0 1px #ececec;border-radius:6px"></b><b style="left:46px;top:9px;width:30px;height:28px;background:#fff;box-shadow:0 0 0 1px #ececec;border-radius:6px"></b><b style="left:82px;top:9px;width:30px;height:28px;background:#fbe1d1;border-radius:6px"></b><b style="left:118px;top:9px;width:30px;height:28px;background:#fff;box-shadow:0 0 0 1px #ececec;border-radius:6px"></b></div><div class="k">4</div><div class="t">Dashboard</div><div class="c">KPIs · revenue · “New invoice”</div></div>
+  <div class="node" style="left:1096px;top:435px"><div class="thumb"><i style="left:10px;top:10px;width:60px"></i><i style="left:10px;top:20px;width:50px"></i><i style="left:10px;top:30px;width:56px"></i><b style="left:84px;top:6px;width:62px;height:34px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 0 0 1px #ececec;border-radius:5px"></b></div><div class="k">5</div><div class="t">Invoice editor</div><div class="c">Client, items, taxes · live preview</div></div>
+  <div class="node" style="left:1308px;top:435px"><div class="thumb"><i style="left:12px;top:10px;width:90px"></i><i style="left:12px;top:20px;width:70px"></i><b style="right:10px;bottom:8px;width:44px;height:14px;background:#17191c"></b><b style="right:60px;bottom:8px;width:36px;height:14px;box-shadow:inset 0 0 0 1px #17191c"></b></div><div class="k">6</div><div class="t">Send</div><div class="c">Email + link + PDF · status Sent</div></div>
+
+  <!-- payer nodes, top 725 -->
+  <div class="node" style="left:672px;top:725px"><div class="thumb"><i style="left:12px;top:10px;width:80px;height:7px;background:#17191c"></i><i style="left:12px;top:22px;width:120px"></i><b style="left:12px;top:31px;width:50px;height:9px;background:#17191c"></b></div><div class="k">7</div><div class="t">Invoice email</div><div class="c">“View invoice” · PDF attached</div></div>
+  <div class="node" style="left:884px;top:725px"><div class="thumb"><b style="left:16px;top:6px;width:80px;height:34px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 0 0 1px #ececec;border-radius:5px"></b><b style="left:104px;top:10px;width:40px;height:10px;background:#fbe1d1"></b><b style="left:104px;top:26px;width:40px;height:10px;background:#17191c"></b></div><div class="k">8</div><div class="t">Public invoice</div><div class="c">/i/:token · marks Viewed</div></div>
+  <div class="node" style="left:1096px;top:725px"><div class="thumb"><b style="left:14px;top:8px;width:30px;height:30px;background:#fff;box-shadow:inset 0 0 0 4px #17191c;border-radius:4px"></b><i style="left:54px;top:12px;width:80px"></i><i style="left:54px;top:24px;width:60px"></i></div><div class="k">9</div><div class="t">Pay now</div><div class="c">Xendit (IDR) · Stripe (intl.)</div></div>
+  <div class="node" style="left:1308px;top:725px"><div class="thumb"><i style="left:30px;top:16px;width:90px;height:10px;background:#17191c"></i></div><div class="k">10</div><div class="t">Thank you</div><div class="c">“Terima kasih.” · polls status</div></div>
+
+  <!-- system nodes, top 1015 -->
+  <div class="node" style="left:248px;top:1015px"><div class="thumb"><i style="left:12px;top:20px;width:130px"></i><b style="left:60px;top:12px;width:20px;height:20px;background:#fff;box-shadow:inset 0 0 0 2px #17191c"></b></div><div class="k">a</div><div class="t">Daily cron</div><div class="c">00:05 WIB · due_date &lt; today</div></div>
+  <div class="node" style="left:460px;top:1015px"><div class="thumb"><b style="left:14px;top:14px;width:56px;height:18px;background:#fbe1d1"></b><i style="left:80px;top:20px;width:60px"></i></div><div class="k">b</div><div class="t">Overdue badge</div><div class="c">Peach status · dashboard KPI</div></div>
+  <div class="node" style="left:672px;top:1015px"><div class="thumb"><i style="left:12px;top:12px;width:110px"></i><i style="left:12px;top:24px;width:80px"></i><b style="right:10px;bottom:8px;width:44px;height:14px;background:#17191c"></b></div><div class="k">c</div><div class="t">Send reminder</div><div class="c">Owner taps · polite template</div></div>
+  <div class="node" style="left:1096px;top:1015px"><div class="thumb"><i style="left:12px;top:12px;width:120px;background:#5d2a1a;opacity:.6"></i><i style="left:12px;top:24px;width:90px"></i></div><div class="k">d</div><div class="t">Webhook</div><div class="c">Verified · idempotent · RPC</div></div>
+  <div class="node" style="left:1308px;top:1015px"><div class="thumb"><b style="left:14px;top:14px;width:46px;height:18px;background:#17191c"></b><i style="left:70px;top:20px;width:70px"></i></div><div class="k">e</div><div class="t">Paid &amp; notified</div><div class="c">Status Paid · owner email · receipt</div></div>
+
+  <span class="lbl" style="left:1060px;top:654px">email via Resend</span>
+  <span class="lbl pe" style="left:1196px;top:940px">PAID callback</span>
+  <span class="lbl pe" style="left:1100px;top:369px">dashboard updates</span>
+  <span class="lbl pe" style="left:772px;top:940px">reminder email</span>
+
+  <div class="bottom">
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Invoice lifecycle</b> status machine · overdue is a derived flag</div>
+      <div class="life">
+        <span class="badge b-draft">Draft</span><span class="arr">→</span>
+        <span class="badge b-sent">Sent</span><span class="arr">→</span>
+        <span class="badge b-viewed">Viewed</span><span class="arr">→</span>
+        <span class="badge b-partial">◐ Partially paid</span><span class="arr">→</span>
+        <span class="badge b-paid">Paid</span>
+      </div>
+      <div class="life" style="margin-top:14px">
+        <span class="badge b-overdue">Overdue</span><span class="cap">when due date passes and not paid</span>
+        <span style="width:24px"></span>
+        <span class="badge b-void">Void</span><span class="cap">from any unpaid state, reason required</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Screens</b> 13 total</div>
+      <div class="screens">
+        <span data-n="1">Landing</span><span data-n="8">Clients list</span>
+        <span data-n="2">Login</span><span data-n="9">Client detail</span>
+        <span data-n="3">Onboarding (3 steps)</span><span data-n="10">Settings (5 tabs)</span>
+        <span data-n="4">Dashboard</span><span data-n="11">Public invoice</span>
+        <span data-n="5">Invoices list</span><span data-n="12">Thank you</span>
+        <span data-n="6">Invoice editor</span><span data-n="13">404 / 500</span>
+        <span data-n="7">Invoice detail</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>Tagihin · 03 — App Flow Document</span><span>Solid = user action · dashed sienna = system event</span></div>
+</body></html>

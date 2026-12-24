@@ -1,0 +1,210 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { height: 2140px; position: relative; }
+  .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 14px; }
+  .sw { display: flex; flex-direction: column; gap: 8px; }
+  .sw .chip { height: 76px; border-radius: 16px; border: 1px solid var(--hair); }
+  .sw .nm { font-size: 13.5px; font-weight: 480; }
+  .sw .hx { font-size: 12.5px; color: var(--ash); font-variant-numeric: tabular-nums; }
+  .two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
+  .type-row { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--hair); gap: 20px; }
+  .type-row:last-child { border-bottom: none; }
+  .type-meta { font-size: 12.5px; color: var(--ash); white-space: nowrap; text-align: right; }
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .comp-box { background: var(--mist); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .input-mock { background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 13px 16px; font-size: 15px; color: var(--smoke); display: flex; align-items: center; justify-content: space-between; }
+  .send-btn { width: 34px; height: 34px; border-radius: 99px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+  .inv-doc { background: #fff; border-radius: 20px; box-shadow: var(--artifact); padding: 32px 36px; display: flex; flex-direction: column; gap: 20px; }
+  .inv-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .inv-meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .inv-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .inv-table th { text-align: left; font-weight: 400; color: var(--ash); padding: 8px 0; border-bottom: 1px solid var(--hair); }
+  .inv-table th.r, .inv-table td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .inv-table td { padding: 11px 0; border-bottom: 1px solid var(--hair); }
+  .inv-totals { margin-left: auto; width: 290px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .inv-totals .tr { display: flex; justify-content: space-between; }
+  .inv-due { background: var(--peach); color: var(--sienna); border-radius: 16px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .kpi { background: #fff; border-radius: 20px; box-shadow: var(--artifact); padding: 18px 20px; }
+  .kpi .v { font-size: 26px; font-weight: 480; letter-spacing: -0.23px; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .rules ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; margin-top: 12px; }
+  .rules li { display: flex; gap: 10px; align-items: baseline; }
+  .rules li b { font-weight: 500; flex: none; }
+</style></head>
+<body>
+  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Design Brief<span class="dot"></span>Steep visual system applied to invoicing</div>
+  <div class="h-lg">Serif invoicing on <em>warm paper</em>.</div>
+  <p class="sub" style="margin-top:10px;max-width:1020px">97% achromatic monochrome with a single rationed peach accent. Oversized weight-400 serif headlines, half-step Inter weights, 24px soft cards, 9999px pill controls, and floating product artifacts.</p>
+
+  <!-- Colors -->
+  <div style="margin-top:48px">
+    <div class="section-title"><b>01</b> Color tokens <span class="meta">No blue, green, or purple — peach + sienna is the sole chromatic pair</span></div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#17191c;border-color:#17191c"></div><div class="nm">Ink Black</div><div class="hx">#17191c</div></div>
+      <div class="sw"><div class="chip" style="background:#ffffff"></div><div class="nm">Paper White</div><div class="hx">#ffffff</div></div>
+      <div class="sw"><div class="chip" style="background:#f2f2f3"></div><div class="nm">Mist Gray</div><div class="hx">#f2f2f3</div></div>
+      <div class="sw"><div class="chip" style="background:#fafafb"></div><div class="nm">Fog White</div><div class="hx">#fafafb</div></div>
+      <div class="sw"><div class="chip" style="background:#777b86;border-color:#777b86"></div><div class="nm">Slate Gray</div><div class="hx">#777b86</div></div>
+      <div class="sw"><div class="chip" style="background:#979799;border-color:#979799"></div><div class="nm">Ash Gray</div><div class="hx">#979799</div></div>
+      <div class="sw"><div class="chip" style="background:#a3a6af;border-color:#a3a6af"></div><div class="nm">Smoke Gray</div><div class="hx">#a3a6af</div></div>
+      <div class="sw"><div class="chip" style="background:#fbe1d1;border-color:#fbe1d1"></div><div class="nm">Blush Peach</div><div class="hx">#fbe1d1</div></div>
+      <div class="sw"><div class="chip" style="background:#5d2a1a;border-color:#5d2a1a"></div><div class="nm">Sienna Brown</div><div class="hx">#5d2a1a</div></div>
+    </div>
+  </div>
+
+  <!-- Type + Invoice Document Preview -->
+  <div class="two-col" style="margin-top:48px">
+    <div>
+      <div class="section-title"><b>02</b> Typography scale <span class="meta">Source Serif 4 (400 only) + Inter (400–500)</span></div>
+      <div class="card" style="padding:24px 28px">
+        <div class="type-row"><div class="serif" style="font-size:64px;line-height:1.05;letter-spacing:-1.4px">Get paid <i>well</i>.</div><div class="type-meta">Display · 90px<br>400 · −2.25px</div></div>
+        <div class="type-row"><div class="serif" style="font-size:44px;line-height:1.15;letter-spacing:-0.66px">Your <i>invoices</i></div><div class="type-meta">Heading · 44px<br>400 · −0.66px</div></div>
+        <div class="type-row"><div class="h-sm num">Rp 14.715.000</div><div class="type-meta">Heading-sm · 26px<br>Inter 450 · tabular</div></div>
+        <div class="type-row"><div style="font-size:17px">Beautiful invoices, local payments, calm overview.</div><div class="type-meta">Body · 17px<br>Inter 400 · 1.35</div></div>
+        <div class="type-row"><div class="meta">Marketing · Finance · Invoice #INV-2026-0042</div><div class="type-meta">Meta · 14px<br>Inter 400 · Ash</div></div>
+      </div>
+
+      <div class="section-title" style="margin-top:28px"><b>03</b> Controls &amp; status badges</div>
+      <div class="comp-grid">
+        <div class="comp-box">
+          <div class="meta">Matched pill pair (radius 9999px)</div>
+          <div class="row" style="gap:10px;align-items:center">
+            <span class="pill fill">Send invoice</span>
+            <span class="pill ghost">Save draft</span>
+          </div>
+          <div style="font-size:16px;padding-top:4px">Download PDF →</div>
+        </div>
+        <div class="comp-box">
+          <div class="meta">Invoice status badges (monochrome + 1 peach)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="badge b-draft">Draft</span>
+            <span class="badge b-sent">Sent</span>
+            <span class="badge b-viewed">Viewed</span>
+            <span class="badge b-partial">◐ Partial</span>
+            <span class="badge b-paid">Paid</span>
+            <span class="badge b-overdue">Overdue</span>
+            <span class="badge b-void">Void</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-box" style="margin-top:20px">
+        <div class="meta">Quick-create composer (radius 16px, hairline border)</div>
+        <div class="input-mock">
+          <span>@ &nbsp; ⓘ &nbsp; Bill PT Acme Rp 14.715.000 for brand identity, due in 14 days…</span>
+          <span class="send-btn">↑</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Invoice Document Preview -->
+    <div>
+      <div class="section-title"><b>04</b> Invoice document preview <span class="meta">Elevated White · 20px radius · A4 web &amp; PDF</span></div>
+      <div class="inv-doc">
+        <div class="inv-top">
+          <div>
+            <div class="row" style="gap:12px;align-items:center">
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-size:22px">r</div>
+              <div>
+                <div style="font-weight:480;font-size:17px">Studio Raka</div>
+                <div class="meta">NPWP 01.234.567.8-901.000</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="serif" style="font-size:40px;line-height:1;letter-spacing:-0.6px">Invoice</div>
+            <div class="meta num" style="margin-top:6px">INV-2026-0042</div>
+          </div>
+        </div>
+
+        <div class="inv-meta">
+          <div><div class="meta">Billed to</div><div style="font-weight:480;margin-top:4px">PT Acme Indonesia</div><div class="cap" style="font-size:13.5px">Budi Santoso · budi@acme.co.id</div></div>
+          <div><div class="meta">Issue date</div><div style="margin-top:4px">24 Dec 2026</div></div>
+          <div><div class="meta">Due date</div><div style="margin-top:4px">7 Jan 2027</div></div>
+        </div>
+
+        <table class="inv-table">
+          <thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Brand identity design</td><td class="r">1</td><td class="r">Rp 12.000.000</td><td class="r">Rp 12.000.000</td></tr>
+            <tr><td>Social media kit</td><td class="r">2</td><td class="r">Rp 1.500.000</td><td class="r">Rp 3.000.000</td></tr>
+          </tbody>
+        </table>
+
+        <div class="inv-totals">
+          <div class="tr"><span class="muted">Subtotal</span><span class="num">Rp 15.000.000</span></div>
+          <div class="tr"><span class="muted">Discount (10%)</span><span class="num">−Rp 1.500.000</span></div>
+          <div class="tr"><span class="muted">PPN 11%</span><span class="num">+Rp 1.485.000</span></div>
+          <div class="tr"><span class="muted">PPh 23 (2%)</span><span class="num">−Rp 270.000</span></div>
+          <div class="inv-due">
+            <span style="font-size:14px;font-weight:480">Amount due</span>
+            <span class="num" style="font-size:22px;font-weight:500">Rp 14.715.000</span>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="meta">BCA · 1234567890 · a.n. Raka Pratama</div>
+          <div class="row" style="gap:8px">
+            <span class="pill ghost sm">Download PDF</span>
+            <span class="pill fill sm">Pay now</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Sparkline Artifacts -->
+      <div class="kpi-row" style="margin-top:20px">
+        <div class="kpi">
+          <div class="meta">Paid this month</div>
+          <div class="v">Rp 48,2 jt</div>
+          <div class="meta" style="color:var(--slate)">↑ 18% vs Nov</div>
+          <svg width="100%" height="34" viewBox="0 0 180 34" style="margin-top:8px">
+            <path d="M2 28 C28 24, 44 12, 74 18 C104 24, 128 8, 178 4" fill="none" stroke="#5d2a1a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="kpi">
+          <div class="meta">Outstanding</div>
+          <div class="v">Rp 19,5 jt</div>
+          <div class="meta" style="color:var(--slate)">4 open invoices</div>
+          <svg width="100%" height="34" viewBox="0 0 180 34" style="margin-top:8px">
+            <path d="M2 14 C34 18, 66 10, 102 16 C132 20, 152 14, 178 18" fill="none" stroke="#5d2a1a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="kpi">
+          <div class="meta">Avg. days to pay</div>
+          <div class="v">5,4 days</div>
+          <div class="meta" style="color:var(--slate)">Last 90 days</div>
+          <svg width="100%" height="34" viewBox="0 0 180 34" style="margin-top:8px">
+            <path d="M2 8 C42 12, 80 18, 118 22 C145 25, 162 27, 178 28" fill="none" stroke="#5d2a1a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Do / Don't -->
+  <div class="rules" style="margin-top:44px">
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Do</b> Steep discipline</div>
+      <ul>
+        <li><b>✓</b><span>Keep Display &amp; Heading serif strictly at weight 400 with italic emphasis.</span></li>
+        <li><b>✓</b><span>Use Blush Peach (#fbe1d1) + Sienna (#5d2a1a) at most once per screen.</span></li>
+        <li><b>✓</b><span>Pair filled + ghost pill buttons (9999px) on the same baseline.</span></li>
+        <li><b>✓</b><span>Reserve shadows exclusively for floating artifacts, dialogs &amp; popovers.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Don't</b> Guardrails</div>
+      <ul>
+        <li><b>✕</b><span>Never introduce green, red, blue, or purple for status badges or alerts.</span></li>
+        <li><b>✕</b><span>Never bold (500–700) the serif or use border-radius under 12px.</span></li>
+        <li><b>✕</b><span>Never add drop shadows to Neutral Mist or Accent Peach cards.</span></li>
+        <li><b>✕</b><span>Never place a Peach card on a dark or colored background.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>Tagihin · 04 — Design Brief</span><span>Source: STEEP DESIGN.md · Base unit 4px · Max width 1200px</span></div>
+</body></html>

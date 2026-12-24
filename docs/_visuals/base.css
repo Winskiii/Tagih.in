@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400..600&display=block');
+
+:root {
+  --ink: #17191c; --paper: #ffffff; --mist: #f2f2f3; --fog: #fafafb;
+  --slate: #777b86; --slate-aa: #6b6f7a; --ash: #979799; --smoke: #a3a6af;
+  --peach: #fbe1d1; --sienna: #5d2a1a; --hair: #ececec;
+  --serif: 'Source Serif 4', 'Signifier', Georgia, serif;
+  --sans: 'Inter', 'Sohne', 'Segoe UI', system-ui, sans-serif;
+  --artifact: 0 0 0 1px rgba(4,23,43,.05), 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+  --pop: 0 0 0 1px rgba(0,0,0,.05), 0 4px 24px rgba(0,0,0,.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { padding: 72px 80px; overflow: hidden; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.display { font-family: var(--serif); font-weight: 400; font-size: 90px; line-height: 1.12; letter-spacing: -2.25px; }
+.h-lg { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: 1.15; letter-spacing: -0.96px; }
+.h { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.2; letter-spacing: -0.66px; }
+.h-sm { font-size: 26px; font-weight: 450; letter-spacing: -0.23px; line-height: 1.18; }
+.sub { font-size: 22px; font-weight: 430; line-height: 1.5; color: var(--slate); }
+.body { font-size: 17px; line-height: 1.45; }
+.cap { font-size: 15px; line-height: 1.5; color: var(--slate); }
+.meta { font-size: 14px; color: var(--ash); }
+.muted { color: var(--slate); }
+em, i { font-style: italic; }
+.eyebrow { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ash); margin-bottom: 20px; }
+.eyebrow .logo { font-family: var(--serif); font-size: 26px; color: var(--ink); letter-spacing: -0.4px; }
+.eyebrow .logo i { font-style: italic; }
+.eyebrow .dot { width: 4px; height: 4px; border-radius: 99px; background: var(--smoke); }
+.card { background: var(--mist); border-radius: 24px; padding: 28px; }
+.peach { background: var(--peach); color: var(--sienna); border-radius: 24px; padding: 32px; }
+.artifact { background: #fff; border-radius: 20px; box-shadow: var(--artifact); padding: 20px; }
+.pill { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 9999px; font-size: 16px; border: 1px solid var(--ink); white-space: nowrap; }
+.pill.fill { background: var(--ink); color: #fff; }
+.pill.ghost { background: transparent; color: var(--ink); }
+.pill.sm { height: 32px; padding: 0 14px; font-size: 14px; }
+.badge { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 9999px; font-size: 13px; font-weight: 450; white-space: nowrap; }
+.b-draft { color: var(--ash); border: 1px dashed var(--ash); }
+.b-sent { color: var(--ink); border: 1px solid var(--ink); }
+.b-viewed { color: var(--ink); background: var(--mist); }
+.b-partial { color: var(--ink); background: var(--mist); }
+.b-paid { color: #fff; background: var(--ink); }
+.b-overdue { color: var(--sienna); background: var(--peach); }
+.b-void { color: var(--smoke); text-decoration: line-through; border: 1px solid var(--hair); }
+.tag { font-size: 14px; color: var(--ash); }
+.num { font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 24px; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.grid { display: grid; gap: 24px; }
+.hr { height: 1px; background: var(--hair); }
+.avatar { width: 40px; height: 40px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font-weight: 500; font-size: 14px; background: var(--mist); color: var(--ink); flex: none; }
+.avatar.p { background: var(--peach); color: var(--sienna); }
+.section-title { font-size: 14px; color: var(--ash); margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+.section-title b { font-weight: 450; color: var(--ink); font-size: 15px; }
+.footer { position: absolute; left: 80px; right: 80px; bottom: 40px; display: flex; justify-content: space-between; font-size: 13px; color: var(--ash); }

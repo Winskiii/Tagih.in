@@ -1,0 +1,133 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { height: 1640px; position: relative; }
+  .gantt { background: var(--mist); border-radius: 24px; padding: 28px 32px; margin-top: 40px; }
+  .g-head { display: grid; grid-template-columns: 310px repeat(6, 1fr); gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e2e5; font-size: 13.5px; color: var(--ash); }
+  .g-head div:not(:first-child) { text-align: center; }
+  .g-row { display: grid; grid-template-columns: 310px repeat(6, 1fr); gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e6e6e9; }
+  .g-row:last-child { border-bottom: none; }
+  .g-label .p { font-family: var(--serif); font-style: italic; color: var(--ash); font-size: 16px; margin-right: 8px; }
+  .g-label .t { font-weight: 480; font-size: 16px; }
+  .g-label .s { font-size: 13px; color: var(--slate); margin-top: 3px; }
+  .track { grid-column: 2 / span 6; display: grid; grid-template-columns: repeat(30, 1fr); height: 48px; align-items: center; position: relative; }
+  .track::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right, transparent 0, transparent calc(100%/6 - 1px), #e4e4e7 calc(100%/6 - 1px), #e4e4e7 calc(100%/6)); pointer-events: none; }
+  .bar { height: 40px; border-radius: 9999px; background: #fff; box-shadow: var(--pop); display: flex; align-items: center; justify-content: center; padding: 0 14px; font-size: 13.5px; font-weight: 450; z-index: 1; white-space: nowrap; }
+  .bar.dark { background: var(--ink); color: #fff; box-shadow: none; }
+  .bar.peach { background: var(--peach); color: var(--sienna); box-shadow: none; }
+  .bar span.d { font-size: 12px; opacity: .7; }
+  .milestones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 28px; }
+  .ms { background: #fff; border-radius: 20px; box-shadow: var(--artifact); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .ms .m { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--ash); line-height: 1; }
+  .ms .t { font-weight: 480; font-size: 15.5px; }
+  .ms .c { font-size: 13.5px; color: var(--slate); line-height: 1.4; }
+  .ms .day { margin-top: auto; padding-top: 8px; font-size: 12.5px; color: var(--ash); }
+  .bottom3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 24px; margin-top: 36px; }
+  .list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; margin-top: 12px; }
+  .list li { display: flex; gap: 10px; align-items: baseline; line-height: 1.4; }
+  .list li i { font-family: var(--serif); color: var(--ash); flex: none; width: 18px; }
+  .cp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .cp span.n { background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 13.5px; font-weight: 450; }
+  .cp span.a { color: var(--ash); }
+</style></head>
+<body>
+  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Implementation Plan<span class="dot"></span>6 weeks · 30 working days · Public beta</div>
+  <div class="h-lg">Six weeks to <em>launch</em>.</div>
+  <p class="sub" style="margin-top:10px;max-width:1020px">Sequenced for 1 full-stack developer (+ AI coding agent) with weekly shippable milestones. External accounts (Xendit KYC, Stripe, Resend domain, <span class="num">tagihin.id</span>) start in Week 1.</p>
+
+  <!-- Gantt -->
+  <div class="gantt">
+    <div class="g-head">
+      <div>Phase &amp; key deliverable</div>
+      <div>Week 1 · D1–5</div><div>Week 2 · D6–10</div><div>Week 3 · D11–15</div><div>Week 4 · D16–20</div><div>Week 5 · D21–25</div><div>Week 6 · D26–30</div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P0</span><span class="t">Foundation &amp; setup</span><div class="s">Next.js 15, Supabase, next-intl, CI</div></div>
+      <div class="track"><div class="bar" style="grid-column:1 / span 2;padding:0 12px"><span>D1–2</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P1</span><span class="t">Design system &amp; landing</span><div class="s">Steep tokens, UI kit, marketing hero</div></div>
+      <div class="track"><div class="bar" style="grid-column:3 / span 3;padding:0 14px"><span>UI + Landing</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P2</span><span class="t">Auth, onboarding &amp; settings</span><div class="s">Magic link, Google, 3-step setup, RLS</div></div>
+      <div class="track"><div class="bar" style="grid-column:6 / span 5"><span>Auth &amp; Setup</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P3</span><span class="t">Clients &amp; invoice engine</span><div class="s">CRUD, editor, live preview, totals</div></div>
+      <div class="track"><div class="bar dark" style="grid-column:11 / span 5"><span>Core Engine</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P4</span><span class="t">Documents &amp; delivery</span><div class="s">@react-pdf, Resend email, /i/:token</div></div>
+      <div class="track"><div class="bar" style="grid-column:16 / span 5"><span>PDF &amp; Public</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P5</span><span class="t">Online &amp; manual payments</span><div class="s">Xendit IDR, Stripe intl., webhooks</div></div>
+      <div class="track"><div class="bar dark" style="grid-column:21 / span 5"><span>Payments</span></div></div>
+    </div>
+
+    <div class="g-row">
+      <div class="g-label"><span class="p">P6</span><span class="t">Dashboard, i18n, QA &amp; launch</span><div class="s">KPIs, EN/ID, Playwright, prod deploy</div></div>
+      <div class="track"><div class="bar peach" style="grid-column:26 / span 5"><span>QA &amp; Launch</span></div></div>
+    </div>
+  </div>
+
+  <!-- Milestones -->
+  <div style="margin-top:36px">
+    <div class="section-title"><b>Milestones</b> Weekly demo checkpoints</div>
+    <div class="milestones">
+      <div class="ms"><span class="m">M1</span><div class="t">Looks like Tagihin</div><div class="c">Landing page + Steep UI kit on preview URL</div><div class="day">End of Day 5</div></div>
+      <div class="ms"><span class="m">M2</span><div class="t">Can sign in</div><div class="c">Auth + 3-step onboarding → empty dashboard</div><div class="day">End of Day 10</div></div>
+      <div class="ms"><span class="m">M3</span><div class="t">Can invoice</div><div class="c">Clients + editor + live preview + numbering</div><div class="day">End of Day 15</div></div>
+      <div class="ms"><span class="m">M4</span><div class="t">Can deliver</div><div class="c">Email with PDF + public link + viewed status</div><div class="day">End of Day 20</div></div>
+      <div class="ms"><span class="m">M5</span><div class="t">Can get paid</div><div class="c">Xendit &amp; Stripe test payments + manual</div><div class="day">End of Day 25</div></div>
+      <div class="ms"><span class="m">M6</span><div class="t">Public beta</div><div class="c">Dashboard, EN/ID, E2E + axe + live prod</div><div class="day">End of Day 30</div></div>
+    </div>
+  </div>
+
+  <!-- Bottom 3 Cards -->
+  <div class="bottom3">
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Critical path</b> &amp; external lead times</div>
+      <div class="cp">
+        <span class="n">Schema</span><span class="a">→</span>
+        <span class="n">Totals</span><span class="a">→</span>
+        <span class="n">Editor</span><span class="a">→</span>
+        <span class="n">Send &amp; Public</span><span class="a">→</span>
+        <span class="n">Webhooks</span><span class="a">→</span>
+        <span class="n">E2E</span>
+      </div>
+      <div class="hr" style="margin:18px 0"></div>
+      <div class="meta" style="margin-bottom:8px">Start in Week 1 (external approvals)</div>
+      <div class="cap">Xendit KYC (3–7 days) · Stripe account · Resend SPF/DKIM/DMARC · Domain <span class="num">tagihin.id</span></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Definition of Done</b></div>
+      <ul class="list">
+        <li><i>i.</i><span>Typecheck, lint, unit tests pass; no console errors</span></li>
+        <li><i>ii.</i><span>EN &amp; ID strings in messages/, zero hard-coded copy</span></li>
+        <li><i>iii.</i><span>Exact Steep tokens; keyboard &amp; axe clean</span></li>
+        <li><i>iv.</i><span>Verified at 360px mobile &amp; 1280px desktop</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0"><b>Post-MVP backlog (v2)</b></div>
+      <ul class="list">
+        <li><i>1.</i><span>Recurring invoices &amp; auto reminders</span></li>
+        <li><i>2.</i><span>Team workspaces (business_members)</span></li>
+        <li><i>3.</i><span>xenPlatform / Stripe Connect direct payouts</span></li>
+        <li><i>4.</i><span>Quotes, AI quick-create, e-Faktur export</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>Tagihin · 06 — Implementation Plan</span><span>Target launch: Week of 8 February 2027</span></div>
+</body></html>

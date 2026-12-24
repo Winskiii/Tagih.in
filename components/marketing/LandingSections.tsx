@@ -1,0 +1,362 @@
+import * as React from 'react';
+import NextLink from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import { Card, CategoryTag } from '@/components/ui/Card';
+import { buttonStyles } from '@/components/ui/Button';
+import { StatusBadge } from '@/components/ui/Badge';
+
+const PAYMENT_RAILS = [
+  'QRIS',
+  'BCA VA',
+  'Mandiri VA',
+  'BNI VA',
+  'OVO',
+  'DANA',
+  'Visa',
+  'Mastercard',
+];
+
+export function LandingSections() {
+  const t = useTranslations('landing');
+
+  const features = [
+    {
+      tag: t('feature1Tag'),
+      title: t('feature1Title'),
+      body: t('feature1Body'),
+      link: t('feature1Link'),
+      href: '/app/invoices/new',
+      external: false,
+    },
+    {
+      tag: t('feature2Tag'),
+      title: t('feature2Title'),
+      body: t('feature2Body'),
+      link: t('feature2Link'),
+      href: '/i/demo-inv-2026-0042',
+      external: true,
+    },
+    {
+      tag: t('feature3Tag'),
+      title: t('feature3Title'),
+      body: t('feature3Body'),
+      link: t('feature3Link'),
+      href: '/app/dashboard',
+      external: false,
+    },
+  ];
+
+  return (
+    <>
+      {/* Section 1: 3-Column Neutral Feature Cards (Fog White) */}
+      <section id="features" className="bg-[#fafafb] py-20">
+        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+          <div className="max-w-[680px]">
+            <h2 className="font-serif-display text-[40px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
+              {t('featuresTitle')}
+            </h2>
+            <p className="mt-4 text-[17px] leading-[1.45] text-[#777b86] md:text-[18px]">
+              {t('featuresSubtitle')}
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {features.map((feat) => (
+              <Card
+                key={feat.title}
+                variant="neutral"
+                padding="lg"
+                className="flex flex-col justify-between"
+              >
+                <div>
+                  <CategoryTag>{feat.tag}</CategoryTag>
+                  <h3 className="mt-3 text-[20px] font-[500] leading-[1.3] text-[#17191c]">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-3 text-[16px] leading-[1.5] text-[#17191c]/85">
+                    {feat.body}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-2">
+                  {feat.external ? (
+                    <NextLink
+                      href={feat.href}
+                      className="inline-block py-2 text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+                    >
+                      {feat.link}
+                    </NextLink>
+                  ) : (
+                    <Link
+                      href={feat.href}
+                      className="inline-block py-2 text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+                    >
+                      {feat.link}
+                    </Link>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: Local Payments 2-Column Showcase (Paper White) */}
+      <section id="payments" className="bg-white py-20">
+        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <CategoryTag>Indonesia &amp; global</CategoryTag>
+              <h2 className="font-serif-display mt-3 text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px] lg:tracking-[-0.66px]">
+                {t('paymentsTitle')}
+              </h2>
+              <p className="mt-4 text-[17px] leading-[1.5] text-[#777b86]">
+                {t('paymentsSubtitle')}
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-2">
+                {PAYMENT_RAILS.map((rail) => (
+                  <span
+                    key={rail}
+                    className="inline-flex h-8 items-center rounded-full bg-[#f2f2f3] px-3.5 text-[13px] font-[450] text-[#17191c]"
+                  >
+                    {rail}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-8">
+                <NextLink
+                  href="/i/demo-inv-2026-0042"
+                  className="inline-block py-2 text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+                >
+                  {t('feature2Link')}
+                </NextLink>
+              </div>
+            </div>
+
+            {/* Floating Invoice Document Preview Snippet */}
+            <div className="lg:col-span-6">
+              <Card variant="artifact" padding="lg">
+                <div className="flex items-start justify-between gap-4 border-b border-[#ececec] pb-5">
+                  <div>
+                    <p className="text-[16px] font-[500] text-[#17191c]">
+                      Studio Raka
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[#6b6f7a]">
+                      NPWP 01.234.567.8-901.000
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-serif-display text-[28px] leading-none text-[#17191c]">
+                      Invoice
+                    </p>
+                    <p className="mt-1 text-[13px] text-[#979799] tabular-nums">
+                      INV-2026-0042
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-4 text-[14px]">
+                  <div>
+                    <p className="text-[#979799]">Billed to</p>
+                    <p className="mt-0.5 font-[450] text-[#17191c]">
+                      PT Acme Indonesia
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[#979799]">Status</p>
+                    <div className="mt-1">
+                      <StatusBadge status="sent" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 divide-y divide-[#ececec] border-y border-[#ececec] text-[14px]">
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-[#17191c]">
+                      Brand Identity System
+                    </span>
+                    <span className="font-[450] tabular-nums text-[#17191c]">
+                      Rp 10.000.000
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-[#17191c]">
+                      Editorial Guidelines &amp; Kit
+                    </span>
+                    <span className="font-[450] tabular-nums text-[#17191c]">
+                      Rp 5.000.000
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-1.5 text-[14px]">
+                  <div className="flex justify-between text-[#6b6f7a]">
+                    <span>Discount (10%)</span>
+                    <span className="tabular-nums">−Rp 1.500.000</span>
+                  </div>
+                  <div className="flex justify-between text-[#6b6f7a]">
+                    <span>PPN 11% · PPh 23 (−2%)</span>
+                    <span className="tabular-nums">+Rp 1.215.000</span>
+                  </div>
+                  <div className="flex items-baseline justify-between pt-2 text-[#17191c]">
+                    <span className="font-[450]">Amount due</span>
+                    <span className="text-[22px] font-[500] tabular-nums">
+                      Rp 14.715.000
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <NextLink
+                    href="/i/demo-inv-2026-0042"
+                    className={buttonStyles({
+                      variant: 'primary',
+                      size: 'md',
+                      className: 'flex-1',
+                    })}
+                  >
+                    Pay now
+                  </NextLink>
+                  <NextLink
+                    href="/i/demo-inv-2026-0042"
+                    className={buttonStyles({
+                      variant: 'ghost',
+                      size: 'md',
+                      className: 'flex-1',
+                    })}
+                  >
+                    Download PDF
+                  </NextLink>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: ONE Accent Blush Peach Testimonial Card (on Paper White) */}
+      <section id="customers" className="bg-white pb-20 pt-4">
+        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+          <Card variant="peach" padding="xl">
+            <p className="text-[14px] font-normal text-[#5d2a1a]/75">
+              {t('testimonialLabel')}
+            </p>
+            <blockquote className="mt-4 max-w-[920px] text-[22px] font-[430] leading-[1.45] tracking-[-0.01em] text-[#5d2a1a] md:text-[26px]">
+              {t('testimonialQuote')}
+            </blockquote>
+            <div className="mt-7 flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#5d2a1a]/10 text-[14px] font-medium text-[#5d2a1a]">
+                RP
+              </span>
+              <p className="text-[15px] font-normal text-[#5d2a1a]">
+                {t('testimonialAuthor')}
+              </p>
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      {/* Section 4: Pricing Teaser (Fog White) */}
+      <section className="bg-[#fafafb] py-20">
+        <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-[580px]">
+              <h2 className="font-serif-display text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px]">
+                {t('pricingTitle')}
+              </h2>
+              <p className="mt-3 text-[17px] leading-[1.45] text-[#777b86]">
+                {t('pricingSubtitle')}
+              </p>
+            </div>
+            <Link
+              href="/pricing"
+              className="text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+            >
+              Compare plans →
+            </Link>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Card variant="neutral" padding="lg" className="flex flex-col justify-between">
+              <div>
+                <CategoryTag>Public beta</CategoryTag>
+                <p className="mt-3 font-serif-display text-[44px] leading-none text-[#17191c] tabular-nums">
+                  Rp 0
+                  <span className="ml-2 font-sans text-[15px] text-[#777b86]">
+                    / month
+                  </span>
+                </p>
+                <ul className="mt-6 space-y-2.5 text-[15px] text-[#17191c]/85">
+                  <li>· Unlimited clients and invoices</li>
+                  <li>· Printable A4 PDF with NPWP, PPN &amp; PPh 23</li>
+                  <li>· Xendit QRIS/VA/e-wallet &amp; Stripe payment links</li>
+                  <li>· English &amp; Bahasa Indonesia invoice documents</li>
+                </ul>
+              </div>
+              <div className="mt-8">
+                <Link
+                  href="/app/dashboard"
+                  className={buttonStyles({ variant: 'primary', size: 'md' })}
+                >
+                  {t('ctaPrimary')}
+                </Link>
+              </div>
+            </Card>
+
+            <Card variant="neutral" padding="lg" className="flex flex-col justify-between">
+              <div>
+                <CategoryTag>Studio &amp; Teams</CategoryTag>
+                <p className="mt-3 font-serif-display text-[44px] leading-none text-[#17191c]">
+                  Custom
+                </p>
+                <ul className="mt-6 space-y-2.5 text-[15px] text-[#17191c]/85">
+                  <li>· Multi-member workspaces and role permissions</li>
+                  <li>· Recurring retainer schedules &amp; gentle auto-reminders</li>
+                  <li>· Custom sender domain for invoice emails</li>
+                  <li>· Priority Indonesian tax &amp; webhook support</li>
+                </ul>
+              </div>
+              <div className="mt-8">
+                <Link
+                  href="/pricing"
+                  className={buttonStyles({ variant: 'ghost', size: 'md' })}
+                >
+                  View pricing details
+                </Link>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Final 64px Serif CTA (Paper White) */}
+      <section className="bg-white py-24">
+        <div className="mx-auto max-w-[780px] px-6 text-center lg:px-10">
+          <h2 className="font-serif-display text-[40px] font-normal leading-[1.18] tracking-[-0.015em] text-[#17191c] md:text-[56px] lg:text-[64px] lg:tracking-[-0.96px]">
+            {t('finalCtaTitle')}
+          </h2>
+          <p className="mx-auto mt-5 max-w-[540px] text-[17px] leading-[1.45] text-[#777b86]">
+            {t('finalCtaSubtitle')}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/app/dashboard"
+              className={buttonStyles({ variant: 'primary', size: 'lg' })}
+            >
+              {t('ctaPrimary')}
+            </Link>
+            <NextLink
+              href="/i/demo-inv-2026-0042"
+              className={buttonStyles({ variant: 'ghost', size: 'lg' })}
+            >
+              {t('ctaSecondary')}
+            </NextLink>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

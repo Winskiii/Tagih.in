@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { height: 1600px; position: relative; }
+  .abs { position: absolute; }
+  .box { position: absolute; background:#fff; border-radius: 20px; box-shadow: var(--artifact); padding: 18px 20px; }
+  .box .t { font-weight: 480; font-size: 17px; margin-bottom: 6px; display:flex; align-items:center; gap:10px; }
+  .box .c { font-size: 14px; color: var(--slate); line-height: 1.45; }
+  .zone { position: absolute; background: var(--mist); border-radius: 24px; }
+  .zone .zl { position: absolute; left: 28px; top: 20px; font-size: 14px; color: var(--ash); }
+  .zone .zl b { color: var(--ink); font-weight: 480; font-size: 16px; margin-right: 8px; }
+  .ico { width: 28px; height: 28px; border-radius: 99px; background: var(--ink); color: #fff; display:inline-flex; align-items:center; justify-content:center; font-size: 13px; font-family: var(--serif); font-style: italic; flex:none; }
+  .ico.l { background: var(--mist); color: var(--ink); }
+  .lbl { position: absolute; font-size: 12.5px; color: var(--slate); background: #fff; padding: 2px 8px; border-radius: 99px; box-shadow: 0 0 0 1px var(--hair); white-space: nowrap; }
+  .lbl.pe { color: var(--sienna); background: var(--peach); box-shadow: none; }
+  svg.wires { position: absolute; left: 0; top: 0; width: 1600px; height: 1600px; }
+  .stack { position: absolute; left: 80px; right: 80px; top: 1310px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stack .card { padding: 22px 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips span { background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 13.5px; }
+  .code { font-size: 13px; color: var(--slate); line-height: 1.6; }
+</style></head>
+<body>
+  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Technical Requirements Document<span class="dot"></span>System architecture</div>
+  <div class="h-lg">How Tagihin is <em>built</em>.</div>
+  <p class="sub" style="margin-top:10px;max-width:980px">One Next.js 15 app on Vercel, Supabase for data, auth and files, and integrations for payments and email. Money is stored as integer minor units; every table is protected by Row Level Security.</p>
+
+  <!-- zones first -->
+  <div class="zone" style="left:420px;top:400px;width:600px;height:580px"><div class="zl"><b>Vercel</b>Next.js 15 · React 19 · TypeScript</div></div>
+  <div class="zone" style="left:1100px;top:400px;width:420px;height:580px"><div class="zl"><b>Supabase</b>Postgres 15 · managed</div></div>
+
+  <svg class="wires" viewBox="0 0 1600 1600">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#17191c"/></marker>
+      <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3a6af"/></marker>
+      <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d2a1a"/></marker>
+    </defs>
+    <g fill="none" stroke="#17191c" stroke-width="1.5">
+      <!-- clients to vercel -->
+      <path d="M340 505 L446 520" marker-end="url(#a)"/>
+      <path d="M340 715 C395 715 395 580 446 580" marker-end="url(#a)"/>
+      <!-- vercel to supabase -->
+      <path d="M990 520 L1126 510" marker-end="url(#a)"/>
+      <path d="M990 700 L1126 650" marker-end="url(#a)"/>
+      <path d="M990 870 L1126 790" marker-end="url(#a)"/>
+      <!-- route handlers down to providers -->
+      <path d="M520 950 L520 1086" marker-end="url(#a)"/>
+      <path d="M790 950 L790 1086" marker-end="url(#a)"/>
+      <path d="M960 950 L1060 1086" marker-end="url(#a)"/>
+    </g>
+    <!-- resend to inbox -->
+    <path d="M1097 1210 L1097 1250 Q1097 1262 1085 1262 L222 1262 Q210 1262 210 1250 L210 964" fill="none" stroke="#a3a6af" stroke-width="1.5" marker-end="url(#g)"/>
+    <!-- sentry -->
+    <path d="M1005 975 L1360 1086" fill="none" stroke="#a3a6af" stroke-width="1.5" marker-end="url(#g)"/>
+    <!-- webhooks -->
+    <g fill="none" stroke="#5d2a1a" stroke-width="1.6" stroke-dasharray="6 5">
+      <path d="M600 1090 L600 954" marker-end="url(#s)"/>
+      <path d="M870 1090 L870 954" marker-end="url(#s)"/>
+    </g>
+  </svg>
+
+  <!-- Clients -->
+  <div class="abs meta" style="left:80px;top:400px">Clients</div>
+  <div class="box" style="left:80px;top:440px;width:260px;height:130px"><div class="t"><span class="ico">o</span>Owner browser</div><div class="c">Landing, app, editor, dashboard. Session cookie (Supabase SSR).</div></div>
+  <div class="box" style="left:80px;top:650px;width:260px;height:130px"><div class="t"><span class="ico l">p</span>Payer browser</div><div class="c">Public invoice <span class="num">/i/:token</span>, PDF download, Pay now.</div></div>
+  <div class="box" style="left:80px;top:860px;width:260px;height:100px"><div class="t"><span class="ico l">e</span>Email inbox</div><div class="c">Invoice, reminder, receipt.</div></div>
+
+  <!-- Vercel inner -->
+  <div class="box" style="left:450px;top:460px;width:260px;height:160px"><div class="t">Server Components<br>&amp; Server Actions</div><div class="c">Pages, mutations, zod validation, authoritative totals</div></div>
+  <div class="box" style="left:730px;top:460px;width:260px;height:160px"><div class="t">Middleware &amp; lib</div><div class="c">Session refresh · route guards · next-intl · lib/money · lib/totals · rate limits</div></div>
+  <div class="box" style="left:450px;top:640px;width:260px;height:130px"><div class="t">PDF renderer</div><div class="c">@react-pdf/renderer · Node runtime · cached by updated_at</div></div>
+  <div class="box" style="left:730px;top:640px;width:260px;height:130px"><div class="t">Vercel Cron</div><div class="c">mark-overdue fallback · daily 00:05 WIB</div></div>
+  <div class="box" style="left:450px;top:790px;width:540px;height:160px"><div class="t">Route Handlers <span class="meta" style="font-weight:400">/api</span></div>
+    <div class="code">/webhooks/xendit · /webhooks/stripe — verify → payment_events → apply_online_payment()<br>/invoices/:id/pdf · /public/:token/pdf · /public/:token/pay<br>/cron/mark-overdue (CRON_SECRET)</div></div>
+
+  <!-- Supabase inner -->
+  <div class="box" style="left:1130px;top:460px;width:360px;height:100px"><div class="t">Auth</div><div class="c">Magic link · Google OAuth · Resend SMTP</div></div>
+  <div class="box" style="left:1130px;top:580px;width:360px;height:130px"><div class="t">Postgres + RLS</div><div class="c">14 tables · bigint minor units · RPCs: next_invoice_number, apply_online_payment, dashboard</div></div>
+  <div class="box" style="left:1130px;top:730px;width:360px;height:100px"><div class="t">Storage</div><div class="c">logos · invoice-pdfs (private, signed URLs)</div></div>
+  <div class="box" style="left:1130px;top:850px;width:360px;height:100px"><div class="t">pg_cron</div><div class="c">mark_overdue_invoices() daily</div></div>
+
+  <!-- External -->
+  <div class="abs meta" style="left:265px;top:1142px">External services</div>
+  <div class="box" style="left:420px;top:1090px;width:255px;height:120px"><div class="t">Xendit</div><div class="c">IDR · QRIS, VA, e-wallet, cards</div></div>
+  <div class="box" style="left:695px;top:1090px;width:255px;height:120px"><div class="t">Stripe Checkout</div><div class="c">USD · SGD · EUR · AUD cards</div></div>
+  <div class="box" style="left:970px;top:1090px;width:255px;height:120px"><div class="t">Resend</div><div class="c">React Email templates · PDF attach</div></div>
+  <div class="box" style="left:1245px;top:1090px;width:275px;height:120px"><div class="t">Sentry · Upstash</div><div class="c">Errors · rate limits</div></div>
+
+  <span class="lbl" style="left:350px;top:470px">HTTPS</span>
+  <span class="lbl" style="left:350px;top:740px">token link</span>
+  <span class="lbl" style="left:1020px;top:478px">anon + session</span>
+  <span class="lbl" style="left:1036px;top:640px">RLS</span>
+  <span class="lbl" style="left:1018px;top:800px">service role</span>
+  <span class="lbl" style="left:440px;top:1020px">create link</span>
+  <span class="lbl pe" style="left:612px;top:1020px">webhook</span>
+  <span class="lbl" style="left:712px;top:1050px">checkout</span>
+  <span class="lbl pe" style="left:882px;top:1020px">webhook</span>
+  <span class="lbl" style="left:1012px;top:1040px">send</span>
+  <span class="lbl" style="left:560px;top:1250px">delivers invoice · reminder · receipt</span>
+
+  <div class="stack">
+    <div class="card"><div class="tag">Frontend</div><div class="chips"><span>Next.js 15 App Router</span><span>React 19</span><span>Tailwind v4</span><span>Radix UI</span><span>react-hook-form</span><span>zod</span><span>next-intl</span><span>Recharts</span></div></div>
+    <div class="card"><div class="tag">Backend</div><div class="chips"><span>Supabase Postgres</span><span>Auth</span><span>Storage</span><span>RLS</span><span>pg_cron</span><span>Server Actions</span><span>@react-pdf</span></div></div>
+    <div class="card"><div class="tag">Integrations</div><div class="chips"><span>Xendit Invoice v2</span><span>Stripe Checkout</span><span>Resend</span><span>React Email</span><span>Upstash</span><span>Sentry</span></div></div>
+    <div class="card"><div class="tag">Quality budgets</div><div class="chips"><span>LCP &lt; 2.5 s</span><span>INP &lt; 200 ms</span><span>CLS &lt; 0.05</span><span>PDF &lt; 1.5 s</span><span>Vitest</span><span>Playwright</span><span>axe</span></div></div>
+  </div>
+
+  <div class="footer"><span>Tagihin · 02 — Technical Requirements Document</span><span>Vercel · Supabase · Xendit · Stripe · Resend</span></div>
+</body></html>

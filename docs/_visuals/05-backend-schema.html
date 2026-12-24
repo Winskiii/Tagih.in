@@ -1,0 +1,257 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { height: 1960px; position: relative; }
+  .group { position: absolute; background: var(--mist); border-radius: 24px; padding: 20px 24px; }
+  .group .gl { font-size: 13.5px; color: var(--ash); margin-bottom: 14px; display: flex; justify-content: space-between; }
+  .group .gl b { color: var(--ink); font-weight: 480; font-size: 15px; }
+  .tbl { position: absolute; background: #fff; border-radius: 16px; box-shadow: var(--pop); overflow: hidden; }
+  .tbl .th { padding: 10px 14px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 480; display: flex; justify-content: space-between; align-items: center; }
+  .tbl .th.s { background: var(--fog); color: var(--ink); border-bottom: 1px solid var(--hair); }
+  .tbl .th.p { background: var(--peach); color: var(--sienna); }
+  .tbl .th span { font-size: 11.5px; opacity: .75; font-weight: 400; }
+  .tbl .cols { padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+  .tbl .c { display: flex; justify-content: space-between; gap: 10px; line-height: 1.35; }
+  .tbl .c .k { color: var(--ink); }
+  .tbl .c .t { color: var(--ash); font-size: 11.5px; }
+  .pk { display: inline-block; width: 22px; font-size: 10.5px; font-weight: 500; color: var(--sienna); }
+  .fk { display: inline-block; width: 22px; font-size: 10.5px; font-weight: 500; color: var(--slate); }
+  svg.erd { position: absolute; left: 0; top: 0; width: 1600px; height: 1960px; pointer-events: none; }
+  .strip { position: absolute; left: 80px; right: 80px; top: 1650px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .strip .card { padding: 20px 22px; }
+  .strip .h-sm { font-size: 18px; margin: 6px 0 6px; }
+</style></head>
+<body>
+  <div class="eyebrow"><span class="logo">Tagihi<i>n</i></span><span class="dot"></span>Backend Schema<span class="dot"></span>Supabase Postgres 15 · 14 tables · RLS on every table</div>
+  <div class="h-lg">Database <em>schema</em> &amp; relations.</div>
+  <p class="sub" style="margin-top:10px;max-width:1040px">Business-scoped multi-tenant Postgres schema ready for future teams. All money stored as integer minor units (<span class="num">bigint</span>); sent invoices freeze business &amp; client snapshots; webhooks are idempotent.</p>
+
+  <!-- Domain Zones -->
+  <div class="group" style="left:80px;top:370px;width:440px;height:600px"><div class="gl"><b>01 Identity &amp; business</b><span>Tenant root</span></div></div>
+  <div class="group" style="left:550px;top:370px;width:520px;height:860px"><div class="gl"><b>02 Clients &amp; invoices</b><span>Core domain</span></div></div>
+  <div class="group" style="left:1100px;top:370px;width:420px;height:860px"><div class="gl"><b>03 Payments &amp; webhooks</b><span>Idempotent ledger</span></div></div>
+  <div class="group" style="left:80px;top:1000px;width:440px;height:230px"><div class="gl"><b>04 Reference &amp; storage</b><span>Shared + private buckets</span></div></div>
+  <div class="group" style="left:80px;top:1260px;width:1440px;height:355px"><div class="gl"><b>05 Audit, emails &amp; RPC functions</b><span>Timeline · Resend logs · Race-safe Postgres functions</span></div></div>
+
+  <!-- Wires -->
+  <svg class="erd" viewBox="0 0 1600 1960">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777b86"/></marker>
+      <marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5d2a1a"/></marker>
+    </defs>
+    <g fill="none" stroke="#777b86" stroke-width="1.3">
+      <!-- profiles -> businesses -->
+      <path d="M300 520 L300 546" marker-end="url(#arr)"/>
+      <!-- businesses -> bank_accounts & tax_rates -->
+      <path d="M200 760 L200 788" marker-end="url(#arr)"/>
+      <path d="M400 760 L400 788" marker-end="url(#arr)"/>
+      <!-- businesses -> clients & invoices -->
+      <path d="M495 620 L576 530" marker-end="url(#arr)"/>
+      <path d="M495 670 L576 740" marker-end="url(#arr)"/>
+      <!-- clients -> invoices -->
+      <path d="M740 605 L740 634" marker-end="url(#arr)"/>
+      <!-- invoices -> items & taxes -->
+      <path d="M685 1015 L685 1044" marker-end="url(#arr)"/>
+      <path d="M935 1015 L935 1044" marker-end="url(#arr)"/>
+      <!-- invoices -> payment_links & payments -->
+      <path d="M1045 730 L1126 535" marker-end="url(#arrs)" stroke="#5d2a1a" stroke-width="1.5"/>
+      <path d="M1045 800 L1126 800" marker-end="url(#arrs)" stroke="#5d2a1a" stroke-width="1.5"/>
+      <!-- payment_links -> payments -->
+      <path d="M1310 648 L1310 676" marker-end="url(#arrs)" stroke="#5d2a1a" stroke-width="1.5"/>
+      <!-- invoices -> invoice_events & email_logs -->
+      <path d="M740 1015 C740 1245 450 1245 450 1316" marker-end="url(#arr)" stroke-dasharray="4 4"/>
+      <path d="M880 1015 C880 1250 840 1250 840 1316" marker-end="url(#arr)" stroke-dasharray="4 4"/>
+    </g>
+  </svg>
+
+  <!-- 01 Identity & Business Tables -->
+  <div class="tbl" style="left:104px;top:418px;width:392px">
+    <div class="th s">profiles<span>1:1 auth.users</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid = auth.users.id</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>full_name · avatar_url</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>locale</span><span class="t">'en' | 'id'</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:104px;top:550px;width:392px">
+    <div class="th">businesses<span>1 per owner (MVP)</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>owner_id</span><span class="t">profiles.id (unique)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>name · legal_name · npwp</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>logo_path · address · email</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>default_currency</span><span class="t">char(3) 'IDR'</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>invoice_prefix · next_invoice_seq</span><span class="t">text · int</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>payment_terms_days · online_payments</span><span class="t">int · bool</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:104px;top:792px;width:190px">
+    <div class="th s">bank_accounts</div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>business_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>bank_name</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>account_name</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>account_number</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>is_default</span><span class="t">bool</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:306px;top:792px;width:190px">
+    <div class="th s">tax_rates</div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>business_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>name</span><span class="t">PPN / PPh</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>rate</span><span class="t">num(6,3)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>is_withholding</span><span class="t">bool</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>is_default</span><span class="t">bool</span></div>
+    </div>
+  </div>
+
+  <!-- 02 Clients & Invoices -->
+  <div class="tbl" style="left:576px;top:418px;width:468px">
+    <div class="th s">clients<span>GIN full-text search · soft delete</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id &nbsp; <b class="fk">FK</b>business_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>name · company · email · cc_emails[]</span><span class="t">text · text[]</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>phone · address · npwp · notes</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>currency · locale · archived_at</span><span class="t">char(3) · timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:576px;top:638px;width:468px">
+    <div class="th p">invoices<span>unique(business_id, number) · public_token</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id &nbsp; <b class="fk">FK</b>business_id · client_id · bank_account_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>number · status (enum) · is_overdue</span><span class="t">text · enum · bool</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>issue_date · due_date · currency · locale</span><span class="t">date · char(3)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>discount_type · discount_value</span><span class="t">enum · bigint</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>subtotal · discount_total · tax_total</span><span class="t">bigint (minor)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>total · amount_paid · amount_due (gen)</span><span class="t">bigint (minor)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>public_token (256-bit base64url, unique)</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>client_snapshot · business_snapshot</span><span class="t">jsonb (frozen)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>sent_at · viewed_at · paid_at · voided_at</span><span class="t">timestamptz</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>pdf_path · pdf_generated_at</span><span class="t">text · timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:576px;top:1048px;width:224px">
+    <div class="th s">invoice_items</div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>position</span><span class="t">int (unique)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>description · unit</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>quantity</span><span class="t">num(12,3)</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>unit_price · amount</span><span class="t">bigint</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:820px;top:1048px;width:224px">
+    <div class="th s">invoice_taxes</div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>tax_rate_id</span><span class="t">nullable</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>name · rate</span><span class="t">copied</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>is_withholding</span><span class="t">bool</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>amount</span><span class="t">bigint</span></div>
+    </div>
+  </div>
+
+  <!-- 03 Payments -->
+  <div class="tbl" style="left:1126px;top:418px;width:368px">
+    <div class="th s">payment_links<span>Xendit &amp; Stripe hosted URLs</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>provider ('xendit' | 'stripe')</span><span class="t">enum</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>external_id (unique) · provider_ref</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>url · amount · currency</span><span class="t">text · bigint</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>status · expires_at</span><span class="t">enum · timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:1126px;top:680px;width:368px">
+    <div class="th">payments<span>triggers recalc_invoice_payment_state()</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>business_id · invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk">FK</b>payment_link_id</span><span class="t">nullable</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>amount · currency · provider_fee</span><span class="t">bigint</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>method (qris, va, ewallet, card…)</span><span class="t">enum</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>source ('manual' | 'xendit' | 'stripe')</span><span class="t">enum</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>paid_at · reference · notes</span><span class="t">timestamptz · text</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:1126px;top:970px;width:368px">
+    <div class="th s">payment_events<span>service role only · idempotency</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>provider · event_id</span><span class="t">unique pair</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>event_type · payload</span><span class="t">text · jsonb</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>processed_at · error</span><span class="t">timestamptz · text</span></div>
+    </div>
+  </div>
+
+  <!-- 04 Reference & Storage -->
+  <div class="tbl" style="left:104px;top:1052px;width:190px">
+    <div class="th s">currencies</div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>code</span><span class="t">IDR, USD…</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>exponent</span><span class="t">0 or 2</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>symbol · name</span><span class="t">Rp, $…</span></div>
+    </div>
+  </div>
+  <div class="tbl" style="left:306px;top:1052px;width:190px">
+    <div class="th s">storage buckets</div>
+    <div class="cols">
+      <div class="c"><span class="k">logos</span><span class="t">private</span></div>
+      <div class="c"><span class="k">invoice-pdfs</span><span class="t">private</span></div>
+      <div class="c"><span class="k">signed URLs</span><span class="t">1h TTL</span></div>
+    </div>
+  </div>
+
+  <!-- 05 Audit & RPCs -->
+  <div class="tbl" style="left:104px;top:1320px;width:420px">
+    <div class="th s">invoice_events<span>activity timeline</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>business_id · invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>type (created, sent, viewed, paid, overdue, voided…)</span><span class="t">enum</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>actor_id (null = payer/system) · metadata</span><span class="t">uuid · jsonb</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>created_at</span><span class="t">timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:552px;top:1320px;width:420px">
+    <div class="th s">email_logs<span>Resend delivery audit</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b class="pk">PK</b>id · <b class="fk">FK</b>business_id · invoice_id</span><span class="t">uuid</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>type (sent, reminder, paid_owner, receipt)</span><span class="t">enum</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>to_email · cc_emails[] · subject</span><span class="t">text</span></div>
+      <div class="c"><span class="k"><b class="fk"></b>provider_message_id · status · error</span><span class="t">text</span></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="left:1000px;top:1320px;width:494px">
+    <div class="th">Postgres RPCs &amp; Triggers<span>security definer / invoker</span></div>
+    <div class="cols">
+      <div class="c"><span class="k"><b>is_business_member(b)</b></span><span class="t">RLS helper (team-ready)</span></div>
+      <div class="c"><span class="k"><b>next_invoice_number(b)</b></span><span class="t">row-locked INV-YYYY-0001</span></div>
+      <div class="c"><span class="k"><b>recalc_invoice_payment_state(inv)</b></span><span class="t">after payment insert/del</span></div>
+      <div class="c"><span class="k"><b>apply_online_payment(…)</b></span><span class="t">atomic webhook settlement</span></div>
+      <div class="c"><span class="k"><b>mark_overdue_invoices()</b></span><span class="t">pg_cron 00:05 WIB daily</span></div>
+      <div class="c"><span class="k"><b>get_dashboard_summary / monthly_revenue</b></span><span class="t">KPI + 6-mo chart</span></div>
+    </div>
+  </div>
+
+  <!-- Bottom 4 key rules -->
+  <div class="strip">
+    <div class="card"><div class="tag">Money</div><div class="h-sm">Integer minor units</div><div class="cap">IDR exp 0, USD/SGD/EUR/AUD exp 2. Half-up rounding; server always recomputes.</div></div>
+    <div class="card"><div class="tag">Security</div><div class="h-sm">RLS on all 14 tables</div><div class="cap">Service role strictly server-side for /i/:token, webhooks &amp; cron.</div></div>
+    <div class="card"><div class="tag">History</div><div class="h-sm">Frozen snapshots</div><div class="cap">Business &amp; client JSONB frozen on send so profile edits never rewrite past invoices.</div></div>
+    <div class="card"><div class="tag">Webhooks</div><div class="h-sm">Idempotent settlement</div><div class="cap">Unique (provider, event_id) prevents duplicate payments on retries.</div></div>
+  </div>
+
+  <div class="footer"><span>Tagihin · 05 — Backend Schema</span><span>Supabase Postgres 15 · Migrations in supabase/migrations/*.sql</span></div>
+</body></html>

@@ -1,0 +1,64 @@
+import { NextResponse } from 'next/server';
+import { getPublicInvoiceByToken } from '@/lib/data/repository';
+import { getSiteUrl } from '@/lib/env';
+import {
+  buildInvoicePdfFilename,
+  renderInvoicePdfBuffer,
+} from '@/lib/pdf/InvoicePdf';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ token: string }> }
+) {
+  try {
+    const rl = await checkRateLimit({
+      key: `pub-pdf:${getClientIp(request)}`,
+      limit: 60,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.resetSeconds) } }
+      );
+    }
+
+    const { token } = await context.params;
+    const invoice = await getPublicInvoiceByToken(token, {
+      recordView: false,
+    });
+
+    if (!invoice) {
+      return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });
+    }
+
+    const url = new URL(request.url);
+    const disposition =
+      url.searchParams.get('disposition') === 'inline'
+        ? 'inline'
+        : 'attachment';
+
+    const buf = await renderInvoicePdfBuffer(invoice, {
+      siteUrl: getSiteUrl(),
+    });
+    const filename = buildInvoicePdfFilename(invoice);
+
+    return new Response(new Uint8Array(buf), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `${disposition}; filename="${filename}"`,
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : 'Failed to generate invoice PDF';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
