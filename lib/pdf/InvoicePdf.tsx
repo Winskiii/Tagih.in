@@ -7,7 +7,33 @@ import {
   View,
   renderToBuffer,
 } from '@react-pdf/renderer';
+import { registerStdFonts } from 'pdfkit';
+import Courier from 'pdfkit/standard-fonts/Courier';
+import Helvetica from 'pdfkit/standard-fonts/Helvetica';
+import HelveticaBold from 'pdfkit/standard-fonts/HelveticaBold';
+import HelveticaBoldOblique from 'pdfkit/standard-fonts/HelveticaBoldOblique';
+import HelveticaOblique from 'pdfkit/standard-fonts/HelveticaOblique';
+import TimesBold from 'pdfkit/standard-fonts/TimesBold';
+import TimesBoldItalic from 'pdfkit/standard-fonts/TimesBoldItalic';
+import TimesItalic from 'pdfkit/standard-fonts/TimesItalic';
+import TimesRoman from 'pdfkit/standard-fonts/TimesRoman';
 import { formatMoney } from '../money';
+
+// Pre-register standard PDF fonts in memory so pdfkit never attempts disk lookup
+// when bundled or traced in Vercel Serverless Functions.
+const STD_FONTS = [
+  Helvetica,
+  HelveticaBold,
+  HelveticaOblique,
+  HelveticaBoldOblique,
+  TimesRoman,
+  TimesBold,
+  TimesItalic,
+  TimesBoldItalic,
+  Courier,
+];
+
+registerStdFonts(...STD_FONTS);
 import type {
   BusinessSnapshot,
   ClientSnapshot,
@@ -290,7 +316,7 @@ const styles = StyleSheet.create({
     color: COLORS.slate,
   },
   brandMark: {
-    fontFamily: 'Times-Italic',
+    fontFamily: 'Times-Roman',
     fontSize: 9.5,
     color: COLORS.ash,
   },
@@ -735,6 +761,12 @@ export async function renderInvoicePdfBuffer(
   invoice: InvoiceWithRelations,
   options?: { siteUrl?: string },
 ): Promise<Buffer> {
+  // Ensure ESM pdfkit instance used by @react-pdf/renderer also has standard fonts registered
+  const pdfkitEsm = await import('pdfkit');
+  if (typeof pdfkitEsm.registerStdFonts === 'function') {
+    pdfkitEsm.registerStdFonts(...STD_FONTS);
+  }
+
   const buffer = await renderToBuffer(
     <InvoicePdfDocument invoice={invoice} siteUrl={options?.siteUrl} />,
   );

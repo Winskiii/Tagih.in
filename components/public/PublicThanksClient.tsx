@@ -149,7 +149,7 @@ export function PublicThanksClient({
     };
   }, [isPaid, token]);
 
-  const pdfHref = `/api/public/${encodeURIComponent(token)}/pdf`;
+  const pdfHref = `/api/public/${encodeURIComponent(token)}/pdf?disposition=inline`;
   const invoiceHref = `/i/${encodeURIComponent(token)}`;
 
   return (
@@ -230,6 +230,8 @@ export function PublicThanksClient({
           <div className="mt-8 flex flex-col items-center gap-4">
             <a
               href={pdfHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className={buttonStyles({
                 variant: 'primary',
                 size: 'md',

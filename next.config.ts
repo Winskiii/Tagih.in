@@ -11,15 +11,22 @@ const cspDirectives = [
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://va.vercel-scripts.com",
   "frame-ancestors 'self'",
+  "frame-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'self' https://checkout.xendit.co https://checkout-staging.xendit.co https://checkout.stripe.com",
-  "object-src 'none'",
+  "object-src 'self'",
   'upgrade-insecure-requests',
 ].join('; ');
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['@react-pdf/renderer'],
+  serverExternalPackages: ['@react-pdf/renderer', 'pdfkit'],
+  outputFileTracingIncludes: {
+    '/**': [
+      './node_modules/pdfkit/js/standard-fonts/**/*',
+      './node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*',
+    ],
+  },
   images: {
     unoptimized: true,
   },
