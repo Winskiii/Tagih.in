@@ -178,7 +178,7 @@ end $$;
 do $$
 begin
   if exists (select 1 from pg_namespace where nspname = 'cron') then
-    perform cron.schedule('mark-overdue', '5 17 * * *', $$select mark_overdue_invoices()$$);
+    perform cron.schedule('mark-overdue', '5 17 * * *', 'select mark_overdue_invoices()');
   end if;
 exception when others then
   -- pg_cron may not be enabled in some local environments
