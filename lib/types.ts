@@ -1,5 +1,5 @@
 export type Locale = 'en' | 'id';
-export type CurrencyCode = 'IDR' | 'USD' | 'SGD' | 'EUR' | 'AUD';
+export type CurrencyCode = 'IDR';
 
 export type InvoiceStatus =
   | 'draft'
@@ -22,8 +22,8 @@ export type PaymentMethod =
   | 'card'
   | 'other';
 
-export type PaymentSource = 'manual' | 'xendit' | 'stripe';
-export type PaymentProviderName = 'xendit' | 'stripe';
+export type PaymentSource = 'manual' | 'xendit';
+export type PaymentProviderName = 'xendit';
 export type LinkStatus = 'pending' | 'paid' | 'expired' | 'failed';
 export type EmailType =
   | 'invoice_sent'

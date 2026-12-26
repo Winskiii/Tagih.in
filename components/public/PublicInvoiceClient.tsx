@@ -472,7 +472,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
       }
 
       if (data.mode === 'demo') {
-        const provider = data.provider ?? (invoice.currency === 'IDR' ? 'xendit' : 'stripe');
+        const provider: PaymentProviderName = data.provider ?? 'xendit';
         setDemoSession({
           provider,
           amount: data.amount ?? invoice.amount_due,
@@ -1201,11 +1201,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                 )}
               </p>
             </div>
-            <Badge variant="outline">
-              {demoSession?.provider === 'stripe'
-                ? 'Stripe Sandbox'
-                : 'Xendit Sandbox'}
-            </Badge>
+            <Badge variant="outline">Xendit Sandbox</Badge>
           </div>
 
           {/* Payment Method Selector */}

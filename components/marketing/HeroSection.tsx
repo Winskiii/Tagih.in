@@ -38,7 +38,7 @@ const HERO_INVOICES: Array<{
   {
     client: 'Nusantara Tech',
     number: 'INV-2026-0038',
-    amount: 'S$3,400.00',
+    amount: 'Rp 18.500.000',
     status: 'partially_paid',
   },
   {

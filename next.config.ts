@@ -13,7 +13,7 @@ const cspDirectives = [
   "frame-ancestors 'self'",
   "frame-src 'self' blob:",
   "base-uri 'self'",
-  "form-action 'self' https://checkout.xendit.co https://checkout-staging.xendit.co https://checkout.stripe.com",
+  "form-action 'self' https://checkout.xendit.co https://checkout-staging.xendit.co",
   "object-src 'self'",
   'upgrade-insecure-requests',
 ].join('; ');

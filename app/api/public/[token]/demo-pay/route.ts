@@ -89,7 +89,7 @@ export async function POST(
     const provider = getPaymentProvider(invoice.currency);
 
     // CRITICAL SECURITY GUARD: never allow simulated/free settlement when a live
-    // payment provider (Xendit / Stripe) is configured for this invoice's currency!
+    // payment provider (Xendit) is configured for Indonesian Rupiah (IDR)!
     if (provider.isLive) {
       return NextResponse.json(
         {

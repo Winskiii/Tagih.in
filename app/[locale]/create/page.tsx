@@ -17,8 +17,8 @@ export async function generateMetadata({
     ? 'Buat Invoice Gratis Tanpa Daftar — Tagihin'
     : 'Free Instant Invoice Creator (No Signup) — Tagihin';
   const description = isId
-    ? 'Buat invoice A4 profesional secara instan tanpa perlu membuat akun. Mendukung PPN 11%, PPh 23, IDR/USD/SGD/EUR/AUD, cetak PDF, dan tautan WhatsApp.'
-    : 'Create a polished A4 invoice instantly without signing up. Supports PPN 11%, PPh 23 withholding, multi-currency, PDF download, and WhatsApp sharing.';
+    ? 'Buat invoice A4 profesional dalam Rupiah (IDR) secara instan tanpa perlu membuat akun. Mendukung PPN, PPh 23, cetak PDF, dan tautan WhatsApp.'
+    : 'Create a polished Indonesian Rupiah (IDR) A4 invoice instantly without signing up. Supports PPN, PPh 23 withholding, PDF download, and WhatsApp sharing.';
 
   return {
     title,

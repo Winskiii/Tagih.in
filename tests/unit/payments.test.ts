@@ -9,7 +9,6 @@ import {
   verifyXenditCallbackToken,
   xenditProvider,
 } from '@/lib/payments/xendit';
-import { parseStripeEvent, stripeProvider } from '@/lib/payments/stripe';
 import { renderTagihinEmail } from '@/lib/email/templates';
 import { sendTagihinEmail } from '@/lib/email/send';
 import { buildInvoicePdfFilename, renderInvoicePdfBuffer } from '@/lib/pdf/InvoicePdf';
@@ -23,24 +22,16 @@ afterEach(() => {
 
 describe('lib/payments', () => {
   describe('provider routing & live detection', () => {
-    it('routes IDR to Xendit and all other currencies to Stripe', () => {
+    it('routes IDR invoices to Xendit', () => {
       expect(getPaymentProvider('IDR').name).toBe('xendit');
-      expect(getPaymentProvider('USD').name).toBe('stripe');
-      expect(getPaymentProvider('SGD').name).toBe('stripe');
-      expect(getPaymentProvider('EUR').name).toBe('stripe');
-      expect(getPaymentProvider('AUD').name).toBe('stripe');
     });
 
     it('detects live vs demo mode dynamically from environment variables', () => {
       delete process.env.XENDIT_SECRET_KEY;
-      delete process.env.STRIPE_SECRET_KEY;
       expect(xenditProvider.isLive).toBe(false);
-      expect(stripeProvider.isLive).toBe(false);
 
       process.env.XENDIT_SECRET_KEY = 'xnd_development_test_key';
-      process.env.STRIPE_SECRET_KEY = 'sk_test_12345';
       expect(xenditProvider.isLive).toBe(true);
-      expect(stripeProvider.isLive).toBe(true);
     });
 
     it('builds external payment IDs following tgh_{invoiceId}_{nonce}', () => {
@@ -139,57 +130,6 @@ describe('lib/payments', () => {
       const verified = await xenditProvider.verifyWebhook(goodReq);
       expect(verified?.eventType).toBe('paid');
       expect(verified?.method).toBe('virtual_account');
-    });
-  });
-
-  describe('Stripe event normalization', () => {
-    it('normalizes checkout.session.completed and checkout.session.expired', () => {
-      const completed = parseStripeEvent({
-        id: 'evt_123',
-        type: 'checkout.session.completed',
-        created: 1798084800,
-        data: {
-          object: {
-            id: 'cs_test_1',
-            client_reference_id: 'tgh_inv-usd_1',
-            amount_total: 125000,
-            currency: 'usd',
-            payment_status: 'paid',
-            payment_intent: 'pi_test_1',
-            metadata: {
-              invoice_id: 'inv-usd',
-              external_id: 'tgh_inv-usd_1',
-            },
-          },
-        } as unknown as Parameters<typeof parseStripeEvent>[0]['data'],
-      });
-
-      expect(completed?.provider).toBe('stripe');
-      expect(completed?.eventType).toBe('paid');
-      expect(completed?.externalId).toBe('tgh_inv-usd_1');
-      expect(completed?.invoiceId).toBe('inv-usd');
-      expect(completed?.amount).toBe(125000);
-      expect(completed?.currency).toBe('USD');
-      expect(completed?.method).toBe('card');
-      expect(completed?.reference).toBe('pi_test_1');
-
-      const expired = parseStripeEvent({
-        id: 'evt_124',
-        type: 'checkout.session.expired',
-        created: 1798084800,
-        data: {
-          object: {
-            id: 'cs_test_2',
-            client_reference_id: 'tgh_inv-usd_2',
-            amount_total: 125000,
-            currency: 'sgd',
-            payment_status: 'unpaid',
-            metadata: { external_id: 'tgh_inv-usd_2' },
-          },
-        } as unknown as Parameters<typeof parseStripeEvent>[0]['data'],
-      });
-      expect(expired?.eventType).toBe('expired');
-      expect(expired?.currency).toBe('SGD');
     });
   });
 

@@ -1068,10 +1068,6 @@ export function SettingsClient({
                   }
                 >
                   <option value="IDR">IDR — Rupiah (Rp)</option>
-                  <option value="USD">USD — US Dollar ($)</option>
-                  <option value="SGD">SGD — Singapore Dollar (S$)</option>
-                  <option value="EUR">EUR — Euro (€)</option>
-                  <option value="AUD">AUD — Australian Dollar (A$)</option>
                 </Select>
 
                 <Input
@@ -1173,8 +1169,8 @@ export function SettingsClient({
                 </h2>
                 <p className="mt-1 text-[14px] leading-[1.5] text-[#6b6f7a]">
                   {isId
-                    ? 'Izinkan klien membayar invoice IDR secara online melalui Xendit (QRIS, Virtual Account, OVO, DANA, kartu) dan mata uang asing via Stripe Checkout.'
-                    : 'Allow clients to pay IDR invoices online with Xendit (QRIS, Virtual Accounts, OVO, DANA, cards) and international currencies via Stripe Checkout.'}
+                    ? 'Izinkan klien membayar invoice IDR secara online melalui Xendit (QRIS, Virtual Account, OVO, DANA, kartu lokal).'
+                    : 'Allow clients to pay IDR invoices online with Xendit (QRIS, Virtual Accounts, OVO, DANA, local cards).'}
                 </p>
               </div>
               <button

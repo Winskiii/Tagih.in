@@ -57,7 +57,7 @@ import type {
 } from '@/lib/types';
 
 const PENDING_CLAIM_KEY = 'tagihin:pending-claim';
-const CURRENCIES: CurrencyCode[] = ['IDR', 'USD', 'SGD', 'EUR', 'AUD'];
+const CURRENCIES: CurrencyCode[] = ['IDR'];
 
 interface GuestLineItem {
   id: string;

@@ -153,12 +153,12 @@ describe('lib/whatsapp', () => {
       expect(msg).not.toContain('pengingat');
     });
 
-    it('builds a polite English invoice message with formatted USD amount', () => {
+    it('builds a polite English invoice message with formatted IDR amount', () => {
       const invoice = makeInvoice({
         locale: 'en',
-        currency: 'USD',
-        total: 125050,
-        amount_due: 125050,
+        currency: 'IDR',
+        total: 1250000,
+        amount_due: 1250000,
         due_date: '2099-03-15',
       });
       const msg = buildWhatsAppInvoiceMessage(invoice, publicUrl);
@@ -166,7 +166,7 @@ describe('lib/whatsapp', () => {
       expect(msg).toContain('Hi Nadia Kusuma');
       expect(msg).toContain('INV-2026-0042');
       expect(msg).toContain('Winston Studio');
-      expect(msg).toContain('$1,250.50');
+      expect(msg).toContain('Rp 1,250,000');
       expect(msg).toContain('15 Mar 2099');
       expect(msg).toContain(publicUrl);
       expect(msg).not.toContain('gentle reminder');

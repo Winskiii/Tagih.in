@@ -96,7 +96,7 @@ export interface InvoiceEditorProps {
   initialClientId?: string;
 }
 
-const CURRENCIES: CurrencyCode[] = ['IDR', 'USD', 'SGD', 'EUR', 'AUD'];
+const CURRENCIES: CurrencyCode[] = ['IDR'];
 
 interface CustomDraftTax {
   key: string;

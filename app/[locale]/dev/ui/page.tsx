@@ -268,8 +268,6 @@ export default function DevUiKitchenSinkPage() {
               />
               <Select label="Default currency" defaultValue="IDR">
                 <option value="IDR">IDR — Indonesian Rupiah</option>
-                <option value="USD">USD — US Dollar</option>
-                <option value="SGD">SGD — Singapore Dollar</option>
               </Select>
               <Input
                 label="Disabled input"

@@ -33,10 +33,10 @@ export async function generateMetadata({
   const { locale } = await params;
   const isId = locale === 'id';
   return {
-    title: isId ? 'Pembayaran Lokal Indonesia & Global' : 'Local & Global Payments',
+    title: isId ? 'Pembayaran Lokal Indonesia (IDR)' : 'Indonesian Local Payments (IDR)',
     description: isId
-      ? 'Terima pembayaran invoice IDR via QRIS, Virtual Account (BCA, Mandiri, BNI, BRI), e-wallet, transfer bank gratis, dan kartu internasional via Stripe.'
-      : 'Accept IDR invoice payments via QRIS, Virtual Accounts (BCA, Mandiri, BNI, BRI), e-wallets, free bank transfers, and international cards via Stripe.',
+      ? 'Terima pembayaran invoice IDR via Xendit (QRIS, Virtual Account BCA, Mandiri, BNI, BRI, e-wallet, kartu lokal) dan transfer bank langsung gratis.'
+      : 'Accept Indonesian Rupiah (IDR) invoice payments via Xendit (QRIS, BCA/Mandiri/BNI/BRI Virtual Accounts, e-wallets, local cards) and free bank transfers.',
   };
 }
 
@@ -79,12 +79,12 @@ export default async function LocalPaymentsPage({
     },
     {
       icon: CreditCard,
-      tag: isId ? 'Internasional · Multi-mata uang' : 'International · Multi-currency',
-      title: isId ? 'Kartu Global (Stripe)' : 'Global Cards (Stripe)',
+      tag: isId ? 'Kartu Lokal · IDR' : 'Local Cards · IDR',
+      title: isId ? 'Kartu Kredit & Debit Lokal (Xendit)' : 'Local Credit & Debit Cards (Xendit)',
       body: isId
-        ? 'Tagih klien luar negeri dalam USD, SGD, EUR, atau AUD. Klien membayar dengan Visa, Mastercard, atau JCB lewat Stripe Checkout.'
-        : 'Bill overseas clients in USD, SGD, EUR, or AUD. Clients pay via Visa, Mastercard, or JCB through Stripe Checkout.',
-      rails: ['USD', 'SGD', 'EUR', 'AUD', 'Visa', 'Mastercard'],
+        ? 'Klien dapat membayar tagihan IDR menggunakan kartu Visa, Mastercard, atau JCB yang diterbitkan di Indonesia melalui halaman checkout aman Xendit.'
+        : 'Clients can settle IDR invoices using Visa, Mastercard, or JCB cards directly through Xendit’s PCI-DSS compliant checkout page.',
+      rails: ['IDR', 'Visa', 'Mastercard', 'JCB'],
     },
   ];
 
@@ -107,8 +107,8 @@ export default async function LocalPaymentsPage({
       step: '03',
       title: isId ? 'Rekonsiliasi & kwitansi otomatis' : 'Automatic reconciliation & receipt',
       desc: isId
-        ? 'Webhook terverifikasi dari Xendit & Stripe langsung menandai invoice Lunas dan mengirimkan kwitansi PDF ke email klien.'
-        : 'Verified webhooks from Xendit & Stripe automatically mark the invoice Paid and email a PDF receipt to your client.',
+        ? 'Webhook terverifikasi dari Xendit langsung menandai invoice Lunas dan mengirimkan kwitansi PDF ke email klien.'
+        : 'Verified webhooks from Xendit automatically mark the invoice Paid and email a PDF receipt to your client.',
     },
   ];
 
@@ -122,7 +122,7 @@ export default async function LocalPaymentsPage({
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
             <ScrollReveal variant="blur-rise" className="max-w-[760px]">
               <CategoryTag>
-                {isId ? 'Pembayaran Lokal & Global' : 'Local & Global Payments'}
+                {isId ? 'Pembayaran Lokal Indonesia (IDR)' : 'Indonesian Local Payments (IDR)'}
               </CategoryTag>
               <h1 className="font-serif-display mt-3 text-[40px] font-normal leading-[1.15] tracking-[-0.02em] text-[#17191c] sm:text-[54px] md:text-[64px]">
                 {isId
@@ -131,8 +131,8 @@ export default async function LocalPaymentsPage({
               </h1>
               <p className="mt-5 max-w-[620px] text-[17px] leading-[1.55] text-[#777b86] md:text-[18px]">
                 {isId
-                  ? 'Tagihin menghubungkan invoice editorialmu dengan jalur pembayaran lokal Indonesia (QRIS, Virtual Account, e-wallet) via Xendit, kartu internasional via Stripe, serta transfer bank langsung tanpa biaya platform.'
-                  : 'Tagihin connects your editorial invoices with Indonesian local rails (QRIS, Virtual Accounts, e-wallets) via Xendit, international cards via Stripe, and zero-fee direct bank transfers.'}
+                  ? 'Tagihin menghubungkan invoice editorialmu dengan jalur pembayaran lokal Indonesia dalam Rupiah (IDR) melalui Xendit — QRIS, Virtual Account, e-wallet, kartu lokal — serta transfer bank langsung tanpa biaya platform.'
+                  : 'Tagihin connects your editorial invoices with Indonesian Rupiah (IDR) local payment rails via Xendit — QRIS, Virtual Accounts, e-wallets, local cards — plus zero-fee direct bank transfers.'}
               </p>
 
               <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -173,8 +173,8 @@ export default async function LocalPaymentsPage({
               </CategoryTag>
               <h2 className="font-serif-display mt-2 text-[34px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px]">
                 {isId
-                  ? 'Satu halaman invoice untuk klien lokal maupun luar negeri.'
-                  : 'One invoice page for domestic and overseas clients.'}
+                  ? 'Satu halaman invoice IDR untuk semua metode bayar lokal.'
+                  : 'One IDR invoice page for every local Indonesian payment method.'}
               </h2>
             </div>
 
@@ -279,8 +279,8 @@ export default async function LocalPaymentsPage({
                 </h3>
                 <p className="mt-3 text-[15px] leading-[1.6] text-[#5d2a1a]/85">
                   {isId
-                    ? 'Tagihin tidak mengenakan biaya platform untuk transfer bank manual maupun pembuatan invoice instan. Biaya pemrosesan hanya berlaku jika klien memilih pembayaran online melalui Xendit atau Stripe.'
-                    : 'Tagihin charges zero platform fee for direct bank transfers or instant invoices. Standard processing fees only apply when a client pays online through Xendit or Stripe.'}
+                    ? 'Tagihin tidak mengenakan biaya platform untuk transfer bank manual maupun pembuatan invoice instan. Biaya pemrosesan hanya berlaku jika klien memilih pembayaran online melalui Xendit.'
+                    : 'Tagihin charges zero platform fee for direct bank transfers or instant invoices. Standard processing fees only apply when a client pays online through Xendit.'}
                 </p>
               </Card>
 
@@ -297,8 +297,8 @@ export default async function LocalPaymentsPage({
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#17191c]" aria-hidden="true" />
                       <span>
                         {isId
-                          ? 'Verifikasi tanda tangan webhook kriptografis (Xendit & Stripe).'
-                          : 'Cryptographic webhook signature verification (Xendit & Stripe).'}
+                          ? 'Verifikasi token callback & tanda tangan webhook Xendit.'
+                          : 'Cryptographic webhook token verification for Xendit.'}
                       </span>
                     </li>
                     <li className="flex items-start gap-2">

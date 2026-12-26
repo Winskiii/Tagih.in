@@ -5,7 +5,6 @@ import type {
   PaymentProviderName,
 } from '../types';
 import { xenditProvider } from './xendit';
-import { stripeProvider } from './stripe';
 
 export interface CreatePaymentLinkInput {
   invoiceId: string;
@@ -55,11 +54,12 @@ export interface PaymentProvider {
 }
 
 /**
- * Select the payment provider for a given invoice currency.
- * IDR routes to Xendit (QRIS, VA, e-wallet, cards); all other currencies route to Stripe.
+ * Select the payment provider for Indonesian Rupiah (IDR) invoices.
+ * All online payments route through Xendit (QRIS, VA, e-wallet, local cards).
  */
-export function getPaymentProvider(currency: CurrencyCode): PaymentProvider {
-  return currency === 'IDR' ? xenditProvider : stripeProvider;
+export function getPaymentProvider(_currency?: CurrencyCode): PaymentProvider {
+  void _currency;
+  return xenditProvider;
 }
 
 /**
@@ -74,4 +74,3 @@ export function buildExternalPaymentId(
 }
 
 export { xenditProvider } from './xendit';
-export { stripeProvider } from './stripe';

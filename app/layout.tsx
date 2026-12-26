@@ -22,9 +22,6 @@ const inter = Inter({
   display: 'swap',
 });
 
-const faviconSvg =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2317191c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='38' fill='%23ffffff'%3Et%3C/text%3E%3C/svg%3E";
-
 const themeInitScript = `
 (function() {
   try {
@@ -53,7 +50,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'Winston Juliand' }],
   creator: 'Winston Juliand',
   icons: {
-    icon: faviconSvg,
+    icon: '/logo.png',
+    shortcut: '/logo.png',
+    apple: '/logo.png',
   },
 };
 

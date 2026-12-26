@@ -31,12 +31,6 @@ export const env = {
   get XENDIT_WEBHOOK_TOKEN(): string {
     return clean(process.env.XENDIT_WEBHOOK_TOKEN);
   },
-  get STRIPE_SECRET_KEY(): string {
-    return clean(process.env.STRIPE_SECRET_KEY);
-  },
-  get STRIPE_WEBHOOK_SECRET(): string {
-    return clean(process.env.STRIPE_WEBHOOK_SECRET);
-  },
   get CRON_SECRET(): string {
     const explicit = clean(process.env.CRON_SECRET);
     if (explicit) return explicit;
@@ -56,10 +50,6 @@ export function isDemoMode(): boolean {
 
 export function isXenditConfigured(): boolean {
   return Boolean(clean(process.env.XENDIT_SECRET_KEY));
-}
-
-export function isStripeConfigured(): boolean {
-  return Boolean(clean(process.env.STRIPE_SECRET_KEY));
 }
 
 export function isResendConfigured(): boolean {

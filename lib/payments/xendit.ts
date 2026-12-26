@@ -64,17 +64,8 @@ export function mapXenditPaymentMethod(
   return 'other';
 }
 
-function asCurrencyCode(value: unknown): CurrencyCode {
-  const upper = String(value ?? 'IDR').toUpperCase();
-  if (
-    upper === 'IDR' ||
-    upper === 'USD' ||
-    upper === 'SGD' ||
-    upper === 'EUR' ||
-    upper === 'AUD'
-  ) {
-    return upper;
-  }
+function asCurrencyCode(_value: unknown): CurrencyCode {
+  void _value;
   return 'IDR';
 }
 

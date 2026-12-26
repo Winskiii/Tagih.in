@@ -229,8 +229,8 @@ export default async function TermsPage({
             </h2>
             <p className="text-[#17191c]/85">
               {isId
-                ? 'Tagihin memfasilitasi pembuatan tautan pembayaran daring melalui penyedia jasa pembayaran pihak ketiga berlisensi, yaitu Xendit (untuk pembayaran IDR melalui QRIS, Virtual Account, e-wallet, dan kartu lokal) serta Stripe (untuk mata uang internasional seperti USD, SGD, EUR, dan AUD).'
-                : 'Tagihin facilitates online payment links through licensed third-party payment service providers: Xendit (for Indonesian Rupiah payments via QRIS, Virtual Accounts, e-wallets, and local cards) and Stripe (for international currencies such as USD, SGD, EUR, and AUD).'}
+                ? 'Tagihin memfasilitasi pembuatan tautan pembayaran daring melalui penyedia jasa pembayaran pihak ketiga berlisensi, yaitu Xendit (untuk pembayaran Rupiah / IDR melalui QRIS, Virtual Account, e-wallet, dan kartu lokal).'
+                : 'Tagihin facilitates online payment links through our licensed third-party payment service provider, Xendit (for Indonesian Rupiah / IDR payments via QRIS, Virtual Accounts, e-wallets, and local cards).'}
             </p>
             <Card variant="peach" padding="md">
               <p className="text-[15px] font-[480] text-[#5d2a1a]">
@@ -241,8 +241,8 @@ export default async function TermsPage({
               <ul className="mt-2 list-disc space-y-2 pl-5 text-[14px] leading-[1.55] text-[#5d2a1a]/85">
                 <li>
                   {isId
-                    ? 'Tagihin bertindak semata-mata sebagai penyedia perangkat lunak penagihan dan tidak menyimpan, menampung, atau mengelola dana merchant. Seluruh pemrosesan dan pencairan dana (settlement) tunduk pada ketentuan, jadwal, biaya transaksi, serta verifikasi KYC/AML dari Xendit atau Stripe.'
-                    : 'Tagihin acts solely as invoicing software and does not custody, pool, or hold merchant funds. All payment processing, fees, settlement schedules, and KYC/AML checks are governed directly by Xendit or Stripe.'}
+                    ? 'Tagihin bertindak semata-mata sebagai penyedia perangkat lunak penagihan dan tidak menyimpan, menampung, atau mengelola dana merchant. Seluruh pemrosesan dan pencairan dana (settlement) tunduk pada ketentuan, jadwal, biaya transaksi, serta verifikasi KYC/AML dari Xendit.'
+                    : 'Tagihin acts solely as invoicing software and does not custody, pool, or hold merchant funds. All payment processing, fees, settlement schedules, and KYC/AML checks are governed directly by Xendit.'}
                 </li>
                 <li>
                   {isId
@@ -265,8 +265,8 @@ export default async function TermsPage({
             </h2>
             <p className="text-[#17191c]/85">
               {isId
-                ? 'Kamu setuju untuk tidak menggunakan Tagihin untuk menerbitkan invoice fiktif, aktivitas penipuan, pencucian uang, perjudian ilegal, penjualan barang atau jasa yang melanggar hukum Indonesia maupun kebijakan Xendit/Stripe, pengiriman spam massal, atau upaya mengganggu keamanan dan ketersediaan layanan. Kami berhak menangguhkan atau menghentikan akun atau menghapus invoice tamu yang melanggar ketentuan ini.'
-                : 'You agree not to use Tagihin for fictitious invoicing, fraud, money laundering, illegal gambling, prohibited goods or services under Indonesian law or Xendit/Stripe acceptable use policies, unsolicited bulk email spam, or attempts to disrupt platform security or availability. We reserve the right to suspend or terminate accounts or remove guest invoices that violate this policy.'}
+                ? 'Kamu setuju untuk tidak menggunakan Tagihin untuk menerbitkan invoice fiktif, aktivitas penipuan, pencucian uang, perjudian ilegal, penjualan barang atau jasa yang melanggar hukum Indonesia maupun kebijakan Xendit, pengiriman spam massal, atau upaya mengganggu keamanan dan ketersediaan layanan. Kami berhak menangguhkan atau menghentikan akun atau menghapus invoice tamu yang melanggar ketentuan ini.'
+                : 'You agree not to use Tagihin for fictitious invoicing, fraud, money laundering, illegal gambling, prohibited goods or services under Indonesian law or Xendit acceptable use policies, unsolicited bulk email spam, or attempts to disrupt platform security or availability. We reserve the right to suspend or terminate accounts or remove guest invoices that violate this policy.'}
             </p>
           </section>
 

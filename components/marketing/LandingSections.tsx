@@ -114,7 +114,7 @@ export function LandingSections() {
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <ScrollReveal variant="slide-left" className="lg:col-span-6">
-              <CategoryTag>Indonesia &amp; global</CategoryTag>
+              <CategoryTag>Pembayaran lokal Indonesia</CategoryTag>
               <h2 className="font-serif-display mt-3 text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#17191c] md:text-[44px] lg:tracking-[-0.66px]">
                 {t('paymentsTitle')}
               </h2>
@@ -322,7 +322,7 @@ export function LandingSections() {
                 <ul className="mt-6 space-y-2.5 text-[15px] text-[#17191c]/85">
                   <li>· Unlimited clients and invoices</li>
                   <li>· Printable A4 PDF with NPWP, PPN &amp; PPh 23</li>
-                  <li>· Xendit QRIS/VA/e-wallet &amp; Stripe payment links</li>
+                  <li>· Xendit QRIS, Virtual Account &amp; e-wallet links</li>
                   <li>· English &amp; Bahasa Indonesia invoice documents</li>
                 </ul>
               </div>

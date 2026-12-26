@@ -12,28 +12,13 @@ import {
 
 describe('lib/money', () => {
   describe('currency metadata', () => {
-    it('defines expected currency exponents', () => {
+    it('defines expected IDR currency exponent and symbol', () => {
       expect(CURRENCY_EXPONENTS).toEqual({
         IDR: 0,
-        USD: 2,
-        SGD: 2,
-        EUR: 2,
-        AUD: 2,
       });
       expect(getCurrencyExponent('IDR')).toBe(0);
-      expect(getCurrencyExponent('USD')).toBe(2);
-      expect(getCurrencyExponent('SGD')).toBe(2);
-      expect(getCurrencyExponent('EUR')).toBe(2);
-      expect(getCurrencyExponent('AUD')).toBe(2);
-    });
-
-    it('defines expected currency symbols', () => {
       expect(CURRENCY_SYMBOLS).toEqual({
         IDR: 'Rp',
-        USD: '$',
-        SGD: 'S$',
-        EUR: '€',
-        AUD: 'A$',
       });
     });
   });
@@ -66,19 +51,9 @@ describe('lib/money', () => {
       expect(fromMinorUnits(14715000, 'IDR')).toBe(14715000);
     });
 
-    it('handles USD/SGD/EUR/AUD with exponent 2 without float drift', () => {
-      // 19.99 * 100 in JS floats is 1998.9999999999998; decimal.js-light keeps it exact
-      expect(toMinorUnits(19.99, 'USD')).toBe(1999);
-      expect(toMinorUnits('1.005', 'USD')).toBe(101);
-      expect(toMinorUnits('1250.50', 'SGD')).toBe(125050);
-      expect(toMinorUnits(0.1 + 0.2, 'EUR')).toBe(30);
-      expect(fromMinorUnits(1999, 'USD')).toBe(19.99);
-      expect(fromMinorUnits(125050, 'AUD')).toBe(1250.5);
-    });
-
     it('returns 0 for empty string input', () => {
       expect(toMinorUnits('', 'IDR')).toBe(0);
-      expect(toMinorUnits('   ', 'USD')).toBe(0);
+      expect(toMinorUnits('   ', 'IDR')).toBe(0);
     });
   });
 
@@ -89,15 +64,6 @@ describe('lib/money', () => {
       expect(formatMoney(1250000, 'IDR', 'en')).toBe('Rp 1,250,000');
       expect(formatMoney(0, 'IDR', 'id')).toBe('Rp 0');
       expect(formatMoney(-270000, 'IDR', 'id')).toBe('-Rp 270.000');
-    });
-
-    it('formats non-IDR currencies with 2 decimals', () => {
-      expect(formatMoney(125000, 'USD', 'en')).toBe('$1,250.00');
-      expect(formatMoney(125000, 'SGD', 'en')).toBe('S$1,250.00');
-      expect(formatMoney(125000, 'EUR', 'en')).toBe('€1,250.00');
-      expect(formatMoney(125000, 'AUD', 'en')).toBe('A$1,250.00');
-      expect(formatMoney(-1999, 'USD', 'en')).toBe('-$19.99');
-      expect(formatMoney(125050, 'USD', 'id')).toBe('$1.250,50');
     });
   });
 
@@ -112,9 +78,7 @@ describe('lib/money', () => {
 
     it('formats English compact notation (K, M, B)', () => {
       expect(formatCompactMoney(48200000, 'IDR', 'en')).toBe('Rp 48.2M');
-      expect(formatCompactMoney(1250000, 'USD', 'en')).toBe('$12.5K');
-      expect(formatCompactMoney(120000000, 'USD', 'en')).toBe('$1.2M');
-      expect(formatCompactMoney(4250, 'USD', 'en')).toBe('$42.50');
+      expect(formatCompactMoney(1250000, 'IDR', 'en')).toBe('Rp 1.3M');
       expect(formatCompactMoney(-48200000, 'IDR', 'en')).toBe('-Rp 48.2M');
     });
   });

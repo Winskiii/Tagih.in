@@ -3,18 +3,10 @@ import type { CurrencyCode, Locale } from './types';
 
 export const CURRENCY_EXPONENTS: Record<CurrencyCode, number> = {
   IDR: 0,
-  USD: 2,
-  SGD: 2,
-  EUR: 2,
-  AUD: 2,
 };
 
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   IDR: 'Rp',
-  USD: '$',
-  SGD: 'S$',
-  EUR: '€',
-  AUD: 'A$',
 };
 
 export function getCurrencyExponent(currency: CurrencyCode): number {

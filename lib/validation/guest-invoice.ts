@@ -19,7 +19,7 @@ import type {
   Locale,
 } from '@/lib/types';
 
-export const guestCurrencySchema = z.enum(['IDR', 'USD', 'SGD', 'EUR', 'AUD']);
+export const guestCurrencySchema = z.enum(['IDR']);
 export const guestLocaleSchema = z.enum(['en', 'id']);
 export const guestDiscountTypeSchema = z.enum(['none', 'percent', 'fixed']);
 

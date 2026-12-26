@@ -186,7 +186,7 @@ export function MarketingFooter() {
               </button>
             </nav>
           </div>
-          <p>IDR · USD · SGD · EUR · AUD</p>
+          <p>IDR (Rupiah) · Xendit QRIS &amp; Virtual Account</p>
         </div>
       </div>
     </footer>

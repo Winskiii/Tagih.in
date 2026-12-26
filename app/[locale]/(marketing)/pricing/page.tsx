@@ -51,17 +51,17 @@ export default async function PricingPage({
                     </span>
                   </p>
                   <p className="mt-3 text-[15px] text-[#6b6f7a]">
-                    0% Tagihin platform fee. Only standard Xendit or Stripe
-                    payment processing fees apply when a client pays online.
+                    0% Tagihin platform fee. Only standard Xendit payment
+                    processing fees apply when a client pays online in IDR.
                   </p>
                   <ul className="mt-8 space-y-3 border-t border-[#e4e4e7] pt-6 text-[15px] text-[#17191c]">
                     <li>✓ Instant invoice creator at /create (no signup required)</li>
                     <li>✓ Unlimited clients &amp; invoices in your workspace</li>
                     <li>✓ Live split-screen editor &amp; A4 PDF download</li>
-                    <li>✓ IDR, USD, SGD, EUR, and AUD support</li>
-                    <li>✓ PPN 11% &amp; PPh 23 calculation aid</li>
+                    <li>✓ Indonesian Rupiah (IDR) local invoicing</li>
+                    <li>✓ PPN &amp; PPh 23 calculation aid</li>
                     <li>✓ Manual bank transfers &amp; partial payments</li>
-                    <li>✓ Xendit (QRIS, VA, e-wallet) &amp; Stripe payment links</li>
+                    <li>✓ Xendit payment links (QRIS, VA, e-wallet &amp; local cards)</li>
                   </ul>
                 </div>
                 <div className="mt-10 flex flex-wrap gap-3">
@@ -132,8 +132,8 @@ export default async function PricingPage({
               <p className="mt-3 max-w-[740px] text-[16px] leading-[1.55] text-[#5d2a1a]/90">
                 Every Tagihin invoice includes your BCA, Mandiri, or local bank
                 details at no cost. When clients choose instant QRIS, Virtual
-                Account, e-wallet, or international card checkout, funds settle
-                directly to your connected Xendit or Stripe account.
+                Account, e-wallet, or local card checkout in IDR, funds settle
+                directly to your connected Xendit account.
               </p>
             </Card>
           </div>

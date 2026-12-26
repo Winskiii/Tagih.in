@@ -70,17 +70,6 @@ export default async function PrivacyPage({
       region: isId ? 'Indonesia / Asia Tenggara' : 'Indonesia / Southeast Asia',
     },
     {
-      name: 'Stripe',
-      packages: 'stripe',
-      role: isId
-        ? 'Pembuatan tautan pembayaran mata uang asing (USD, SGD, EUR, AUD) dan penerimaan webhook pembayaran'
-        : 'Foreign currency payment links (USD, SGD, EUR, AUD) and payment webhook reconciliation',
-      consent: isId
-        ? 'Saat pembayaran mata uang asing digunakan'
-        : 'When foreign currency payment links are used',
-      region: isId ? 'Global / Singapura & AS' : 'Global / Singapore & US',
-    },
-    {
       name: 'Resend',
       packages: 'resend',
       role: isId
@@ -519,8 +508,8 @@ export default async function PrivacyPage({
                     : 'No Raw Payment Card Storage:'}
                 </strong>{' '}
                 {isId
-                  ? 'Tagihin tidak pernah menerima, memproses secara langsung, atau menyimpan nomor kartu kredit/debit mentah, kode CVV, maupun kredensial perbankan klien. Seluruh instrumen pembayaran diproses langsung oleh Xendit dan Stripe yang tersertifikasi PCI-DSS.'
-                  : 'Tagihin never receives, touches, or stores raw credit/debit card numbers, CVV codes, or client banking credentials. All payment instruments are handled directly by PCI-DSS compliant processors Xendit and Stripe.'}
+                  ? 'Tagihin tidak pernah menerima, memproses secara langsung, atau menyimpan nomor kartu kredit/debit mentah, kode CVV, maupun kredensial perbankan klien. Seluruh instrumen pembayaran online diproses langsung oleh Xendit yang tersertifikasi PCI-DSS.'
+                  : 'Tagihin never receives, touches, or stores raw credit/debit card numbers, CVV codes, or client banking credentials. All online payment instruments are handled directly by PCI-DSS compliant processor Xendit.'}
               </li>
             </ul>
           </section>

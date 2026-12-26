@@ -302,10 +302,6 @@ export default function OnboardingPage() {
                   }
                 >
                   <option value="IDR">IDR — Indonesian Rupiah (Rp)</option>
-                  <option value="USD">USD — US Dollar ($)</option>
-                  <option value="SGD">SGD — Singapore Dollar (S$)</option>
-                  <option value="EUR">EUR — Euro (€)</option>
-                  <option value="AUD">AUD — Australian Dollar (A$)</option>
                 </Select>
 
                 <Select
@@ -385,8 +381,7 @@ export default function OnboardingPage() {
                     {t('enableOnlinePayments')}
                   </p>
                   <p className="mt-0.5 text-[13px] text-[#6b6f7a]">
-                    Clients can pay IDR via QRIS, Virtual Account, or e-wallet,
-                    and international currencies via card.
+                    Clients can pay IDR invoices online via Xendit (QRIS, Virtual Account, e-wallet, or local card).
                   </p>
                 </div>
               </label>

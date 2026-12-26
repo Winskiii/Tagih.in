@@ -222,16 +222,16 @@ describe('lib/csv', () => {
       ]);
     });
 
-    it('handles negative net tax (withholding-only) and USD 2-decimal major units', () => {
-      const usdInvoice = makeInvoice({
+    it('handles negative net tax (withholding-only) in IDR', () => {
+      const idrInvoice = makeInvoice({
         number: 'INV-2026-0043',
         status: 'paid',
-        currency: 'USD',
-        subtotal: 100000, // $1,000.00
-        discount_total: 5000, // $50.00
-        tax_total: -1900, // -$19.00 (2% withholding only)
-        total: 93100, // $931.00
-        amount_paid: 93100,
+        currency: 'IDR',
+        subtotal: 10000000,
+        discount_total: 500000,
+        tax_total: -190000, // -2% withholding only
+        total: 9310000,
+        amount_paid: 9310000,
         amount_due: 0,
         paid_at: '2026-12-10T14:30:00Z',
         taxes: [
@@ -239,28 +239,28 @@ describe('lib/csv', () => {
             id: 'tax-w1',
             invoice_id: 'inv-2',
             tax_rate_id: null,
-            name: 'Withholding 2%',
+            name: 'PPh 23',
             rate: 2,
             is_withholding: true,
-            amount: 1900,
+            amount: 190000,
           },
         ],
       });
 
-      const csv = buildInvoicesCsv([usdInvoice]);
+      const csv = buildInvoicesCsv([idrInvoice]);
       const lines = csv.slice(1).split('\r\n');
       const cols = lines[1].split(',');
 
       expect(cols[1]).toBe('paid');
-      expect(cols[7]).toBe('USD');
-      expect(cols[8]).toBe('1000.00'); // Subtotal
-      expect(cols[9]).toBe('50.00'); // Discount
-      expect(cols[10]).toBe('0.00'); // PPN / Additive Tax
-      expect(cols[11]).toBe('19.00'); // PPh / Withholding Tax
-      expect(cols[12]).toBe('-19.00'); // Tax Net (unprefixed numeric)
-      expect(cols[13]).toBe('931.00'); // Total
-      expect(cols[14]).toBe('931.00'); // Amount Paid
-      expect(cols[15]).toBe('0.00'); // Amount Due
+      expect(cols[7]).toBe('IDR');
+      expect(cols[8]).toBe('10000000'); // Subtotal
+      expect(cols[9]).toBe('500000'); // Discount
+      expect(cols[10]).toBe('0'); // PPN / Additive Tax
+      expect(cols[11]).toBe('190000'); // PPh / Withholding Tax
+      expect(cols[12]).toBe('-190000'); // Tax Net (unprefixed numeric)
+      expect(cols[13]).toBe('9310000'); // Total
+      expect(cols[14]).toBe('9310000'); // Amount Paid
+      expect(cols[15]).toBe('0'); // Amount Due
       expect(cols[16]).toBe('2026-12-10'); // Paid At
     });
 

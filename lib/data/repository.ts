@@ -3540,7 +3540,6 @@ function classifyPaymentSegment(
 ): 0 | 1 | 2 {
   if (
     source === 'xendit' ||
-    source === 'stripe' ||
     method === 'qris' ||
     method === 'virtual_account' ||
     method === 'ewallet' ||

@@ -15,7 +15,7 @@ export interface ClientDialogProps {
   onSuccess?: (client: Client) => void;
 }
 
-const CURRENCIES: CurrencyCode[] = ['IDR', 'USD', 'SGD', 'EUR', 'AUD'];
+const CURRENCIES: CurrencyCode[] = ['IDR'];
 
 export function ClientDialog({
   open,

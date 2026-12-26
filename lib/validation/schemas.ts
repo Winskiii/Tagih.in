@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const currencyCodeSchema = z.enum(['IDR', 'USD', 'SGD', 'EUR', 'AUD']);
+export const currencyCodeSchema = z.enum(['IDR']);
 export const localeSchema = z.enum(['en', 'id']);
 export const discountTypeSchema = z.enum(['none', 'percent', 'fixed']);
 export const invoiceStatusSchema = z.enum([

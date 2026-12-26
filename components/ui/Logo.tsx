@@ -7,21 +7,36 @@ export interface LogoProps {
 }
 
 const sizeClasses = {
-  sm: 'text-[22px]',
-  md: 'text-[26px]',
-  lg: 'text-[34px]',
+  sm: { text: 'text-[22px]', icon: 'h-6 w-6 rounded-[7px]', gap: 'gap-2' },
+  md: { text: 'text-[26px]', icon: 'h-7 w-7 rounded-[8px]', gap: 'gap-2.5' },
+  lg: { text: 'text-[34px]', icon: 'h-9 w-9 rounded-[10px]', gap: 'gap-3' },
 };
 
 export function Logo({ className, size = 'md' }: LogoProps) {
+  const s = sizeClasses[size];
   return (
     <span
       className={cn(
-        'font-serif-display inline-flex items-baseline font-normal leading-none tracking-[-0.02em] text-[#17191c] select-none',
-        sizeClasses[size],
+        'font-serif-display inline-flex items-center font-normal leading-none tracking-[-0.02em] text-[#17191c] select-none',
+        s.gap,
+        s.text,
         className
       )}
     >
-      Tagihin
+      <span
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-white',
+          s.icon
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt="Tagihin logo"
+          className="h-full w-full scale-[1.42] object-cover"
+        />
+      </span>
+      <span>Tagihin</span>
     </span>
   );
 }
@@ -29,13 +44,17 @@ export function Logo({ className, size = 'md' }: LogoProps) {
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
-      aria-hidden="true"
       className={cn(
-        'font-serif-display inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#17191c] text-[18px] font-normal leading-none text-white select-none',
+        'inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-white select-none',
         className
       )}
     >
-      t
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="Tagihin logo"
+        className="h-full w-full scale-[1.42] object-cover"
+      />
     </span>
   );
 }
