@@ -21,12 +21,6 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@react-pdf/renderer', 'pdfkit'],
-  outputFileTracingIncludes: {
-    '/**': [
-      './node_modules/pdfkit/js/standard-fonts/**/*',
-      './node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*',
-    ],
-  },
   images: {
     unoptimized: true,
   },
