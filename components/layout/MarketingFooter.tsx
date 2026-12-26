@@ -1,13 +1,22 @@
+'use client';
+
 import * as React from 'react';
 import NextLink from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Logo } from '@/components/ui/Logo';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { COOKIE_SETTINGS_OPEN_EVENT } from '@/components/compliance/CookieConsentBanner';
 
 export function MarketingFooter() {
   const tNav = useTranslations('nav');
   const tBrand = useTranslations('brand');
+  const locale = useLocale();
+  const isId = locale === 'id';
+
+  const openCookieSettings = () => {
+    window.dispatchEvent(new Event(COOKIE_SETTINGS_OPEN_EVENT));
+  };
 
   return (
     <footer className="border-t border-[#ececec] bg-white">
@@ -23,12 +32,44 @@ export function MarketingFooter() {
             <div className="mt-6">
               <LanguageSwitcher />
             </div>
+
+            {/* Business & Operator Imprint */}
+            <div className="mt-6 rounded-[16px] border border-[#ececec] bg-[#fafafb] p-4 text-[13px] leading-[1.55] text-[#6b6f7a]">
+              <p className="font-[500] text-[#17191c]">
+                {isId ? 'Detail Penyelenggara' : 'Operator & Business Details'}
+              </p>
+              <p className="mt-1">
+                Tagihin™ —{' '}
+                {isId
+                  ? 'Dibangun & dioperasikan oleh Winston Juliand'
+                  : 'Built & operated by Winston Juliand'}
+              </p>
+              <p>
+                {isId ? 'Yurisdiksi:' : 'Jurisdiction:'} Jakarta, Indonesia ·{' '}
+                <a
+                  href="mailto:hello@tagihin.id"
+                  className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                >
+                  hello@tagihin.id
+                </a>
+              </p>
+              <p className="mt-1.5 text-[12px] text-[#777b86]">
+                {isId
+                  ? 'Tagihin adalah perangkat lunak penagihan (invoicing), bukan bank berlisensi, lembaga pembayaran, maupun konsultan pajak.'
+                  : 'Tagihin is an invoicing software tool, not a licensed bank, payment institution, or certified tax consultant.'}
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             <div>
               <p className="text-[14px] text-[#979799]">{tNav('product')}</p>
               <ul className="mt-4 space-y-3 text-[15px] text-[#777b86]">
+                <li>
+                  <Link href="/create" className="hover:text-[#17191c]">
+                    {tNav('createInvoice')}
+                  </Link>
+                </li>
                 <li>
                   <Link href="/#features" className="hover:text-[#17191c]">
                     {tNav('product')}
@@ -44,14 +85,16 @@ export function MarketingFooter() {
                     href="/i/demo-inv-2026-0042"
                     className="hover:text-[#17191c]"
                   >
-                    Sample invoice
+                    {isId ? 'Contoh invoice' : 'Sample invoice'}
                   </NextLink>
                 </li>
               </ul>
             </div>
 
             <div>
-              <p className="text-[14px] text-[#979799]">Workspace</p>
+              <p className="text-[14px] text-[#979799]">
+                {isId ? 'Ruang kerja' : 'Workspace'}
+              </p>
               <ul className="mt-4 space-y-3 text-[15px] text-[#777b86]">
                 <li>
                   <Link href="/app/dashboard" className="hover:text-[#17191c]">
@@ -86,7 +129,7 @@ export function MarketingFooter() {
                 </li>
                 <li>
                   <Link href="/dev/ui" className="hover:text-[#17191c]">
-                    Design system
+                    {isId ? 'Sistem desain' : 'Design system'}
                   </Link>
                 </li>
                 <li>
@@ -104,6 +147,15 @@ export function MarketingFooter() {
                     {tNav('terms')}
                   </Link>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={openCookieSettings}
+                    className="text-left transition-colors hover:text-[#17191c] cursor-pointer"
+                  >
+                    {tNav('cookiePreferences')}
+                  </button>
+                </li>
               </ul>
             </div>
           </div>
@@ -112,7 +164,7 @@ export function MarketingFooter() {
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#ececec] pt-6 text-[14px] text-[#6b6f7a] sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p>© {new Date().getFullYear()} Tagihin™ — Built by Winston Juliand.</p>
-            <nav aria-label="Legal" className="flex items-center gap-4">
+            <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
               <Link
                 href="/privacy"
                 className="transition-colors hover:text-[#17191c]"
@@ -125,6 +177,13 @@ export function MarketingFooter() {
               >
                 {tNav('terms')}
               </Link>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="transition-colors hover:text-[#17191c] cursor-pointer"
+              >
+                {tNav('cookiePreferences')}
+              </button>
             </nav>
           </div>
           <p>IDR · USD · SGD · EUR · AUD</p>

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Mail, ArrowRight, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { Mail, ArrowRight, Eye, EyeOff, KeyRound, FileCheck2 } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { Logo } from '@/components/ui/Logo';
@@ -26,12 +26,28 @@ function LoginFormContent() {
   const [authMode, setAuthMode] = React.useState<'magic' | 'password'>('magic');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
+  const [ageConsent, setAgeConsent] = React.useState(false);
+  const ageConsentRef = React.useRef<HTMLInputElement>(null);
   const [otpCode, setOtpCode] = React.useState('');
   const [loadingEmail, setLoadingEmail] = React.useState(false);
   const [loadingPassword, setLoadingPassword] = React.useState(false);
   const [loadingOtp, setLoadingOtp] = React.useState(false);
   const [loadingGoogle, setLoadingGoogle] = React.useState(false);
   const [emailSent, setEmailSent] = React.useState(false);
+
+  const claimToken = React.useMemo(() => {
+    const raw = searchParams.get('claim')?.trim();
+    return raw ? raw : null;
+  }, [searchParams]);
+
+  React.useEffect(() => {
+    if (!claimToken || typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem('tagihin:pending-claim', claimToken);
+    } catch {
+      // Ignore storage quota / private-mode errors
+    }
+  }, [claimToken]);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(() => {
     const err = searchParams.get('error');
     if (err === 'expired') {
@@ -64,13 +80,28 @@ function LoginFormContent() {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const isDemoMode = !supabaseUrl || !supabaseAnonKey;
 
+  const ageConsentErrorMessage =
+    locale === 'id'
+      ? 'Mohon konfirmasi usia minimal 18 tahun (atau persetujuan orang tua/wali) serta setujui Syarat & Ketentuan dan Kebijakan Privasi sebelum melanjutkan.'
+      : 'Please confirm you are at least 18 years old (or have parental/guardian consent) and agree to the Terms of Service and Privacy Policy before continuing.';
+
   const handleMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     const trimmed = email.trim();
     if (!trimmed || !trimmed.includes('@')) {
-      setErrorMessage('Please enter a valid email address.');
+      setErrorMessage(
+        locale === 'id'
+          ? 'Masukkan alamat email yang valid.'
+          : 'Please enter a valid email address.'
+      );
+      return;
+    }
+
+    if (!ageConsent) {
+      setErrorMessage(ageConsentErrorMessage);
+      ageConsentRef.current?.focus();
       return;
     }
 
@@ -100,7 +131,11 @@ function LoginFormContent() {
         setEmailSent(true);
       }
     } catch {
-      setErrorMessage('Unable to send sign-in link right now.');
+      setErrorMessage(
+        locale === 'id'
+          ? 'Gagal mengirim tautan masuk saat ini. Silakan coba lagi.'
+          : 'Unable to send sign-in link right now.'
+      );
     } finally {
       setLoadingEmail(false);
     }
@@ -152,6 +187,7 @@ function LoginFormContent() {
       } else {
         clearLoginDraft();
         if (typeof window !== 'undefined') {
+          // Only clear form drafts; never remove 'tagihin:pending-claim'
           for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
             const k = window.sessionStorage.key(i);
             if (k && k.startsWith('tagihin:draft:')) {
@@ -201,6 +237,7 @@ function LoginFormContent() {
       } else {
         clearLoginDraft();
         if (typeof window !== 'undefined') {
+          // Only clear form drafts; never remove 'tagihin:pending-claim'
           for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
             const k = window.sessionStorage.key(i);
             if (k && k.startsWith('tagihin:draft:')) {
@@ -224,6 +261,12 @@ function LoginFormContent() {
 
   const handleGoogleSignIn = async () => {
     setErrorMessage(null);
+    if (!ageConsent) {
+      setErrorMessage(ageConsentErrorMessage);
+      ageConsentRef.current?.focus();
+      return;
+    }
+
     if (isDemoMode) {
       router.push('/app/dashboard');
       return;
@@ -244,10 +287,75 @@ function LoginFormContent() {
         setLoadingGoogle(false);
       }
     } catch {
-      setErrorMessage('Unable to start Google sign-in.');
+      setErrorMessage(
+        locale === 'id'
+          ? 'Gagal memulai masuk dengan Google.'
+          : 'Unable to start Google sign-in.'
+      );
       setLoadingGoogle(false);
     }
   };
+
+  const ageConsentField = (
+    <div className="rounded-[16px] border border-[#ececec] bg-white px-3.5 py-3">
+      <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-[1.45] text-[#6b6f7a]">
+        <input
+          ref={ageConsentRef}
+          type="checkbox"
+          checked={ageConsent}
+          onChange={(e) => {
+            const next = e.target.checked;
+            setAgeConsent(next);
+            if (next && errorMessage === ageConsentErrorMessage) {
+              setErrorMessage(null);
+            }
+          }}
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#d4d5d8] accent-[#17191c]"
+        />
+        <span>
+          {locale === 'id' ? (
+            <>
+              Saya berusia minimal 18 tahun (atau memiliki persetujuan orang
+              tua/wali) dan menyetujui{' '}
+              <Link
+                href="/terms"
+                className="font-[450] text-[#17191c] underline underline-offset-4 hover:opacity-75"
+              >
+                Syarat &amp; Ketentuan
+              </Link>{' '}
+              serta{' '}
+              <Link
+                href="/privacy"
+                className="font-[450] text-[#17191c] underline underline-offset-4 hover:opacity-75"
+              >
+                Kebijakan Privasi
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              I confirm I am at least 18 years old (or have parental/guardian
+              consent) and agree to the{' '}
+              <Link
+                href="/terms"
+                className="font-[450] text-[#17191c] underline underline-offset-4 hover:opacity-75"
+              >
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link
+                href="/privacy"
+                className="font-[450] text-[#17191c] underline underline-offset-4 hover:opacity-75"
+              >
+                Privacy Policy
+              </Link>
+              .
+            </>
+          )}
+        </span>
+      </label>
+    </div>
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#17191c]">
@@ -258,7 +366,11 @@ function LoginFormContent() {
         <LanguageSwitcher />
       </header>
 
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-12 focus:outline-none"
+      >
         <div className="mb-8 text-center">
           {isDemoMode && (
             <div className="mb-4 flex justify-center">
@@ -273,6 +385,25 @@ function LoginFormContent() {
           </p>
         </div>
 
+        {claimToken && (
+          <div
+            role="status"
+            className="mb-5 flex items-start gap-3 rounded-[20px] border border-[#ececec] bg-[#fafafb] px-4 py-3.5 text-[14px] leading-[1.45] text-[#17191c]"
+          >
+            <span
+              aria-hidden="true"
+              className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fbe1d1] text-[#5d2a1a]"
+            >
+              <FileCheck2 className="h-4 w-4" strokeWidth={1.6} />
+            </span>
+            <p className="pt-0.5 text-[#17191c]">
+              {locale === 'id'
+                ? 'Masuk atau buat akun gratis untuk menyimpan invoice kamu ke riwayat dashboard Tagihin.'
+                : 'Sign in or create a free account to save your invoice to your Tagihin dashboard.'}
+            </p>
+          </div>
+        )}
+
         <Card variant="neutral" padding="lg">
           {isDemoMode && (
             <div className="mb-6">
@@ -285,7 +416,7 @@ function LoginFormContent() {
                 })}
               >
                 <span>{t('continueDemo')}</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
               <p className="mt-3 text-center text-[13px] leading-[1.45] text-[#6b6f7a]">
                 {t('demoNotice')}
@@ -309,7 +440,10 @@ function LoginFormContent() {
 
           {emailSent ? (
             <div className="rounded-[20px] bg-white p-6 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#f2f2f3] text-[#17191c]">
+              <div
+                aria-hidden="true"
+                className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#f2f2f3] text-[#17191c]"
+              >
                 <Mail className="h-5 w-5" strokeWidth={1.5} />
               </div>
               <h2 className="font-serif-display mt-4 text-[28px] leading-[1.2] text-[#17191c]">
@@ -358,7 +492,7 @@ function LoginFormContent() {
                   size="sm"
                   onClick={() => setEmailSent(false)}
                 >
-                  Use another email
+                  {locale === 'id' ? 'Gunakan email lain' : 'Use another email'}
                 </Button>
                 {isDemoMode && (
                   <Link
@@ -390,38 +524,39 @@ function LoginFormContent() {
 
               {authMode === 'password' && (
                 <div className="space-y-1.5">
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      label={locale === 'id' ? 'Kata sandi' : 'Password'}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="current-password"
-                      className="pr-12"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={
-                        showPassword
-                          ? locale === 'id'
-                            ? 'Sembunyikan kata sandi'
-                            : 'Hide password'
-                          : locale === 'id'
-                            ? 'Tampilkan kata sandi'
-                            : 'Show password'
-                      }
-                      className="absolute right-3 top-[38px] inline-flex h-8 w-8 items-center justify-center rounded-full text-[#777b86] transition-colors hover:bg-[#f2f2f3] hover:text-[#17191c] cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" strokeWidth={1.6} />
-                      ) : (
-                        <Eye className="h-4 w-4" strokeWidth={1.6} />
-                      )}
-                    </button>
-                  </div>
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    label={locale === 'id' ? 'Kata sandi' : 'Password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    className="pr-12"
+                    rightAddon={
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-pressed={showPassword}
+                        aria-label={
+                          showPassword
+                            ? locale === 'id'
+                              ? 'Sembunyikan kata sandi'
+                              : 'Hide password'
+                            : locale === 'id'
+                              ? 'Tampilkan kata sandi'
+                              : 'Show password'
+                        }
+                        className="-mr-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-[#777b86] transition-colors hover:bg-[#f2f2f3] hover:text-[#17191c] cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                        )}
+                      </button>
+                    }
+                    required
+                  />
                   <p className="text-[12.5px] leading-[1.45] text-[#6b6f7a]">
                     {locale === 'id'
                       ? 'Khusus akun yang sudah terdaftar. Untuk mendaftar akun baru, gunakan tautan masuk.'
@@ -442,7 +577,11 @@ function LoginFormContent() {
                   }}
                   className="inline-flex items-center gap-1.5 text-[13.5px] font-[450] text-[#17191c] underline-offset-4 hover:underline cursor-pointer"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-[#777b86]" strokeWidth={1.6} />
+                  <KeyRound
+                    className="h-3.5 w-3.5 text-[#777b86]"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
                   {authMode === 'magic'
                     ? locale === 'id'
                       ? 'Sudah punya akun? Masuk dengan kata sandi'
@@ -452,6 +591,8 @@ function LoginFormContent() {
                       : 'Use magic link instead (sign up / passwordless)'}
                 </button>
               </div>
+
+              {authMode === 'magic' && ageConsentField}
 
               <Button
                 type="submit"
@@ -466,6 +607,19 @@ function LoginFormContent() {
                     : 'Sign in with password'
                   : t('sendMagicLink')}
               </Button>
+
+              {authMode === 'password' && (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-[#e2e2e5]" />
+                    <span className="text-[12px] text-[#979799]">
+                      {locale === 'id' ? 'atau' : 'or'}
+                    </span>
+                    <div className="h-px flex-1 bg-[#e2e2e5]" />
+                  </div>
+                  {ageConsentField}
+                </div>
+              )}
 
               <Button
                 type="button"

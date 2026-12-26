@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getGuestInvoiceByToken } from '@/lib/data/guest-invoices';
 import { getPublicInvoiceByToken } from '@/lib/data/repository';
 import { getSiteUrl } from '@/lib/env';
 import {
@@ -6,7 +7,7 @@ import {
   renderInvoicePdfBuffer,
 } from '@/lib/pdf/InvoicePdf';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { isSafePublicToken } from '@/lib/security';
+import { isSafePublicToken, sanitizeSingleLine } from '@/lib/security';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,9 +33,11 @@ export async function GET(
     if (!isSafePublicToken(token)) {
       return NextResponse.json({ error: 'Invalid invoice link' }, { status: 400 });
     }
-    const invoice = await getPublicInvoiceByToken(token, {
+    const workspaceInvoice = await getPublicInvoiceByToken(token, {
       recordView: false,
     });
+    const invoice =
+      workspaceInvoice ?? (await getGuestInvoiceByToken(token))?.invoice ?? null;
 
     if (!invoice) {
       return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });
@@ -49,13 +52,16 @@ export async function GET(
     const buf = await renderInvoicePdfBuffer(invoice, {
       siteUrl: getSiteUrl(),
     });
-    const filename = buildInvoicePdfFilename(invoice);
+    const rawFilename = buildInvoicePdfFilename(invoice);
+    const safeFilename =
+      sanitizeSingleLine(rawFilename, 120).replace(/["\\]/g, '') ||
+      'invoice.pdf';
 
     return new Response(new Uint8Array(buf), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `${disposition}; filename="${filename}"`,
+        'Content-Disposition': `${disposition}; filename="${safeFilename}"`,
         'Cache-Control': 'no-store',
         'X-Robots-Tag': 'noindex, nofollow',
       },

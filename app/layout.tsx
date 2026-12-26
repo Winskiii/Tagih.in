@@ -1,7 +1,8 @@
 import * as React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Source_Serif_4, Inter } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
+import { ConditionalAnalytics } from '@/components/compliance/ConditionalAnalytics';
+import { CookieConsentBanner } from '@/components/compliance/CookieConsentBanner';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
@@ -71,12 +72,16 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen overflow-x-hidden bg-white text-[#17191c] antialiased transition-colors duration-200 selection:bg-[#fbe1d1] selection:text-[#5d2a1a]">
+        <a href="#main-content" className="steep-skip-link">
+          Skip to main content
+        </a>
         <ToastProvider>
           <ScrollProgress />
           {children}
+          <CookieConsentBanner />
           <ThemeToggle />
         </ToastProvider>
-        <Analytics />
+        <ConditionalAnalytics />
       </body>
     </html>
   );

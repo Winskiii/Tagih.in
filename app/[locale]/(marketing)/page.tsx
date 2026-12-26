@@ -16,7 +16,7 @@ export default async function LandingPage({
   return (
     <div className="min-h-screen bg-white text-[#17191c]">
       <MarketingNav />
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <HeroSection />
         <LandingSections />
       </main>

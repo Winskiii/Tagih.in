@@ -53,9 +53,9 @@ export function ClientsListClient({
         }
         return b.total_billed - a.total_billed;
       }
-      return (a.company ?? a.name).localeCompare(b.company ?? b.name);
+      return (a.company || a.name).localeCompare(b.company || b.name, locale);
     });
-  }, [clients, search, sortBy]);
+  }, [clients, locale, search, sortBy]);
 
   return (
     <div>
@@ -77,7 +77,7 @@ export function ClientsListClient({
 
         <Button
           variant="primary"
-          leftIcon={<Plus className="h-4 w-4" strokeWidth={1.75} />}
+          leftIcon={<Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => setDialogOpen(true)}
         >
           {t('newClient')}
@@ -90,10 +90,13 @@ export function ClientsListClient({
           <div className="w-full md:w-80">
             <Input
               type="search"
+              aria-label={t('searchPlaceholder')}
               placeholder={t('searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              leftAddon={<Search className="h-4 w-4" strokeWidth={1.5} />}
+              leftAddon={
+                <Search className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              }
               className="py-2.5 text-[15px]"
             />
           </div>
@@ -130,7 +133,7 @@ export function ClientsListClient({
           <div className="mt-6">
             <Button
               variant="primary"
-              leftIcon={<Plus className="h-4 w-4" strokeWidth={1.75} />}
+              leftIcon={<Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
               onClick={() => setDialogOpen(true)}
             >
               {t('newClient')}
@@ -140,11 +143,13 @@ export function ClientsListClient({
       ) : filtered.length === 0 ? (
         <Card variant="neutral" padding="lg" className="mt-8 text-center">
           <p className="font-serif-display text-[22px] text-[#17191c]">
-            No clients match “{search}”.
+            {locale === 'id'
+              ? `Tidak ada klien yang cocok dengan “${search}”.`
+              : `No clients match “${search}”.`}
           </p>
           <div className="mt-4">
             <Button variant="ghost" size="sm" onClick={() => setSearch('')}>
-              Clear search
+              {locale === 'id' ? 'Hapus pencarian' : 'Clear search'}
             </Button>
           </div>
         </Card>
@@ -158,76 +163,92 @@ export function ClientsListClient({
                   <th className="pb-3 pr-4 text-[14px] font-normal text-[#979799]">
                     {t('title')}
                   </th>
-                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799]">
-                    Invoices
+                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799] whitespace-nowrap">
+                    {locale === 'id' ? 'Invoice' : 'Invoices'}
                   </th>
-                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('billed')}
                   </th>
-                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 px-4 text-right text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('paid')}
                   </th>
-                  <th className="pb-3 pl-4 text-right text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 pl-4 text-right text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('outstanding')}
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((client) => (
-                  <tr
-                    key={client.id}
-                    onClick={() => router.push(`/app/clients/${client.id}`)}
-                    className="h-14 cursor-pointer border-b border-[#ececec] transition-colors hover:bg-[#fafafb]"
-                  >
-                    <td className="py-3.5 pr-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar
-                          initials={getInitials(client.company || client.name)}
-                          tint="mist"
-                          size="sm"
-                        />
-                        <div className="min-w-0">
-                          <Link
-                            href={`/app/clients/${client.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="block truncate text-[15px] font-[450] text-[#17191c] hover:underline underline-offset-4"
-                          >
-                            {client.company || client.name}
-                          </Link>
-                          <p className="truncate text-[13px] text-[#777b86]">
-                            {client.company && client.name !== client.company
-                              ? `${client.name}${client.email ? ` · ${client.email}` : ''}`
-                              : client.email || 'No email'}
-                          </p>
+                {filtered.map((client) => {
+                  const displayName = client.company || client.name;
+                  return (
+                    <tr
+                      key={client.id}
+                      tabIndex={0}
+                      role="link"
+                      aria-label={displayName}
+                      onClick={() => router.push(`/app/clients/${client.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          router.push(`/app/clients/${client.id}`);
+                        }
+                      }}
+                      className="h-14 cursor-pointer border-b border-[#ececec] transition-colors hover:bg-[#fafafb] focus-visible:bg-[#fafafb] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#17191c] dark:focus-visible:outline-[#f4f4f6]"
+                    >
+                      <td className="py-3.5 pr-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            initials={getInitials(displayName)}
+                            tint="mist"
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              href={`/app/clients/${client.id}`}
+                              tabIndex={-1}
+                              onClick={(e) => e.stopPropagation()}
+                              className="block truncate text-[15px] font-[450] text-[#17191c] hover:underline underline-offset-4"
+                            >
+                              {displayName}
+                            </Link>
+                            <p className="truncate text-[13px] text-[#777b86]">
+                              {client.company && client.name !== client.company
+                                ? `${client.name}${client.email ? ` · ${client.email}` : ''}`
+                                : client.email ||
+                                  (locale === 'id'
+                                    ? 'Belum ada email'
+                                    : 'No email')}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums">
-                      {client.invoice_count}
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
-                      {formatMoney(
-                        client.total_billed,
-                        client.display_currency,
-                        locale,
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
-                      {formatMoney(
-                        client.total_paid,
-                        client.display_currency,
-                        locale,
-                      )}
-                    </td>
-                    <td className="py-3.5 pl-4 text-right text-[15px] font-[480] text-[#17191c] tabular-nums whitespace-nowrap">
-                      {formatMoney(
-                        client.total_outstanding,
-                        client.display_currency,
-                        locale,
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
+                        {client.invoice_count}
+                      </td>
+                      <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
+                        {formatMoney(
+                          client.total_billed,
+                          client.display_currency,
+                          locale,
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-right text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
+                        {formatMoney(
+                          client.total_paid,
+                          client.display_currency,
+                          locale,
+                        )}
+                      </td>
+                      <td className="py-3.5 pl-4 text-right text-[15px] font-[480] text-[#17191c] tabular-nums whitespace-nowrap">
+                        {formatMoney(
+                          client.total_outstanding,
+                          client.display_currency,
+                          locale,
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

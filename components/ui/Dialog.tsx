@@ -17,7 +17,7 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-[#17191c]/24 backdrop-blur-[1px] transition-opacity duration-200',
+      'steep-overlay-in fixed inset-0 z-50 bg-[#17191c]/24 backdrop-blur-[1px] transition-opacity duration-200',
       className
     )}
     {...props}
@@ -36,7 +36,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-32px)] max-w-[540px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] bg-white p-6 sm:p-8 text-[#17191c] shadow-[var(--shadow-subtle-2)] focus:outline-none',
+        'steep-dialog-in fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-32px)] max-w-[540px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] bg-white p-6 sm:p-8 text-[#17191c] shadow-[var(--shadow-subtle-2)] focus:outline-none',
         className
       )}
       {...props}
@@ -47,7 +47,7 @@ export const DialogContent = React.forwardRef<
           aria-label="Close"
           className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#777b86] transition-colors hover:bg-[#f2f2f3] hover:text-[#17191c] cursor-pointer"
         >
-          <X className="h-5 w-5" strokeWidth={1.5} />
+          <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
         </DialogPrimitive.Close>
       )}
     </DialogPrimitive.Content>

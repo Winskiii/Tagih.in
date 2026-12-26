@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
+import { GuestClaimBanner } from '@/components/dashboard/GuestClaimBanner';
 import { RevenueChart } from '@/components/dashboard/RevenueChart';
 import {
   Avatar,
@@ -82,15 +83,20 @@ export function DashboardClient({
 
   return (
     <div className="space-y-10">
-      {/* Editorial Greeting Header */}
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-serif-display text-[32px] font-normal leading-[1.2] tracking-[-0.66px] text-[#17191c] sm:text-[44px]">
-            {t(greetingKey)} {firstName}.
-          </h1>
-          <p className="mt-1.5 text-[15px] text-[#777b86]">{todayLabel}</p>
-        </div>
-      </header>
+      <div>
+        {/* Pending Guest Invoice Claim Banner */}
+        <GuestClaimBanner />
+
+        {/* Editorial Greeting Header */}
+        <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-serif-display text-[32px] font-normal leading-[1.2] tracking-[-0.66px] text-[#17191c] sm:text-[44px]">
+              {t(greetingKey)} {firstName}.
+            </h1>
+            <p className="mt-1.5 text-[15px] text-[#777b86]">{todayLabel}</p>
+          </div>
+        </header>
+      </div>
 
       {/* Empty State — Single Blush Peach Accent Card */}
       {totalInvoices === 0 ? (
@@ -116,7 +122,10 @@ export function DashboardClient({
           <section aria-label="Key metrics">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {/* 1. Outstanding */}
-              <Link href="/app/invoices?status=sent" className="group block">
+              <Link
+                href="/app/invoices?status=sent"
+                className="group block rounded-[20px]"
+              >
                 <Card
                   variant="artifact"
                   padding="md"
@@ -146,7 +155,10 @@ export function DashboardClient({
               </Link>
 
               {/* 2. Overdue (Single Blush Peach accent on screen if overdue > 0) */}
-              <Link href="/app/invoices?status=overdue" className="group block">
+              <Link
+                href="/app/invoices?status=overdue"
+                className="group block rounded-[20px]"
+              >
                 <Card
                   variant="artifact"
                   padding="md"
@@ -187,7 +199,10 @@ export function DashboardClient({
               </Link>
 
               {/* 3. Paid This Month */}
-              <Link href="/app/invoices?status=paid" className="group block">
+              <Link
+                href="/app/invoices?status=paid"
+                className="group block rounded-[20px]"
+              >
                 <Card
                   variant="artifact"
                   padding="md"
@@ -213,7 +228,9 @@ export function DashboardClient({
                   <p className="tabular-nums mt-2.5 text-[14px] text-[#777b86]">
                     {monthDeltaPct !== null ? (
                       <>
-                        {monthDeltaPct >= 0 ? '↑' : '↓'}{' '}
+                        <span aria-hidden="true">
+                          {monthDeltaPct >= 0 ? '↑' : '↓'}
+                        </span>{' '}
                         {Math.abs(monthDeltaPct)}%{' '}
                         {locale === 'id' ? 'dari bulan lalu' : 'vs last month'}
                       </>
@@ -337,7 +354,7 @@ export function DashboardClient({
                       <li key={client.id}>
                         <Link
                           href={`/app/clients/${client.id}`}
-                          className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 transition-opacity hover:opacity-75"
+                          className="flex items-center justify-between gap-3 rounded-[12px] py-3 first:pt-0 last:pb-0 transition-opacity hover:opacity-75"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <Avatar
@@ -431,6 +448,8 @@ export function DashboardClient({
                       <tr
                         key={inv.id}
                         tabIndex={0}
+                        role="link"
+                        aria-label={`${inv.number} — ${clientLabel}`}
                         onClick={() => router.push(`/app/invoices/${inv.id}`)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -438,7 +457,7 @@ export function DashboardClient({
                             router.push(`/app/invoices/${inv.id}`);
                           }
                         }}
-                        className="h-14 cursor-pointer transition-colors hover:bg-[#fafafb] focus:bg-[#fafafb] focus:outline-none"
+                        className="h-14 cursor-pointer transition-colors hover:bg-[#fafafb] focus-visible:bg-[#fafafb] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#17191c] dark:focus-visible:outline-[#f4f4f6]"
                       >
                         <td className="tabular-nums py-3 pr-4 text-[15px] font-[450] text-[#17191c]">
                           {inv.number}
@@ -474,7 +493,7 @@ export function DashboardClient({
                   <Link
                     key={inv.id}
                     href={`/app/invoices/${inv.id}`}
-                    className="block"
+                    className="block rounded-[20px]"
                   >
                     <Card variant="neutral" padding="sm">
                       <div className="flex items-start justify-between gap-3">
@@ -498,6 +517,7 @@ export function DashboardClient({
                         <ArrowRight
                           className="h-4 w-4 text-[#777b86]"
                           strokeWidth={1.5}
+                          aria-hidden="true"
                         />
                       </div>
                     </Card>

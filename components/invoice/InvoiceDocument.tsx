@@ -336,7 +336,7 @@ export function InvoiceDocument({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logoSrc}
-              alt={doc.business.name}
+              alt={doc.business.name ? `${doc.business.name} logo` : 'Business logo'}
               className="h-12 w-12 shrink-0 rounded-[12px] border border-[#ececec] object-cover"
             />
           ) : (
@@ -378,9 +378,10 @@ export function InvoiceDocument({
         <div className="flex items-start justify-between gap-5 sm:justify-end shrink-0">
           {(isPaid || isVoid) && (
             <div
+              role="status"
               aria-label={isPaid ? t.paidStamp : t.voidStamp}
               className={cn(
-                'pointer-events-none select-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] px-3.5 py-1',
+                'pointer-events-none select-none mt-1 inline-flex items-center justify-center -rotate-6 rounded-[10px] border-[1.5px] px-3.5 py-1.5',
                 isPaid
                   ? 'steep-paid-stamp border-[#15803d] bg-[#f0fdf4] text-[#15803d]'
                   : 'border-[#a3a6af] text-[#a3a6af]',
@@ -528,17 +529,17 @@ export function InvoiceDocument({
       {/* Right-aligned totals + Blush Peach Amount due callout */}
       <section className="mt-7 flex justify-end">
         <div className="w-full max-w-[300px] space-y-2">
-          <div className="flex items-center justify-between text-[14px]">
+          <div className="flex items-baseline justify-between gap-4 text-[14px]">
             <span className="text-[#777b86]">{t.subtotal}</span>
-            <span className="text-[#17191c] tabular-nums">
+            <span className="text-[#17191c] tabular-nums whitespace-nowrap">
               {formatMoney(doc.subtotal, doc.currency, docLocale)}
             </span>
           </div>
 
           {doc.discount_total > 0 && (
-            <div className="flex items-center justify-between text-[14px]">
+            <div className="flex items-baseline justify-between gap-4 text-[14px]">
               <span className="text-[#777b86]">{discountLabel}</span>
-              <span className="text-[#17191c] tabular-nums">
+              <span className="text-[#17191c] tabular-nums whitespace-nowrap">
                 -{formatMoney(doc.discount_total, doc.currency, docLocale)}
               </span>
             </div>
@@ -547,12 +548,12 @@ export function InvoiceDocument({
           {doc.taxes.map((tax) => (
             <div
               key={tax.id}
-              className="flex items-center justify-between text-[14px]"
+              className="flex items-baseline justify-between gap-4 text-[14px]"
             >
               <span className="text-[#777b86]">
                 {tax.name} ({formatPercent(tax.rate, docLocale)}%)
               </span>
-              <span className="text-[#17191c] tabular-nums">
+              <span className="text-[#17191c] tabular-nums whitespace-nowrap">
                 {tax.is_withholding ? '-' : '+'}
                 {formatMoney(tax.amount, doc.currency, docLocale)}
               </span>
@@ -561,17 +562,17 @@ export function InvoiceDocument({
 
           <div className="my-2 border-t border-[#ececec]" />
 
-          <div className="flex items-center justify-between text-[15px]">
+          <div className="flex items-baseline justify-between gap-4 text-[15px]">
             <span className="font-[450] text-[#17191c]">{t.total}</span>
-            <span className="font-[480] text-[#17191c] tabular-nums">
+            <span className="font-[480] text-[#17191c] tabular-nums whitespace-nowrap">
               {formatMoney(doc.total, doc.currency, docLocale)}
             </span>
           </div>
 
           {doc.amount_paid > 0 && (
-            <div className="flex items-center justify-between text-[14px]">
+            <div className="flex items-baseline justify-between gap-4 text-[14px]">
               <span className="text-[#777b86]">{t.amountPaid}</span>
-              <span className="text-[#17191c] tabular-nums">
+              <span className="text-[#17191c] tabular-nums whitespace-nowrap">
                 -{formatMoney(doc.amount_paid, doc.currency, docLocale)}
               </span>
             </div>
@@ -580,7 +581,7 @@ export function InvoiceDocument({
           {/* Single Blush Peach + Sienna Amount Due Callout */}
           <div className="!mt-4 flex items-center justify-between gap-3 rounded-[16px] bg-[#fbe1d1] px-4 py-3.5 text-[#5d2a1a]">
             <span className="text-[14px] font-[450]">{t.amountDue}</span>
-            <span className="text-[20px] sm:text-[22px] font-[500] leading-none tabular-nums">
+            <span className="text-[20px] sm:text-[22px] font-[500] leading-none tabular-nums whitespace-nowrap">
               {formatMoney(doc.amount_due, doc.currency, docLocale)}
             </span>
           </div>

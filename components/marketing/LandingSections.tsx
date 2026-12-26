@@ -27,7 +27,7 @@ export function LandingSections() {
       title: t('feature1Title'),
       body: t('feature1Body'),
       link: t('feature1Link'),
-      href: '/app/invoices/new',
+      href: '/create',
       external: false,
     },
     {
@@ -146,6 +146,11 @@ export function LandingSections() {
             {/* Floating Invoice Document Preview Snippet */}
             <ScrollReveal variant="slide-right" delay={120} className="lg:col-span-6">
               <Card variant="artifact" padding="lg">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="inline-flex items-center rounded-full bg-[#f2f2f3] px-2.5 py-0.5 text-[11px] font-[450] text-[#6b6f7a]">
+                    {t('samplePreview')}
+                  </span>
+                </div>
                 <div className="flex items-start justify-between gap-4 border-b border-[#ececec] pb-5">
                   <div>
                     <p className="text-[16px] font-[500] text-[#17191c]">
@@ -244,26 +249,35 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* Section 3: ONE Accent Blush Peach Testimonial Card (on Paper White) */}
-      <section id="customers" className="bg-white pb-14 pt-4 md:pb-20">
+      {/* Section 3: ONE Accent Blush Peach Instant Builder Callout (on Paper White) */}
+      <section id="instant-builder" className="bg-white pb-14 pt-4 md:pb-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
           <ScrollReveal variant="scale" duration={750}>
-          <Card variant="peach" padding="xl" className="p-6 sm:p-8 md:p-10">
-            <p className="text-[14px] font-normal text-[#5d2a1a]/75">
-              {t('testimonialLabel')}
-            </p>
-            <blockquote className="mt-4 max-w-[920px] text-[22px] font-[430] leading-[1.45] tracking-[-0.01em] text-[#5d2a1a] md:text-[26px]">
-              {t('testimonialQuote')}
-            </blockquote>
-            <div className="mt-7 flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5d2a1a]/10 text-[14px] font-medium text-[#5d2a1a]">
-                WJ
-              </span>
-              <p className="text-[15px] font-normal text-[#5d2a1a]">
-                {t('testimonialAuthor')}
+            <Card variant="peach" padding="xl" className="p-6 sm:p-8 md:p-10">
+              <p className="text-[14px] font-normal text-[#5d2a1a]/75">
+                {t('instantLabel')}
               </p>
-            </div>
-          </Card>
+              <h2 className="font-serif-display mt-3 max-w-[820px] text-[30px] font-normal leading-[1.2] tracking-[-0.015em] text-[#5d2a1a] sm:text-[36px] md:text-[42px]">
+                {t('instantTitle')}
+              </h2>
+              <p className="mt-4 max-w-[720px] text-[16px] leading-[1.55] text-[#5d2a1a]/85 md:text-[17px]">
+                {t('instantBody')}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/create"
+                  className={buttonStyles({ variant: 'primary', size: 'lg' })}
+                >
+                  {t('instantCta')}
+                </Link>
+                <NextLink
+                  href="/i/demo-inv-2026-0042"
+                  className="inline-block py-2 text-[15px] font-[450] text-[#5d2a1a] underline underline-offset-4 transition-opacity hover:opacity-80"
+                >
+                  {t('ctaSecondary')} →
+                </NextLink>
+              </div>
+            </Card>
           </ScrollReveal>
         </div>
       </section>
@@ -308,7 +322,7 @@ export function LandingSections() {
               </div>
               <div className="mt-8">
                 <Link
-                  href="/app/dashboard"
+                  href="/create"
                   className={buttonStyles({ variant: 'primary', size: 'md' })}
                 >
                   {t('ctaPrimary')}
@@ -320,15 +334,15 @@ export function LandingSections() {
             <ScrollReveal variant="rise" delay={180} className="h-full">
             <Card variant="neutral" padding="lg" className="flex h-full flex-col justify-between">
               <div>
-                <CategoryTag>Studio &amp; Teams</CategoryTag>
+                <CategoryTag>Studio &amp; Teams · Roadmap</CategoryTag>
                 <p className="mt-3 font-serif-display text-[44px] leading-none text-[#17191c]">
-                  Custom
+                  Planned
                 </p>
                 <ul className="mt-6 space-y-2.5 text-[15px] text-[#17191c]/85">
-                  <li>· Multi-member workspaces and role permissions</li>
-                  <li>· Recurring retainer schedules &amp; gentle auto-reminders</li>
-                  <li>· Custom sender domain for invoice emails</li>
-                  <li>· Priority Indonesian tax &amp; webhook support</li>
+                  <li>· Planned: Multi-member workspaces and role permissions</li>
+                  <li>· Planned: Recurring retainer schedules &amp; reminders</li>
+                  <li>· Planned: Custom sender domain for invoice emails</li>
+                  <li>· Planned: Accounting &amp; Faktur Pajak summary exports</li>
                 </ul>
               </div>
               <div className="mt-8">
@@ -356,7 +370,7 @@ export function LandingSections() {
           </p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
-              href="/app/dashboard"
+              href="/create"
               className={buttonStyles({ variant: 'primary', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaPrimary')}

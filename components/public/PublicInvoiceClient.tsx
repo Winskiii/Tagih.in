@@ -2,7 +2,17 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, Copy, CreditCard, Download, Landmark, QrCode, Smartphone } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  CreditCard,
+  Download,
+  Landmark,
+  Link2,
+  QrCode,
+  Smartphone,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -54,6 +64,9 @@ const COPY: Record<
     accountNumber: string;
     copyNumber: string;
     copied: string;
+    copyLink: string;
+    linkCopied: string;
+    copyFallback: string;
     notes: string;
     terms: string;
     npwp: string;
@@ -66,6 +79,9 @@ const COPY: Record<
     overdueNote: string;
     acceptedMethods: string;
     onlineDisabledNote: string;
+    onlineDisabledNoBankNote: string;
+    createOwnTitle: string;
+    createOwnCta: string;
     poweredBy: string;
     demoTitle: string;
     demoSubtitle: string;
@@ -98,6 +114,9 @@ const COPY: Record<
     accountNumber: 'Account number',
     copyNumber: 'Copy number',
     copied: 'Account number copied',
+    copyLink: 'Copy invoice link',
+    linkCopied: 'Invoice link copied',
+    copyFallback: 'Unable to copy automatically',
     notes: 'Notes',
     terms: 'Terms',
     npwp: 'NPWP',
@@ -111,6 +130,10 @@ const COPY: Record<
     acceptedMethods: 'Accepted payment methods',
     onlineDisabledNote:
       'Online checkout is not enabled for this invoice. Please transfer using the bank details below.',
+    onlineDisabledNoBankNote:
+      'Download a PDF copy of this invoice or contact the sender for payment instructions.',
+    createOwnTitle: 'Need to send a clean invoice like this?',
+    createOwnCta: 'Create your own invoice with Tagihin',
     poweredBy: 'Invoiced with',
     demoTitle: 'Simulated checkout',
     demoSubtitle:
@@ -151,6 +174,9 @@ const COPY: Record<
     accountNumber: 'No. rekening',
     copyNumber: 'Salin nomor',
     copied: 'Nomor rekening disalin',
+    copyLink: 'Salin tautan invoice',
+    linkCopied: 'Tautan invoice disalin',
+    copyFallback: 'Tidak dapat menyalin secara otomatis',
     notes: 'Catatan',
     terms: 'Syarat & ketentuan',
     npwp: 'NPWP',
@@ -164,6 +190,10 @@ const COPY: Record<
     acceptedMethods: 'Metode pembayaran tersedia',
     onlineDisabledNote:
       'Pembayaran online tidak diaktifkan untuk invoice ini. Silakan transfer melalui rekening bank di bawah.',
+    onlineDisabledNoBankNote:
+      'Unduh salinan PDF invoice ini atau hubungi pengirim untuk instruksi pembayaran.',
+    createOwnTitle: 'Ingin kirim invoice serapi ini juga?',
+    createOwnCta: 'Buat invoice kamu sendiri dengan Tagihin',
     poweredBy: 'Dibuat dengan',
     demoTitle: 'Simulasi pembayaran',
     demoSubtitle:
@@ -210,6 +240,12 @@ function formatQty(qty: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
     maximumFractionDigits: 3,
   }).format(qty);
+}
+
+function formatPercent(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+    maximumFractionDigits: 3,
+  }).format(value);
 }
 
 function resolveBusiness(invoice: InvoiceWithRelations): BusinessSnapshot {
@@ -270,6 +306,19 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
     invoice.status !== 'draft' &&
     invoice.amount_due > 0 &&
     invoice.business.online_payments_enabled;
+  const isGuestInvoice =
+    !invoice.business.online_payments_enabled &&
+    (invoice.status === 'sent' || invoice.status === 'draft');
+  const createHref = locale === 'id' ? '/id/create' : '/create';
+
+  const logoSrc =
+    biz.logo_path &&
+    (biz.logo_path.startsWith('http://') ||
+      biz.logo_path.startsWith('https://') ||
+      biz.logo_path.startsWith('/') ||
+      biz.logo_path.startsWith('data:'))
+      ? biz.logo_path
+      : null;
 
   const formattedDue = formatMoney(
     invoice.amount_due,
@@ -280,6 +329,20 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
 
   const [initiatingPay, setInitiatingPay] = React.useState(false);
   const [copiedBank, setCopiedBank] = React.useState(false);
+  const [copiedLink, setCopiedLink] = React.useState(false);
+  const copyBankTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const copyLinkTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (copyBankTimerRef.current) clearTimeout(copyBankTimerRef.current);
+      if (copyLinkTimerRef.current) clearTimeout(copyLinkTimerRef.current);
+    };
+  }, []);
 
   // Demo checkout modal state
   const [demoModalOpen, setDemoModalOpen] = React.useState(false);
@@ -350,11 +413,30 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
       await navigator.clipboard.writeText(biz.bank.account_number);
       setCopiedBank(true);
       toast({ title: copy.copied, variant: 'success' });
-      setTimeout(() => setCopiedBank(false), 2000);
+      if (copyBankTimerRef.current) clearTimeout(copyBankTimerRef.current);
+      copyBankTimerRef.current = setTimeout(() => setCopiedBank(false), 2200);
     } catch {
       toast({
-        title: 'Unable to copy automatically',
+        title: copy.copyFallback,
         description: biz.bank.account_number,
+        variant: 'default',
+      });
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = window.location.href;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      toast({ title: copy.linkCopied, variant: 'success' });
+      if (copyLinkTimerRef.current) clearTimeout(copyLinkTimerRef.current);
+      copyLinkTimerRef.current = setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      toast({
+        title: copy.copyFallback,
+        description: shareUrl,
         variant: 'default',
       });
     }
@@ -456,7 +538,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
 
   const discountLabel =
     invoice.discount_type === 'percent' && invoice.discount_value > 0
-      ? `${copy.discount} (${invoice.discount_value / 1000}%)`
+      ? `${copy.discount} (${formatPercent(invoice.discount_value / 1000, locale)}%)`
       : copy.discount;
 
   return (
@@ -465,12 +547,21 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
       <header className="steep-no-print border-b border-[#ececec] bg-[#fafafb]/90 backdrop-blur-sm">
         <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="font-serif-display inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#17191c] text-[18px] text-white"
-            >
-              {biz.name.slice(0, 1).toUpperCase()}
-            </span>
+            {logoSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoSrc}
+                alt={biz.name ? `${biz.name} logo` : 'Business logo'}
+                className="h-9 w-9 shrink-0 rounded-[12px] border border-[#ececec] object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="font-serif-display inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#17191c] text-[18px] text-white"
+              >
+                {biz.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
             <span className="truncate text-[16px] font-[450] text-[#17191c]">
               {biz.name}
             </span>
@@ -480,6 +571,25 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
             <span className="tabular-nums hidden text-[14px] text-[#777b86] sm:inline">
               {invoice.number}
             </span>
+            <Button
+              variant="subtle"
+              size="sm"
+              onClick={handleCopyLink}
+              leftIcon={
+                copiedLink ? (
+                  <Check
+                    className="steep-check-pop h-3.5 w-3.5"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Link2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                )
+              }
+              className="hidden sm:inline-flex"
+            >
+              {copiedLink ? copy.linkCopied : copy.copyLink}
+            </Button>
             {(isPaid || isVoid || invoice.status === 'partially_paid') && (
               <StatusBadge
                 status={displayStatus}
@@ -491,7 +601,11 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 sm:pt-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1200px] px-5 pt-8 focus:outline-none sm:px-8 sm:pt-12"
+      >
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left: Centered Elevated White A4 Invoice Document */}
           <div className="lg:col-span-8">
@@ -528,8 +642,9 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                 <div className="flex items-start justify-between gap-5 sm:justify-end shrink-0">
                   {isPaid && (
                     <div
+                      role="status"
                       aria-label={copy.paidStamp}
-                      className="steep-paid-stamp pointer-events-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] px-3.5 py-1 text-[#15803d]"
+                      className="steep-paid-stamp pointer-events-none mt-1 inline-flex items-center justify-center -rotate-6 rounded-[10px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] px-3.5 py-1.5 text-[#15803d]"
                     >
                       <span className="font-serif-display text-[22px] leading-none tracking-[0.04em]">
                         {copy.paidStamp}
@@ -538,8 +653,9 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   )}
                   {isVoid && (
                     <div
+                      role="status"
                       aria-label={copy.voidStamp}
-                      className="pointer-events-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] border-[#a3a6af] px-3.5 py-1 text-[#a3a6af]"
+                      className="pointer-events-none mt-1 inline-flex items-center justify-center -rotate-6 rounded-[10px] border-[1.5px] border-[#a3a6af] px-3.5 py-1.5 text-[#a3a6af]"
                     >
                       <span className="font-serif-display text-[22px] leading-none tracking-[0.04em]">
                         {copy.voidStamp}
@@ -785,8 +901,8 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
           <aside className="steep-no-print space-y-5 lg:col-span-4 lg:sticky lg:top-8">
             {isPaid ? (
               <Card variant="artifact" padding="lg" className="space-y-5">
-                <div className="steep-paid-check inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#dcfce7] text-[#15803d]">
-                  <Check className="h-5 w-5" strokeWidth={2} />
+                <div className="steep-paid-check steep-check-pop inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#dcfce7] text-[#15803d]">
+                  <Check className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="steep-paid-heading font-serif-display text-[36px] font-normal leading-[1.15] tracking-[-0.5px] text-[#15803d]">
@@ -815,7 +931,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   variant="primary"
                   size="md"
                   className="w-full"
-                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                   onClick={handlePrintPdfPreview}
                 >
                   {copy.downloadPdf}
@@ -837,7 +953,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   variant="ghost"
                   size="md"
                   className="w-full"
-                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                  leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                   onClick={handlePrintPdfPreview}
                 >
                   {copy.downloadPdf}
@@ -883,10 +999,30 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                       variant={canPayOnline ? 'ghost' : 'primary'}
                       size="md"
                       className="w-full"
-                      leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                      leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                       onClick={handlePrintPdfPreview}
                     >
                       {copy.downloadPdf}
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="md"
+                      className="w-full"
+                      leftIcon={
+                        copiedLink ? (
+                          <Check
+                            className="steep-check-pop h-4 w-4"
+                            strokeWidth={1.85}
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Link2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                        )
+                      }
+                      onClick={handleCopyLink}
+                    >
+                      {copiedLink ? copy.linkCopied : copy.copyLink}
                     </Button>
                   </div>
 
@@ -909,7 +1045,9 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                     </div>
                   ) : (
                     <p className="border-t border-[#ececec] pt-4 text-[13px] leading-[1.5] text-[#6b6f7a]">
-                      {copy.onlineDisabledNote}
+                      {biz.bank
+                        ? copy.onlineDisabledNote
+                        : copy.onlineDisabledNoBankNote}
                     </p>
                   )}
                 </Card>
@@ -936,9 +1074,13 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                       size="sm"
                       leftIcon={
                         copiedBank ? (
-                          <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <Check
+                            className="steep-check-pop h-3.5 w-3.5"
+                            strokeWidth={1.85}
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         )
                       }
                       onClick={handleCopyAccount}
@@ -947,20 +1089,48 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                     </Button>
                   </Card>
                 )}
+
+                {/* Tasteful Guest Invoice Creator CTA */}
+                {isGuestInvoice && (
+                  <Card variant="neutral" padding="md" className="space-y-2">
+                    <p className="text-[13px] text-[#6b6f7a]">
+                      {copy.createOwnTitle}
+                    </p>
+                    <Link
+                      href={createHref}
+                      className="inline-flex items-center gap-1.5 text-[14px] font-[450] text-[#17191c] underline-offset-4 hover:underline"
+                    >
+                      <span>{copy.createOwnCta}</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    </Link>
+                  </Card>
+                )}
               </>
             )}
           </aside>
         </div>
 
         {/* Minimal Tagihin Footer */}
-        <footer className="steep-no-print mt-14 flex items-center justify-center gap-2 text-[14px] text-[#777b86]">
-          <span>{copy.poweredBy}</span>
-          <Link
-            href="/"
-            className="inline-flex items-center hover:opacity-75 transition-opacity"
-          >
-            <Logo size="sm" />
-          </Link>
+        <footer className="steep-no-print mt-14 flex flex-col items-center justify-center gap-2 text-center text-[14px] text-[#777b86]">
+          <div className="flex items-center justify-center gap-2">
+            <span>{copy.poweredBy}</span>
+            <Link
+              href="/"
+              aria-label="Tagihin home"
+              className="inline-flex items-center hover:opacity-75 transition-opacity"
+            >
+              <Logo size="sm" />
+            </Link>
+          </div>
+          {isGuestInvoice && (
+            <Link
+              href={createHref}
+              className="inline-flex items-center gap-1 text-[13.5px] font-[450] text-[#17191c] underline-offset-4 hover:underline"
+            >
+              <span>{copy.createOwnCta}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </footer>
       </main>
 
@@ -976,10 +1146,10 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button
-                variant="ghost"
+                variant={canPayOnline ? 'ghost' : 'primary'}
                 size="sm"
                 aria-label={copy.downloadPdf}
-                leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
+                leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                 onClick={handlePrintPdfPreview}
               >
                 PDF
@@ -1063,6 +1233,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedMethod(opt.value)}
                     className={`flex w-full items-start gap-3 rounded-[16px] border p-3.5 text-left transition-colors cursor-pointer ${
                       active
@@ -1071,6 +1242,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                     }`}
                   >
                     <span
+                      aria-hidden="true"
                       className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                         active
                           ? 'bg-[#17191c] text-white'

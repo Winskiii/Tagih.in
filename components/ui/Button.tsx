@@ -49,7 +49,9 @@ export function buttonStyles({
   className?: string;
 } = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 font-normal leading-none whitespace-nowrap select-none transition-colors duration-150 cursor-pointer',
+    'inline-flex items-center justify-center gap-2 font-normal leading-none whitespace-nowrap select-none transition-[color,background-color,border-color,transform,opacity] duration-150 cursor-pointer [&_svg]:shrink-0',
+    variant !== 'link' &&
+      'active:scale-[0.985] disabled:active:scale-100 motion-reduce:active:scale-100',
     variantClasses[variant],
     variant !== 'link' && variant !== 'icon' && sizeClasses[size],
     className
@@ -86,7 +88,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <span
             aria-hidden="true"
-            className="inline-block h-4 w-4 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
+            className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-[1.5px] border-current border-t-transparent"
           />
         ) : (
           leftIcon

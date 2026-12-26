@@ -21,8 +21,8 @@ export async function generateMetadata({
   return {
     title: isId ? 'Kebijakan Privasi' : 'Privacy Policy',
     description: isId
-      ? 'Kebijakan Privasi Tagihin™ sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).'
-      : 'Tagihin™ Privacy Policy in compliance with Indonesia Law No. 27 of 2022 on Personal Data Protection (UU PDP).',
+      ? 'Kebijakan Privasi Tagihin™ sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), termasuk audit SDK pihak ketiga, cookie, dan privasi anak (Pasal 25).'
+      : 'Tagihin™ Privacy Policy aligned with Indonesia Law No. 27 of 2022 (UU PDP), including Third-Party SDK audit, cookies, guest invoices, and children’s privacy (Article 25).',
   };
 }
 
@@ -35,47 +35,69 @@ export default async function PrivacyPage({
   setRequestLocale(locale);
   const isId = locale === 'id';
 
-  const subProcessors = [
+  const thirdPartySdks = [
     {
       name: 'Supabase',
+      packages: '@supabase/supabase-js, @supabase/ssr',
       role: isId
         ? 'Autentikasi pengguna, basis data PostgreSQL, dan penyimpanan berkas'
         : 'User authentication, PostgreSQL database, and file storage',
-      region: isId ? 'Singapura / AWS Asia Pasifik' : 'Singapore / AWS Asia-Pacific',
+      consent: isId ? 'Esensial (inti layanan)' : 'Essential (core service)',
+      region: isId
+        ? 'Singapura / AWS Asia Pasifik'
+        : 'Singapore / AWS Asia-Pacific',
+    },
+    {
+      name: 'Vercel',
+      packages: '@vercel/analytics · Hosting & Edge CDN',
+      role: isId
+        ? 'Hosting aplikasi Next.js dan CDN (esensial); Vercel Web Analytics untuk statistik halaman agregat (hanya aktif jika kamu menyetujui analitik di Preferensi Cookie)'
+        : 'Next.js web hosting & edge CDN (essential); Vercel Web Analytics for aggregate pageview metrics (loaded ONLY when you opt in via Cookie Consent)',
+      consent: isId
+        ? 'Analitik: Opt-in via Preferensi Cookie'
+        : 'Analytics: Opt-in via Cookie Consent only',
+      region: isId ? 'Global / Edge' : 'Global / Edge',
     },
     {
       name: 'Xendit',
+      packages: 'Xendit Invoices REST API (api.xendit.co)',
       role: isId
-        ? 'Pemrosesan pembayaran IDR (QRIS, Virtual Account, e-wallet, kartu lokal)'
-        : 'Indonesian IDR payment processing (QRIS, Virtual Accounts, e-wallets, local cards)',
+        ? 'Pembuatan tautan pembayaran IDR (QRIS, Virtual Account, e-wallet, kartu lokal) dan penerimaan webhook pembayaran'
+        : 'IDR payment links (QRIS, Virtual Accounts, e-wallets, local cards) and payment webhook reconciliation',
+      consent: isId
+        ? 'Saat pembayaran IDR online digunakan'
+        : 'When online IDR payment links are used',
       region: isId ? 'Indonesia / Asia Tenggara' : 'Indonesia / Southeast Asia',
     },
     {
       name: 'Stripe',
+      packages: 'stripe',
       role: isId
-        ? 'Pemrosesan pembayaran internasional (USD, SGD, EUR, AUD)'
-        : 'International card payment processing (USD, SGD, EUR, AUD)',
+        ? 'Pembuatan tautan pembayaran mata uang asing (USD, SGD, EUR, AUD) dan penerimaan webhook pembayaran'
+        : 'Foreign currency payment links (USD, SGD, EUR, AUD) and payment webhook reconciliation',
+      consent: isId
+        ? 'Saat pembayaran mata uang asing digunakan'
+        : 'When foreign currency payment links are used',
       region: isId ? 'Global / Singapura & AS' : 'Global / Singapore & US',
     },
     {
       name: 'Resend',
+      packages: 'resend',
       role: isId
-        ? 'Pengiriman email transaksional (invoice, pengingat, dan kwitansi)'
-        : 'Transactional email delivery (invoices, reminders, and receipts)',
+        ? 'Pengiriman email transaksional (invoice, pengingat, dan kwitansi pembayaran)'
+        : 'Transactional email delivery (invoices, reminders, and payment receipts)',
+      consent: isId
+        ? 'Saat pengiriman email invoice digunakan'
+        : 'When transactional invoice emails are sent',
       region: isId ? 'Global' : 'Global',
     },
     {
       name: 'Upstash',
+      packages: 'Upstash Redis REST API (rate limiting)',
       role: isId
-        ? 'Pembatasan laju permintaan (rate-limiting) dan cache sementara'
-        : 'API rate-limiting and ephemeral request caching',
-      region: isId ? 'Global / Edge' : 'Global / Edge',
-    },
-    {
-      name: 'Vercel',
-      role: isId
-        ? 'Hosting aplikasi web dan jaringan pengiriman konten (CDN)'
-        : 'Web application hosting and edge content delivery network',
+        ? 'Pembatasan laju permintaan API (rate limiting) dan perlindungan dari penyalahgunaan'
+        : 'API rate limiting and abuse protection on public endpoints and webhooks',
+      consent: isId ? 'Esensial (keamanan)' : 'Essential (security)',
       region: isId ? 'Global / Edge' : 'Global / Edge',
     },
   ];
@@ -84,7 +106,11 @@ export default async function PrivacyPage({
     <div className="min-h-screen bg-white text-[#17191c]">
       <MarketingNav />
 
-      <main className="mx-auto max-w-[760px] px-4 py-12 sm:px-6 md:py-20">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[760px] px-4 py-12 sm:px-6 md:py-20 focus:outline-none"
+      >
         <header className="border-b border-[#ececec] pb-8">
           <CategoryTag>
             {isId ? 'Legal · UU PDP' : 'Legal · UU PDP'}
@@ -94,8 +120,8 @@ export default async function PrivacyPage({
           </h1>
           <p className="mt-4 text-[15px] text-[#6b6f7a]">
             {isId
-              ? 'Berlaku efektif: 1 Januari 2026 · Pengendali Data: Tagihin™ by Winston Juliand'
-              : 'Effective date: January 1, 2026 · Data Controller: Tagihin™ by Winston Juliand'}
+              ? 'Berlaku efektif: 1 Januari 2026 · Pengendali Data: Tagihin™ — Dibangun & dioperasikan oleh Winston Juliand'
+              : 'Effective date: January 1, 2026 · Data Controller: Tagihin™ — Built & operated by Winston Juliand'}
           </p>
         </header>
 
@@ -112,7 +138,7 @@ export default async function PrivacyPage({
                 <>
                   Kebijakan Privasi ini menjelaskan bagaimana{' '}
                   <strong className="font-[500] text-[#17191c]">
-                    Tagihin™ by Winston Juliand
+                    Tagihin™ — Dibangun &amp; dioperasikan oleh Winston Juliand
                   </strong>{' '}
                   (&ldquo;Tagihin&rdquo;, &ldquo;kami&rdquo;) mengumpulkan,
                   menggunakan, menyimpan, dan melindungi data pribadi kamu saat
@@ -129,7 +155,7 @@ export default async function PrivacyPage({
                 <>
                   This Privacy Policy explains how{' '}
                   <strong className="font-[500] text-[#17191c]">
-                    Tagihin™ by Winston Juliand
+                    Tagihin™ — Built &amp; operated by Winston Juliand
                   </strong>{' '}
                   (&ldquo;Tagihin&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;)
                   collects, uses, stores, and protects personal data when you
@@ -144,12 +170,12 @@ export default async function PrivacyPage({
             </p>
           </section>
 
-          {/* 2. Operator / Data Controller Identity */}
+          {/* 2. Operator / Business Details & Data Controller Identity */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '2. Identitas Pengendali Data Pribadi'
-                : '2. Data Controller Identity'}
+                ? '2. Detail Penyelenggara & Pengendali Data'
+                : '2. Operator / Business Details & Data Controller'}
             </h2>
             <Card variant="neutral" padding="md">
               <dl className="grid grid-cols-1 gap-3 text-[15px] sm:grid-cols-2">
@@ -158,7 +184,7 @@ export default async function PrivacyPage({
                     {isId ? 'Penyelenggara Layanan' : 'Service Operator'}
                   </dt>
                   <dd className="mt-0.5 font-[480] text-[#17191c]">
-                    Tagihin™ by Winston Juliand
+                    Tagihin™ — Winston Juliand
                   </dd>
                 </div>
                 <div>
@@ -184,10 +210,12 @@ export default async function PrivacyPage({
                 </div>
                 <div>
                   <dt className="text-[#6b6f7a]">
-                    {isId ? 'Dasar Hukum' : 'Governing Privacy Statute'}
+                    {isId ? 'Sifat Layanan' : 'Nature of Service'}
                   </dt>
                   <dd className="mt-0.5 text-[#17191c]">
-                    UU No. 27 Tahun 2022 (UU PDP)
+                    {isId
+                      ? 'Perangkat lunak penagihan (bukan bank/konsultan pajak)'
+                      : 'Invoicing software tool (not a bank or tax advisor)'}
                   </dd>
                 </div>
               </dl>
@@ -250,58 +278,208 @@ export default async function PrivacyPage({
             </ul>
           </section>
 
-          {/* 4. Purpose & Legal Basis */}
+          {/* 4. Guest Invoices (Instant Creator without Account) */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '4. Tujuan & Dasar Pemrosesan Data'
-                : '4. Purpose & Lawful Basis of Processing'}
+                ? '4. Invoice Tamu (Pembuat Instan Tanpa Akun)'
+                : '4. Guest Invoices (Instant Creator Without Account)'}
             </h2>
             <p className="text-[#17191c]/85">
+              {isId ? (
+                <>
+                  Saat kamu membuat invoice langsung melalui halaman{' '}
+                  <Link
+                    href="/create"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    Buat Invoice (/create)
+                  </Link>{' '}
+                  tanpa masuk ke akun, rincian yang kamu kirimkan (identitas
+                  pengirim, data klien, item layanan, pajak, dan info transfer
+                  bank opsional) disimpan di basis data PostgreSQL kami
+                  (Supabase) agar kami dapat menghasilkan dokumen PDF A4 dan
+                  tautan publik yang dapat dibagikan kepada klienmu.
+                </>
+              ) : (
+                <>
+                  When you create an invoice through the instant{' '}
+                  <Link
+                    href="/create"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    Invoice Creator (/create)
+                  </Link>{' '}
+                  without signing in, the details you submit (sender info,
+                  client details, line items, tax rates, and optional bank
+                  transfer info) are stored in our PostgreSQL database
+                  (Supabase) solely to generate your A4 PDF and shareable
+                  invoice link.
+                </>
+              )}
+            </p>
+            <p className="text-[#17191c]/85">
               {isId
-                ? 'Berdasarkan Pasal 20 UU PDP, kami memproses data pribadi kamu berdasarkan pelaksanaan perjanjian layanan, persetujuan eksplisit kamu saat mendaftar atau menggunakan fitur tertentu, kepatuhan kewajiban hukum, dan kepentingan sah menjaga keamanan platform. Kami tidak pernah menjual data pribadimu atau data klienmu kepada pihak ketiga mana pun.'
-                : 'Under Article 20 of UU PDP, we process personal data to perform our service contract with you, pursuant to your explicit consent, to comply with statutory obligations, and for our legitimate interest in maintaining platform security. We never sell your personal data or your clients’ data to third parties.'}
+                ? 'Kamu dapat mengklaim invoice tamu ke dalam akun Tagihin kapan saja menggunakan tautan klaim untuk mengelolanya di dashboard. Jika kamu tidak membuat akun dan ingin meminta perbaikan atau penghapusan invoice tamu berdasarkan UU PDP, kirim email ke hello@tagihin.id dengan menyertakan tautan atau nomor invoice terkait.'
+                : 'You may claim a guest invoice into a registered Tagihin account at any time using its claim link so you can manage or delete it from your dashboard. If you choose not to create an account and wish to request correction or deletion of a guest invoice under UU PDP, email hello@tagihin.id with the invoice link or number.'}
             </p>
           </section>
 
-          {/* 5. Third-Party Sub-processors */}
-          <section className="space-y-4">
+          {/* 5. Purpose & Legal Basis */}
+          <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '5. Prosesor Data Pihak Ketiga (Sub-processor)'
-                : '5. Third-Party Sub-Processors'}
+                ? '5. Tujuan & Dasar Pemrosesan Data'
+                : '5. Purpose & Lawful Basis of Processing'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
-                ? 'Untuk mengoperasikan Tagihin secara andal dan aman, kami bekerja sama dengan penyedia infrastruktur tepercaya berikut yang bertindak sebagai prosesor data sesuai ruang lingkup masing-masing:'
-                : 'To operate Tagihin reliably and securely, we rely on the following trusted infrastructure providers acting as data processors within their specific scopes:'}
+                ? 'Berdasarkan Pasal 20 UU PDP, kami memproses data pribadi kamu berdasarkan pelaksanaan perjanjian layanan, persetujuan eksplisit kamu saat mendaftar atau mengaktifkan fitur opsional (seperti analitik), kepatuhan kewajiban hukum, dan kepentingan sah menjaga keamanan platform. Kami tidak pernah menjual data pribadimu atau data klienmu kepada pihak ketiga mana pun.'
+                : 'Under Article 20 of UU PDP, we process personal data to perform our service contract with you, pursuant to your explicit consent (such as opt-in analytics), to comply with statutory obligations, and for our legitimate interest in maintaining platform security. We never sell your personal data or your clients’ data to third parties.'}
+            </p>
+          </section>
+
+          {/* 6. Third-Party SDK & Service Audit */}
+          <section className="space-y-4">
+            <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
+              {isId
+                ? '6. Audit SDK & Layanan Pihak Ketiga (Sub-processor)'
+                : '6. Third-Party SDK & Service Audit (Sub-Processors)'}
+            </h2>
+            <p className="text-[#17191c]/85">
+              {isId
+                ? 'Berikut adalah daftar lengkap seluruh SDK dan layanan eksternal yang digunakan oleh Tagihin beserta ruang lingkup pemrosesan datanya:'
+                : 'Below is a complete audit of every external SDK and third-party service used by Tagihin along with its data processing scope:'}
             </p>
             <Card variant="neutral" padding="md">
               <ul className="divide-y divide-[#ececec]">
-                {subProcessors.map((sp) => (
+                {thirdPartySdks.map((sdk) => (
                   <li
-                    key={sp.name}
-                    className="flex flex-col gap-1 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                    key={sdk.name}
+                    className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0"
                   >
-                    <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-[15px] font-[500] text-[#17191c]">
-                        {sp.name}
+                        {sdk.name}
                       </p>
-                      <p className="text-[14px] text-[#6b6f7a]">{sp.role}</p>
+                      <span className="text-[12px] text-[#777b86]">
+                        {sdk.region}
+                      </span>
                     </div>
-                    <span className="shrink-0 text-[13px] text-[#777b86]">
-                      {sp.region}
-                    </span>
+                    <p className="font-mono text-[12px] text-[#6b6f7a]">
+                      {sdk.packages}
+                    </p>
+                    <p className="text-[14px] text-[#17191c]/85">{sdk.role}</p>
+                    <p className="text-[12px] font-[450] text-[#6b6f7a]">
+                      {isId ? 'Status: ' : 'Scope: '}
+                      {sdk.consent}
+                    </p>
                   </li>
                 ))}
               </ul>
             </Card>
+            <Card variant="paper" padding="md">
+              <p className="text-[14px] font-[500] text-[#17191c]">
+                {isId
+                  ? 'Pustaka Lokal (Tanpa Pengiriman Data ke Pihak Ketiga)'
+                  : 'Local-Only Libraries (Zero External Data Transmission)'}
+              </p>
+              <p className="mt-1.5 text-[14px] leading-[1.55] text-[#6b6f7a]">
+                {isId
+                  ? 'Pembuatan dokumen PDF (pdfkit, @react-pdf/renderer), komponen antarmuka (@radix-ui/*), grafik (recharts), ikon (lucide-react), drag-and-drop (@dnd-kit/*), pengelolaan formulir (react-hook-form), utilitas tanggal/angka (date-fns, decimal.js-light), lokalisasi (next-intl), dan validasi skema (zod) seluruhnya berjalan secara lokal di browser kamu atau di server aplikasi Tagihin tanpa mengirimkan data ke server pihak ketiga.'
+                  : 'PDF rendering (pdfkit, @react-pdf/renderer), UI primitives (@radix-ui/*), charts (recharts), icons (lucide-react), drag-and-drop (@dnd-kit/*), form utilities (react-hook-form), date/decimal math (date-fns, decimal.js-light), localization (next-intl), and schema validation (zod) all execute locally in your browser or on Tagihin’s application server without transmitting data to third-party servers.'}
+              </p>
+            </Card>
           </section>
 
-          {/* 6. Retention */}
+          {/* 7. Cookies & Consent Preferences */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '6. Retensi Data' : '6. Data Retention'}
+              {isId
+                ? '7. Cookie & Preferensi Persetujuan'
+                : '7. Cookies & Consent Preferences'}
+            </h2>
+            <p className="text-[#17191c]/85">
+              {isId
+                ? 'Kami memisahkan penyimpanan peramban menjadi dua kategori yang jelas:'
+                : 'We separate browser storage and cookies into two clear categories:'}
+            </p>
+            <ul className="list-disc space-y-2 pl-5 text-[#17191c]/85">
+              <li>
+                <strong className="font-[500] text-[#17191c]">
+                  {isId
+                    ? 'Cookie & Penyimpanan Esensial (Selalu Aktif):'
+                    : 'Essential Cookies & Storage (Always Active):'}
+                </strong>{' '}
+                {isId
+                  ? 'Digunakan untuk menjaga sesi autentikasi Supabase, menyimpan preferensi tema tampilan (terang/gelap), bahasa (EN/ID), draf formulir lokal di browser kamu, serta pilihan persetujuan cookie milikmu.'
+                  : 'Required for Supabase authentication sessions, light/dark theme preference, language (EN/ID), local browser form drafts, and storing your cookie consent choice.'}
+              </li>
+              <li>
+                <strong className="font-[500] text-[#17191c]">
+                  {isId
+                    ? 'Analitik Opsional — Vercel Web Analytics (Nonaktif Secara Bawaan):'
+                    : 'Optional Analytics — Vercel Web Analytics (Off by Default):'}
+                </strong>{' '}
+                {isId
+                  ? 'Skrip @vercel/analytics tidak dimuat sampai kamu secara eksplisit memilih "Terima semua" atau mengaktifkannya melalui dialog Preferensi Cookie. Kami tidak memasang piksel iklan maupun pelacak lintas situs.'
+                  : 'The @vercel/analytics script is never loaded unless you explicitly click "Accept all" or enable it in Cookie Preferences. We do not use advertising pixels or cross-site trackers.'}
+              </li>
+            </ul>
+            <p className="text-[#17191c]/85">
+              {isId
+                ? 'Kamu dapat mengubah atau mencabut persetujuan analitik kapan saja dengan mengklik tombol "Preferensi cookie" di bagian footer situs.'
+                : 'You can update or revoke your analytics consent at any time by clicking "Cookie preferences" in the website footer.'}
+            </p>
+          </section>
+
+          {/* 8. Children's Privacy & Age Consent (UU PDP Pasal 25) */}
+          <section className="space-y-3">
+            <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
+              {isId
+                ? '8. Privasi Anak & Persetujuan Usia (UU PDP Pasal 25)'
+                : '8. Children’s Privacy & Age Consent (UU PDP Article 25)'}
+            </h2>
+            <p className="text-[#17191c]/85">
+              {isId
+                ? 'Tagihin ditujukan bagi pengguna berusia minimal 18 tahun (atau pengguna di bawah 18 tahun yang telah memperoleh persetujuan dan pengawasan terverifikasi dari orang tua atau wali yang sah sesuai Pasal 25 UU PDP). Kami tidak dengan sengaja mengumpulkan data pribadi anak di bawah usia 18 tahun tanpa otorisasi orang tua atau wali.'
+                : 'Tagihin is intended for business and freelance invoicing by individuals aged 18 years or older (or minors acting with verifiable consent and supervision from a parent or legal guardian, in accordance with Article 25 of Indonesia’s UU PDP). We do not knowingly collect personal data from children under 18 without verifiable parental or guardian authorization.'}
+            </p>
+            <p className="text-[#17191c]/85">
+              {isId ? (
+                <>
+                  Apabila kamu adalah orang tua atau wali yang mengetahui bahwa
+                  anak di bawah usia 18 tahun telah menyerahkan data pribadi ke
+                  Tagihin tanpa persetujuanmu, silakan hubungi kami segera di{' '}
+                  <a
+                    href="mailto:hello@tagihin.id"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    hello@tagihin.id
+                  </a>{' '}
+                  untuk pemeriksaan atau penghapusan data secara segera.
+                </>
+              ) : (
+                <>
+                  If you are a parent or legal guardian and believe a child
+                  under 18 has provided personal data to Tagihin without your
+                  consent, please contact us immediately at{' '}
+                  <a
+                    href="mailto:hello@tagihin.id"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    hello@tagihin.id
+                  </a>{' '}
+                  for prompt verification and erasure.
+                </>
+              )}
+            </p>
+          </section>
+
+          {/* 9. Retention */}
+          <section className="space-y-3">
+            <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
+              {isId ? '9. Retensi Data' : '9. Data Retention'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -310,10 +488,10 @@ export default async function PrivacyPage({
             </p>
           </section>
 
-          {/* 7. Security */}
+          {/* 10. Security */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '7. Keamanan Data' : '7. Data Security'}
+              {isId ? '10. Keamanan Data' : '10. Data Security'}
             </h2>
             <ul className="list-disc space-y-2 pl-5 text-[#17191c]/85">
               <li>
@@ -347,12 +525,12 @@ export default async function PrivacyPage({
             </ul>
           </section>
 
-          {/* 8. User Rights under UU PDP */}
+          {/* 11. User Rights under UU PDP */}
           <section className="space-y-4">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '8. Hak Kamu Berdasarkan UU PDP'
-                : '8. Your Rights Under UU PDP'}
+                ? '11. Hak Kamu Berdasarkan UU PDP'
+                : '11. Your Rights Under UU PDP'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -395,8 +573,8 @@ export default async function PrivacyPage({
                     : 'Right to Withdraw Consent & Inquire:'}
                 </strong>{' '}
                 {isId
-                  ? 'Mengajukan pertanyaan, keberatan, atau permintaan pelindungan data resmi melalui email ke hello@tagihin.id.'
-                  : 'Submit questions, consent withdrawals, or formal data protection requests by emailing hello@tagihin.id.'}
+                  ? 'Mengubah preferensi cookie kapan saja atau mengajukan permintaan pelindungan data resmi melalui email ke hello@tagihin.id.'
+                  : 'Change cookie preferences anytime or submit formal data protection requests by emailing hello@tagihin.id.'}
               </li>
             </ul>
 
@@ -450,10 +628,10 @@ export default async function PrivacyPage({
             </Card>
           </section>
 
-          {/* 9. Policy Updates */}
+          {/* 12. Policy Updates */}
           <section className="space-y-3 border-t border-[#ececec] pt-8">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '9. Perubahan Kebijakan' : '9. Changes to This Policy'}
+              {isId ? '12. Perubahan Kebijakan' : '12. Changes to This Policy'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId

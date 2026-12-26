@@ -77,6 +77,14 @@ export function InvoicesListClient({
   const [selectedMonth, setSelectedMonth] = React.useState('');
   const [search, setSearch] = React.useState(initialSearch);
 
+  React.useEffect(() => {
+    setActiveTab(normalizeTab(initialStatus));
+  }, [initialStatus]);
+
+  React.useEffect(() => {
+    setSearch(initialSearch);
+  }, [initialSearch]);
+
   const availableMonths = React.useMemo(() => {
     const months = new Set<string>();
     for (const inv of invoices) {
@@ -186,14 +194,14 @@ export function InvoicesListClient({
             download
             className={buttonStyles({ variant: 'ghost', size: 'md' })}
           >
-            <Download className="h-4 w-4" strokeWidth={1.6} />
+            <Download className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
             {t('exportCsv')}
           </a>
           <Link
             href="/app/invoices/new"
             className={buttonStyles({ variant: 'primary', size: 'md' })}
           >
-            <Plus className="h-4 w-4" strokeWidth={1.75} />
+            <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {t('newInvoice')}
           </Link>
         </div>
@@ -232,10 +240,13 @@ export function InvoicesListClient({
           <div className="w-full sm:w-64">
             <Input
               type="search"
+              aria-label={t('searchPlaceholder')}
               placeholder={t('searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              leftAddon={<Search className="h-4 w-4" strokeWidth={1.5} />}
+              leftAddon={
+                <Search className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              }
               className="py-2.5 text-[15px]"
             />
           </div>
@@ -261,14 +272,14 @@ export function InvoicesListClient({
                   setSearch('');
                 }}
               >
-                {t('tabs.all')}
+                {locale === 'id' ? 'Hapus filter' : 'Clear filters'}
               </Button>
             )}
             <Link
               href="/app/invoices/new"
               className={buttonStyles({ variant: 'primary' })}
             >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
+              <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               {t('newInvoice')}
             </Link>
           </div>
@@ -280,22 +291,22 @@ export function InvoicesListClient({
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#ececec]">
-                  <th className="pb-3 pr-4 text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 pr-4 text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('columns.number')}
                   </th>
                   <th className="pb-3 px-4 text-[14px] font-normal text-[#979799]">
                     {t('columns.client')}
                   </th>
-                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('columns.issueDate')}
                   </th>
-                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('columns.dueDate')}
                   </th>
-                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 px-4 text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('columns.status')}
                   </th>
-                  <th className="pb-3 pl-4 text-right text-[14px] font-normal text-[#979799]">
+                  <th className="pb-3 pl-4 text-right text-[14px] font-normal text-[#979799] whitespace-nowrap">
                     {t('columns.amount')}
                   </th>
                 </tr>
@@ -303,15 +314,26 @@ export function InvoicesListClient({
               <tbody>
                 {filtered.map((inv) => {
                   const displayStatus = getDisplayStatus(inv);
+                  const clientLabel = inv.client.company || inv.client.name;
                   return (
                     <tr
                       key={inv.id}
+                      tabIndex={0}
+                      role="link"
+                      aria-label={`${inv.number} — ${clientLabel}`}
                       onClick={() => router.push(`/app/invoices/${inv.id}`)}
-                      className="h-14 cursor-pointer border-b border-[#ececec] transition-colors hover:bg-[#fafafb]"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          router.push(`/app/invoices/${inv.id}`);
+                        }
+                      }}
+                      className="h-14 cursor-pointer border-b border-[#ececec] transition-colors hover:bg-[#fafafb] focus-visible:bg-[#fafafb] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#17191c] dark:focus-visible:outline-[#f4f4f6]"
                     >
                       <td className="py-3.5 pr-4 text-[15px] font-[450] text-[#17191c] tabular-nums whitespace-nowrap">
                         <Link
                           href={`/app/invoices/${inv.id}`}
+                          tabIndex={-1}
                           onClick={(e) => e.stopPropagation()}
                           className="hover:underline underline-offset-4"
                         >
@@ -320,7 +342,7 @@ export function InvoicesListClient({
                       </td>
                       <td className="py-3.5 px-4">
                         <p className="text-[15px] text-[#17191c]">
-                          {inv.client.company || inv.client.name}
+                          {clientLabel}
                         </p>
                         {inv.client.company &&
                           inv.client.name !== inv.client.company && (
@@ -335,7 +357,7 @@ export function InvoicesListClient({
                       <td className="py-3.5 px-4 text-[14px] text-[#777b86] tabular-nums whitespace-nowrap">
                         {formatDate(inv.due_date, locale)}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <StatusBadge
                           status={displayStatus}
                           label={t(`status.${displayStatus}`)}

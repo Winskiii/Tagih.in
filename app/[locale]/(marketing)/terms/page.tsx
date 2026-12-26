@@ -39,7 +39,11 @@ export default async function TermsPage({
     <div className="min-h-screen bg-white text-[#17191c]">
       <MarketingNav />
 
-      <main className="mx-auto max-w-[760px] px-4 py-12 sm:px-6 md:py-20">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[760px] px-4 py-12 sm:px-6 md:py-20 focus:outline-none"
+      >
         <header className="border-b border-[#ececec] pb-8">
           <CategoryTag>
             {isId ? 'Legal · Ketentuan Layanan' : 'Legal · Terms'}
@@ -49,8 +53,8 @@ export default async function TermsPage({
           </h1>
           <p className="mt-4 text-[15px] text-[#6b6f7a]">
             {isId
-              ? 'Berlaku efektif: 1 Januari 2026 · Pengelola: Tagihin™ by Winston Juliand'
-              : 'Effective date: January 1, 2026 · Operator: Tagihin™ by Winston Juliand'}
+              ? 'Berlaku efektif: 1 Januari 2026 · Pengelola: Tagihin™ — Dibangun & dioperasikan oleh Winston Juliand'
+              : 'Effective date: January 1, 2026 · Operator: Tagihin™ — Built & operated by Winston Juliand'}
           </p>
         </header>
 
@@ -102,12 +106,84 @@ export default async function TermsPage({
             </p>
           </section>
 
-          {/* 2. User Responsibilities & Tax Compliance */}
+          {/* 2. Eligibility & Age Consent (18+ / Guardian Consent) */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '2. Tanggung Jawab Pengguna & Kepatuhan Pajak'
-                : '2. User Responsibilities & Tax Compliance'}
+                ? '2. Kelayakan Pengguna & Persetujuan Usia (18+ / Wali)'
+                : '2. Eligibility & Age Consent (18+ / Guardian Consent)'}
+            </h2>
+            <p className="text-[#17191c]/85">
+              {isId
+                ? 'Layanan Tagihin ditujukan bagi individu yang berusia minimal 18 tahun atau memiliki kecakapan hukum untuk membuat perjanjian bisnis yang mengikat di yurisdiksi tempat tinggalnya. Apabila kamu berusia di bawah 18 tahun, kamu hanya dapat mendaftar atau menggunakan Tagihin dengan persetujuan dan pengawasan terverifikasi dari orang tua atau wali yang sah sesuai Pasal 25 UU PDP Republik Indonesia. Dengan mendaftar atau menggunakan layanan, kamu menyatakan telah memenuhi persyaratan usia atau persetujuan wali tersebut.'
+                : 'Tagihin is intended for individuals who are at least 18 years old or have legal capacity to enter into binding commercial agreements in their jurisdiction. If you are under 18 years of age, you may only register or use Tagihin with the verifiable consent and supervision of a parent or legal guardian, consistent with Article 25 of Indonesia’s Personal Data Protection Law (UU PDP). By creating an account or using the service, you represent that you meet this eligibility requirement.'}
+            </p>
+          </section>
+
+          {/* 3. Guest Invoice Creation */}
+          <section className="space-y-3">
+            <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
+              {isId
+                ? '3. Pembuatan Invoice Tamu Tanpa Akun'
+                : '3. Guest Invoice Creation'}
+            </h2>
+            <p className="text-[#17191c]/85">
+              {isId ? (
+                <>
+                  Melalui pembuat invoice instan di{' '}
+                  <Link
+                    href="/create"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    /create
+                  </Link>
+                  , kamu dapat menyusun invoice, mengunduh PDF A4, dan membuat
+                  tautan publik tanpa mendaftar akun terlebih dahulu. Kamu
+                  bertanggung jawab penuh atas kebenaran data, legalitas
+                  transaksi, serta kerahasiaan tautan publik yang kamu bagikan
+                  kepada klienmu. Invoice tamu dapat diklaim ke dalam akun
+                  Tagihin kapan saja, atau diminta untuk dihapus melalui{' '}
+                  <a
+                    href="mailto:hello@tagihin.id"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    hello@tagihin.id
+                  </a>
+                  .
+                </>
+              ) : (
+                <>
+                  Through the instant invoice builder at{' '}
+                  <Link
+                    href="/create"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    /create
+                  </Link>
+                  , you may compose an invoice, download an A4 PDF, and generate
+                  a shareable link without registering an account first. You are
+                  solely responsible for the accuracy and legality of the
+                  invoice content and for sharing the generated link only with
+                  intended recipients. Guest invoices may later be claimed into
+                  a Tagihin account, or requested for deletion via{' '}
+                  <a
+                    href="mailto:hello@tagihin.id"
+                    className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
+                  >
+                    hello@tagihin.id
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          </section>
+
+          {/* 4. User Responsibilities & Tax Compliance */}
+          <section className="space-y-3">
+            <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
+              {isId
+                ? '4. Tanggung Jawab Pengguna & Kepatuhan Pajak'
+                : '4. User Responsibilities & Tax Compliance'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -144,12 +220,12 @@ export default async function TermsPage({
             </ul>
           </section>
 
-          {/* 3. Payment Processing, Settlement & Refunds (Crucial for Xendit KYC) */}
+          {/* 5. Payment Processing, Settlement & Refunds */}
           <section className="space-y-4">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '3. Pemrosesan Pembayaran, Penyelesaian Dana & Pengembalian Dana (Refund)'
-                : '3. Payment Processing, Settlement & Refund Disclaimer'}
+                ? '5. Pemrosesan Pembayaran, Penyelesaian Dana & Pengembalian Dana (Refund)'
+                : '5. Payment Processing, Settlement & Refund Disclaimer'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -182,24 +258,24 @@ export default async function TermsPage({
             </Card>
           </section>
 
-          {/* 4. Acceptable Use */}
+          {/* 6. Acceptable Use */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '4. Penggunaan yang Diperbolehkan' : '4. Acceptable Use'}
+              {isId ? '6. Penggunaan yang Diperbolehkan' : '6. Acceptable Use'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
-                ? 'Kamu setuju untuk tidak menggunakan Tagihin untuk menerbitkan invoice fiktif, aktivitas penipuan, pencucian uang, perjudian ilegal, penjualan barang atau jasa yang melanggar hukum Indonesia maupun kebijakan Xendit/Stripe, pengiriman spam massal, atau upaya mengganggu keamanan dan ketersediaan layanan. Kami berhak menangguhkan atau menghentikan akun yang melanggar ketentuan ini.'
-                : 'You agree not to use Tagihin for fictitious invoicing, fraud, money laundering, illegal gambling, prohibited goods or services under Indonesian law or Xendit/Stripe acceptable use policies, unsolicited bulk email spam, or attempts to disrupt platform security or availability. We reserve the right to suspend or terminate accounts that violate this policy.'}
+                ? 'Kamu setuju untuk tidak menggunakan Tagihin untuk menerbitkan invoice fiktif, aktivitas penipuan, pencucian uang, perjudian ilegal, penjualan barang atau jasa yang melanggar hukum Indonesia maupun kebijakan Xendit/Stripe, pengiriman spam massal, atau upaya mengganggu keamanan dan ketersediaan layanan. Kami berhak menangguhkan atau menghentikan akun atau menghapus invoice tamu yang melanggar ketentuan ini.'
+                : 'You agree not to use Tagihin for fictitious invoicing, fraud, money laundering, illegal gambling, prohibited goods or services under Indonesian law or Xendit/Stripe acceptable use policies, unsolicited bulk email spam, or attempts to disrupt platform security or availability. We reserve the right to suspend or terminate accounts or remove guest invoices that violate this policy.'}
             </p>
           </section>
 
-          {/* 5. Data Ownership & Termination */}
+          {/* 7. Data Ownership & Termination */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '5. Kepemilikan Data & Penghentian Akun'
-                : '5. Data Ownership & Account Deletion'}
+                ? '7. Kepemilikan Data & Penghentian Akun'
+                : '7. Data Ownership & Account Deletion'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -208,10 +284,10 @@ export default async function TermsPage({
             </p>
           </section>
 
-          {/* 6. Limitation of Liability */}
+          {/* 8. Limitation of Liability */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '6. Batasan Tanggung Jawab' : '6. Limitation of Liability'}
+              {isId ? '8. Batasan Tanggung Jawab' : '8. Limitation of Liability'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -220,12 +296,12 @@ export default async function TermsPage({
             </p>
           </section>
 
-          {/* 7. Governing Law */}
+          {/* 9. Governing Law */}
           <section className="space-y-3">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
               {isId
-                ? '7. Hukum yang Berlaku & Penyelesaian Sengketa'
-                : '7. Governing Law & Dispute Resolution'}
+                ? '9. Hukum yang Berlaku & Penyelesaian Sengketa'
+                : '9. Governing Law & Dispute Resolution'}
             </h2>
             <p className="text-[#17191c]/85">
               {isId
@@ -234,28 +310,53 @@ export default async function TermsPage({
             </p>
           </section>
 
-          {/* 8. Contact */}
+          {/* 10. Operator / Business Details & Contact */}
           <section className="space-y-3 border-t border-[#ececec] pt-8">
             <h2 className="text-[22px] font-[450] tracking-[-0.01em] text-[#17191c]">
-              {isId ? '8. Hubungi Kami' : '8. Contact'}
+              {isId
+                ? '10. Detail Penyelenggara & Kontak'
+                : '10. Operator / Business Details & Contact'}
             </h2>
             <Card variant="neutral" padding="md">
-              <p className="text-[15px] text-[#17191c]">
-                {isId
-                  ? 'Untuk pertanyaan terkait Syarat & Ketentuan, verifikasi pembayaran, atau dukungan akun, hubungi:'
-                  : 'For questions regarding these Terms of Service, payment compliance, or account support, contact:'}
-              </p>
-              <p className="mt-2 text-[15px] font-[480] text-[#17191c]">
-                Winston Juliand — Tagihin™
-              </p>
-              <p className="mt-0.5 text-[15px] text-[#6b6f7a]">
-                <a
-                  href="mailto:hello@tagihin.id"
-                  className="text-[#17191c] underline underline-offset-4 hover:text-[#6b6f7a]"
-                >
-                  hello@tagihin.id
-                </a>
-              </p>
+              <dl className="grid grid-cols-1 gap-3 text-[15px] sm:grid-cols-2">
+                <div>
+                  <dt className="text-[#6b6f7a]">
+                    {isId ? 'Penyelenggara' : 'Operator'}
+                  </dt>
+                  <dd className="mt-0.5 font-[480] text-[#17191c]">
+                    Tagihin™ — Winston Juliand
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#6b6f7a]">
+                    {isId ? 'Email Kontak' : 'Contact Email'}
+                  </dt>
+                  <dd className="mt-0.5 font-[480] text-[#17191c]">
+                    <a
+                      href="mailto:hello@tagihin.id"
+                      className="underline underline-offset-4 hover:text-[#6b6f7a]"
+                    >
+                      hello@tagihin.id
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#6b6f7a]">
+                    {isId ? 'Yurisdiksi' : 'Jurisdiction'}
+                  </dt>
+                  <dd className="mt-0.5 text-[#17191c]">Jakarta, Indonesia</dd>
+                </div>
+                <div>
+                  <dt className="text-[#6b6f7a]">
+                    {isId ? 'Status' : 'Classification'}
+                  </dt>
+                  <dd className="mt-0.5 text-[#17191c]">
+                    {isId
+                      ? 'Perangkat lunak penagihan independen'
+                      : 'Independent invoicing software tool'}
+                  </dd>
+                </div>
+              </dl>
             </Card>
             <p className="pt-1 text-[14px] text-[#6b6f7a]">
               {isId ? 'Lihat juga: ' : 'See also: '}

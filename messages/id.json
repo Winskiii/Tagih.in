@@ -6,7 +6,7 @@
   "nav": {
     "product": "Produk",
     "pricing": "Harga",
-    "customers": "Pelanggan",
+    "createInvoice": "Buat invoice",
     "resources": "Panduan",
     "signIn": "Masuk",
     "getStarted": "Mulai gratis",
@@ -18,15 +18,17 @@
     "demoBadge": "Mode demo",
     "signOut": "Keluar",
     "privacy": "Kebijakan Privasi",
-    "terms": "Syarat & Ketentuan"
+    "terms": "Syarat & Ketentuan",
+    "cookiePreferences": "Preferensi cookie"
   },
   "landing": {
     "heroTitleStart": "Ditagih dengan",
     "heroTitleItalic": "anggun",
     "heroTitleEnd": ".",
     "heroSubtitle": "Invoice yang rapi, pembayaran lokal Indonesia, dan gambaran tenang atas piutangmu — tanpa ribet spreadsheet.",
-    "ctaPrimary": "Mulai menagih — gratis",
+    "ctaPrimary": "Buat invoice — gratis",
     "ctaSecondary": "Lihat contoh invoice",
+    "samplePreview": "Contoh pratinjau",
     "featuresTitle": "Yang kamu butuh, tanpa yang berlebihan.",
     "featuresSubtitle": "Dirancang tenang untuk freelancer dan bisnis kecil di Indonesia.",
     "feature1Tag": "Dokumen editorial",
@@ -43,13 +45,14 @@
     "feature3Link": "Jelajahi beranda →",
     "paymentsTitle": "Dibayar lewat QRIS, VA, atau kartu — otomatis.",
     "paymentsSubtitle": "Tidak perlu lagi mencocokkan bukti transfer di WhatsApp. Webhook menandai lunas dan mengirim kwitansi secara otomatis.",
-    "testimonialLabel": "Catatan pengguna",
-    "testimonialQuote": "“Dulu klien butuh tiga minggu untuk bayar invoice Word kami. Dengan tautan Tagihin dan tombol QRIS, enam tagihan terakhir lunas kurang dari empat hari.”",
-    "testimonialAuthor": "Winston Juliand — Pendiri, Winston Studio Jakarta",
+    "instantLabel": "Pembuat invoice instan",
+    "instantTitle": "Buat invoice langsung sekarang — tanpa perlu daftar akun.",
+    "instantBody": "Isi profil bisnis, data klien, daftar layanan, serta PPN atau PPh 23 opsional langsung di browser. Hasilkan PDF A4 dan tautan invoice siap kirim seketika, atau masuk kapan saja untuk menyimpan riwayatmu.",
+    "instantCta": "Buka pembuat invoice",
     "pricingTitle": "Harga yang sederhana dan tenang.",
-    "pricingSubtitle": "Gratis selama beta publik — klien, PDF, dan tautan pembayaran lokal tanpa batas.",
-    "finalCtaTitle": "Invoice berikutnya cukup tiga menit.",
-    "finalCtaSubtitle": "Coba Tagihin langsung dengan data demo Winston Studio atau hubungkan proyek Supabase milikmu."
+    "pricingSubtitle": "Gratis selama beta publik — buat invoice seketika, unduh PDF A4, dan bagikan tautan pembayaran lokal.",
+    "finalCtaTitle": "Buat invoice berikutnya langsung di browser.",
+    "finalCtaSubtitle": "Susun dan unduh invoice A4 langsung tanpa mendaftar, atau masuk untuk menyimpan daftar klien dan memantau riwayat pembayaran."
   },
   "auth": {
     "welcomeBack": "Selamat datang kembali.",
@@ -106,7 +109,7 @@
     "byOutstanding": "Berdasarkan piutang",
     "recentInvoices": "Invoice terbaru",
     "viewAll": "Lihat semua invoice →",
-    "emptyTitle": "Invoice pertamamu hanya tiga menit lagi.",
+    "emptyTitle": "Buat invoice pertamamu.",
     "emptyBody": "Tambahkan klien, masukkan rincian layanan, dan bagikan tautan yang bisa dibayar dengan QRIS atau virtual account.",
     "emptyCta": "Buat invoice pertamamu"
   },

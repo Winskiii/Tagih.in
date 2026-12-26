@@ -6,7 +6,7 @@
   "nav": {
     "product": "Product",
     "pricing": "Pricing",
-    "customers": "Customers",
+    "createInvoice": "Create invoice",
     "resources": "Resources",
     "signIn": "Sign in",
     "getStarted": "Get started",
@@ -18,15 +18,17 @@
     "demoBadge": "Demo mode",
     "signOut": "Sign out",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service"
+    "terms": "Terms of Service",
+    "cookiePreferences": "Cookie preferences"
   },
   "landing": {
     "heroTitleStart": "Get paid like you",
     "heroTitleItalic": "mean",
     "heroTitleEnd": "it.",
     "heroSubtitle": "Beautiful invoices, local Indonesian payments, and a calm view of what you're owed — without spreadsheet clutter.",
-    "ctaPrimary": "Start invoicing — free",
+    "ctaPrimary": "Create invoice — free",
     "ctaSecondary": "See a sample invoice",
+    "samplePreview": "Sample preview",
     "featuresTitle": "Everything you need, nothing you don't.",
     "featuresSubtitle": "Quiet craft for freelancers and small businesses across Indonesia.",
     "feature1Tag": "Editorial documents",
@@ -43,13 +45,14 @@
     "feature3Link": "Explore dashboard →",
     "paymentsTitle": "Paid with QRIS, VA, or card — automatically.",
     "paymentsSubtitle": "No more matching transfer screenshots in WhatsApp. Webhooks reconcile payments and email receipts the moment funds clear.",
-    "testimonialLabel": "Customer note",
-    "testimonialQuote": "“Clients used to take three weeks to pay our Word invoices. With Tagihin's link and QRIS button, our last six retainers settled in under four days.”",
-    "testimonialAuthor": "Winston Juliand — Founder, Winston Studio Jakarta",
+    "instantLabel": "Instant invoice builder",
+    "instantTitle": "Create an invoice right now — no account required.",
+    "instantBody": "Enter your business details, client info, line items, and optional PPN or PPh 23 directly in your browser. Generate an A4 PDF and a shareable invoice link immediately, or sign in later to save your history.",
+    "instantCta": "Open invoice builder",
     "pricingTitle": "Simple, quiet pricing.",
-    "pricingSubtitle": "Free during public beta — unlimited clients, PDFs, and local payment links.",
-    "finalCtaTitle": "Your next invoice takes three minutes.",
-    "finalCtaSubtitle": "Try Tagihin immediately with Winston Studio demo data or connect your own Supabase account."
+    "pricingSubtitle": "Free during public beta — create invoices instantly, download A4 PDFs, and share local payment links.",
+    "finalCtaTitle": "Create your next invoice right now.",
+    "finalCtaSubtitle": "Build and download an A4 invoice immediately with zero signup, or sign in to save clients and track payment history."
   },
   "auth": {
     "welcomeBack": "Welcome back.",
@@ -106,7 +109,7 @@
     "byOutstanding": "By outstanding",
     "recentInvoices": "Recent invoices",
     "viewAll": "View all invoices →",
-    "emptyTitle": "Your first invoice is three minutes away.",
+    "emptyTitle": "Create your first invoice.",
     "emptyBody": "Add a client, list your line items, and share a link they can pay with QRIS or virtual account.",
     "emptyCta": "Create your first invoice"
   },

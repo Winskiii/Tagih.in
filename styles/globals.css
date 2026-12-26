@@ -105,6 +105,111 @@ body {
   outline-offset: 2px;
 }
 
+/* Skip to Main Content Link (Keyboard Accessibility) */
+.steep-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background-color: #17191c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: var(--shadow-subtle-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: top 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.steep-skip-link:focus,
+.steep-skip-link:focus-visible {
+  top: 16px;
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid #5d2a1a;
+  outline-offset: 2px;
+}
+
+html.dark .steep-skip-link {
+  background-color: #f4f4f6;
+  color: #111214;
+}
+
+html.dark .steep-skip-link:focus,
+html.dark .steep-skip-link:focus-visible {
+  outline-color: #f0b896;
+}
+
+/* Useful Feedback & Modal Animations */
+@keyframes steep-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes steep-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes steep-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes steep-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.steep-toast-in {
+  animation: steep-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.steep-dialog-in {
+  animation: steep-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.steep-overlay-in {
+  animation: steep-overlay-in 180ms ease-out both;
+}
+
+.steep-check-pop {
+  animation: steep-check-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Top Scroll Progress Hairline */
 .steep-scroll-progress {
   background-color: #17191c;
@@ -154,6 +259,15 @@ html.dark .steep-scroll-progress {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+    transition: none !important;
+  }
+  .steep-toast-in,
+  .steep-dialog-in,
+  .steep-overlay-in,
+  .steep-check-pop {
+    animation: none !important;
+  }
+  .steep-skip-link {
     transition: none !important;
   }
 }
@@ -311,7 +425,8 @@ html.dark .hover\:bg-white:hover {
   color: #f4f4f6;
 }
 html.dark .hover\:bg-\[\#f5d1bc\]:hover,
-html.dark .hover\:bg-\[\#fbe1d1\]:hover {
+html.dark .hover\:bg-\[\#fbe1d1\]:hover,
+html.dark .focus\:bg-\[\#fbe1d1\]:focus {
   background-color: #4b2f22;
   color: #fde2d0;
 }
@@ -384,7 +499,8 @@ html.dark .text-\[\#979799\] {
 html.dark .text-\[\#a3a6af\] {
   color: #9498a6;
 }
-html.dark .text-\[\#5d2a1a\] {
+html.dark .text-\[\#5d2a1a\],
+html.dark .hover\:text-\[\#5d2a1a\]:hover {
   color: #fde2d2;
 }
 html.dark .text-\[\#5d2a1a\]\/90 {
@@ -510,6 +626,7 @@ html.dark svg circle[fill="#ffffff"] {
   body > div > footer,
   aside,
   .steep-no-print,
+  .steep-skip-link,
   .steep-theme-toggle,
   .steep-scroll-progress {
     display: none !important;

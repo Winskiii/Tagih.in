@@ -82,7 +82,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               key={item.id}
               role={isError ? 'alert' : 'status'}
               className={cn(
-                'pointer-events-auto flex w-full items-center justify-between gap-3 rounded-[16px] px-4 py-3.5 text-[15px] leading-[1.4] shadow-[var(--shadow-subtle)] transition-all duration-200',
+                'steep-toast-in pointer-events-auto flex w-full items-center justify-between gap-3 rounded-[16px] px-4 py-3.5 text-[15px] leading-[1.4] shadow-[var(--shadow-subtle)] transition-all duration-200',
                 isError
                   ? 'steep-toast-error border-l-2 border-[#5d2a1a] bg-[#fbe1d1] text-[#5d2a1a]'
                   : 'steep-toast-default bg-white text-[#17191c]'
@@ -92,7 +92,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 {isSuccess && (
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#17191c] text-[11px] text-white"
+                    className="steep-check-pop mt-[3px] inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#17191c] text-[10px] leading-none text-white"
                   >
                     ✓
                   </span>
@@ -138,7 +138,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                       : 'text-[#777b86] hover:bg-[#f2f2f3]'
                   )}
                 >
-                  <X className="h-4 w-4" strokeWidth={1.5} />
+                  <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             </div>

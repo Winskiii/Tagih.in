@@ -70,7 +70,7 @@ export function HeroSection() {
 
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <Link
-              href="/app/dashboard"
+              href="/create"
               className={buttonStyles({ variant: 'primary', size: 'lg', className: 'w-full sm:w-auto' })}
             >
               {t('ctaPrimary')}
@@ -93,10 +93,15 @@ export function HeroSection() {
             padding="none"
             className="animate-steep-float h-full overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-[#ececec] px-5 py-3.5">
-              <span className="text-[14px] font-[450] text-[#17191c]">
-                Recent invoices
-              </span>
+            <div className="flex items-center justify-between gap-2 border-b border-[#ececec] px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] font-[450] text-[#17191c]">
+                  Recent invoices
+                </span>
+                <span className="inline-flex items-center rounded-full bg-[#f2f2f3] px-2.5 py-0.5 text-[11px] font-[450] text-[#6b6f7a]">
+                  {t('samplePreview')}
+                </span>
+              </div>
               <span className="text-[13px] text-[#979799]">Winston Studio</span>
             </div>
             <div className="overflow-x-auto">
@@ -154,7 +159,12 @@ export function HeroSection() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[14px] text-[#979799]">Paid this month</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[14px] text-[#979799]">Paid this month</p>
+                  <span className="inline-flex items-center rounded-full bg-[#f2f2f3] px-2.5 py-0.5 text-[11px] font-[450] text-[#6b6f7a]">
+                    {t('samplePreview')}
+                  </span>
+                </div>
                 <p className="mt-1.5 text-[28px] font-[500] leading-[1.15] tracking-[-0.02em] text-[#17191c] tabular-nums">
                   Rp 48,2 jt
                 </p>
@@ -170,7 +180,7 @@ export function HeroSection() {
                 viewBox="0 0 280 76"
                 className="h-[76px] w-full overflow-visible"
                 role="img"
-                aria-label="Paid this month upward trend sparkline"
+                aria-label="Illustrative sample sparkline for monthly paid invoices"
               >
                 <defs>
                   <linearGradient
@@ -214,9 +224,14 @@ export function HeroSection() {
             className="animate-steep-float h-full"
             style={{ animationDelay: '2.4s' }}
           >
-            <div className="flex items-baseline justify-between">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[14px] text-[#979799]">Revenue received</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[14px] text-[#979799]">Revenue received</p>
+                  <span className="inline-flex items-center rounded-full bg-[#f2f2f3] px-2.5 py-0.5 text-[11px] font-[450] text-[#6b6f7a]">
+                    {t('samplePreview')}
+                  </span>
+                </div>
                 <p className="mt-1 text-[20px] font-[500] tracking-[-0.01em] text-[#17191c] tabular-nums">
                   Rp 214,6 jt
                 </p>
@@ -229,7 +244,7 @@ export function HeroSection() {
                 viewBox="0 0 320 96"
                 className="h-[96px] w-full overflow-visible"
                 role="img"
-                aria-label="Revenue trend from August to December"
+                aria-label="Illustrative sample revenue chart from August to December"
               >
                 <path
                   d="M 8 76 C 46 68, 66 56, 86 58 C 118 61, 138 36, 162 40 C 194 45, 218 22, 240 24 C 270 26, 290 14, 312 10"
@@ -276,8 +291,13 @@ export function HeroSection() {
             className="animate-steep-float flex h-full flex-col justify-between"
             style={{ animationDelay: '3.6s' }}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] text-[#979799]">Quick draft</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] text-[#979799]">Quick draft</span>
+                <span className="inline-flex items-center rounded-full bg-[#f2f2f3] px-2.5 py-0.5 text-[11px] font-[450] text-[#6b6f7a]">
+                  {t('samplePreview')}
+                </span>
+              </div>
               <span className="text-[13px] text-[#6b6f7a]">
                 PPN 11% · PPh 23 ready
               </span>
@@ -293,18 +313,18 @@ export function HeroSection() {
               <div className="mt-5 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <Link
-                    href="/app/clients"
-                    aria-label="Mention client"
+                    href="/create"
+                    aria-label="Open invoice creator with client details"
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#777b86] transition-colors hover:bg-[#f2f2f3] hover:text-[#17191c]"
                   >
-                    <AtSign className="h-4 w-4" strokeWidth={1.5} />
+                    <AtSign className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   </Link>
                   <Link
-                    href="/app/invoices/new"
-                    aria-label="Invoice tax details"
+                    href="/create"
+                    aria-label="Configure invoice tax details"
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#777b86] transition-colors hover:bg-[#f2f2f3] hover:text-[#17191c]"
                   >
-                    <Info className="h-4 w-4" strokeWidth={1.5} />
+                    <Info className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   </Link>
                   <span className="ml-1 hidden text-[13px] text-[#979799] sm:inline">
                     Due in 14 days · IDR
@@ -312,11 +332,11 @@ export function HeroSection() {
                 </div>
 
                 <Link
-                  href="/app/invoices/new"
-                  aria-label="Create invoice from quick composer"
+                  href="/create"
+                  aria-label="Create invoice now"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#17191c] text-white transition-colors hover:bg-[#2a2d31]"
                 >
-                  <ArrowUp className="h-4 w-4" strokeWidth={1.75} />
+                  <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
             </div>

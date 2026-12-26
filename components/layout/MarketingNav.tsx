@@ -13,6 +13,7 @@ export function MarketingNav() {
   const t = useTranslations('nav');
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -21,10 +22,25 @@ export function MarketingNav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const navLinks = [
     { href: '/#features', label: t('product') },
+    { href: '/create', label: t('createInvoice') },
     { href: '/pricing', label: t('pricing') },
-    { href: '/#customers', label: t('customers') },
     { href: '/#payments', label: t('resources') },
   ];
 
@@ -66,7 +82,7 @@ export function MarketingNav() {
             {t('signIn')} →
           </Link>
           <Link
-            href="/app/dashboard"
+            href="/create"
             className={buttonStyles({ variant: 'primary', size: 'md' })}
           >
             {t('getStarted')}
@@ -76,6 +92,7 @@ export function MarketingNav() {
         <div className="flex items-center gap-2 md:hidden">
           <LanguageSwitcher />
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
@@ -83,9 +100,9 @@ export function MarketingNav() {
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#17191c] hover:bg-[#f2f2f3] cursor-pointer"
           >
             {mobileOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.5} />
+              <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.5} />
+              <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -93,7 +110,7 @@ export function MarketingNav() {
 
       {mobileOpen && (
         <div className="border-t border-[#ececec] bg-white px-6 pb-6 pt-4 md:hidden">
-          <nav className="flex flex-col gap-3">
+          <nav aria-label="Mobile" className="flex flex-col gap-3">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
@@ -107,7 +124,7 @@ export function MarketingNav() {
           </nav>
           <div className="mt-5 flex flex-col gap-3 border-t border-[#ececec] pt-5">
             <Link
-              href="/app/dashboard"
+              href="/create"
               onClick={() => setMobileOpen(false)}
               className={buttonStyles({
                 variant: 'primary',

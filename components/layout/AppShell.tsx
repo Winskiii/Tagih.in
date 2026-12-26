@@ -231,7 +231,7 @@ export function AppShell({
                 className: 'h-10 px-4 text-[14px] sm:text-[15px]',
               })}
             >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
+              <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden sm:inline">{t('newInvoice')}</span>
               <span className="sm:hidden">New</span>
             </Link>
@@ -274,7 +274,7 @@ export function AppShell({
                         onClick={(e) => handleNavClick('/app/settings', e)}
                         className="flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] focus:bg-[#f2f2f3]"
                       >
-                        <Sliders className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
+                        <Sliders className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} aria-hidden="true" />
                         {t('settings')}
                       </Link>
                     </DropdownMenu.Item>
@@ -283,7 +283,7 @@ export function AppShell({
                         href="/onboarding"
                         className="flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] focus:bg-[#f2f2f3]"
                       >
-                        <Sparkles className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
+                        <Sparkles className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} aria-hidden="true" />
                         Business setup
                       </Link>
                     </DropdownMenu.Item>
@@ -292,7 +292,7 @@ export function AppShell({
                         href="/"
                         className="flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] focus:bg-[#f2f2f3]"
                       >
-                        <ExternalLink className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
+                        <ExternalLink className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} aria-hidden="true" />
                         Marketing site
                       </Link>
                     </DropdownMenu.Item>
@@ -303,7 +303,7 @@ export function AppShell({
                       onSelect={handleSignOut}
                       className="flex w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-[14px] text-[#17191c] outline-none hover:bg-[#f2f2f3] focus:bg-[#f2f2f3] cursor-pointer"
                     >
-                      <LogOut className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} />
+                      <LogOut className="h-4 w-4 text-[#777b86]" strokeWidth={1.5} aria-hidden="true" />
                       {t('signOut')}
                     </DropdownMenu.Item>
                   </div>
@@ -315,7 +315,11 @@ export function AppShell({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pb-16"
+      >
         {children}
       </main>
 
@@ -337,7 +341,7 @@ export function AppShell({
                 onClick={(e) => handleNavClick(item.href, e)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[12px] transition-colors active:scale-[0.97]',
+                  'flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[12px] transition-colors active:scale-[0.97] motion-reduce:active:scale-100',
                   active || pending
                     ? 'font-[450] text-[#17191c]'
                     : 'font-normal text-[#6b6f7a]'
@@ -346,6 +350,7 @@ export function AppShell({
                 <Icon
                   className="h-5 w-5"
                   strokeWidth={active || pending ? 1.85 : 1.5}
+                  aria-hidden="true"
                 />
                 <span className="truncate">{item.label}</span>
               </Link>
