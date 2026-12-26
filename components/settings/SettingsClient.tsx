@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Download, LogOut, Plus, Trash2 } from 'lucide-react';
+import { Download, Eye, EyeOff, KeyRound, LogOut, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import {
@@ -235,6 +235,10 @@ export function SettingsClient({
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = React.useState('');
   const [deletingAccount, setDeletingAccount] = React.useState(false);
+  const [newPassword, setNewPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
+  const [showNewPassword, setShowNewPassword] = React.useState(false);
+  const [savingPassword, setSavingPassword] = React.useState(false);
 
   const draftHydratedRef = React.useRef(false);
 
@@ -678,6 +682,66 @@ export function SettingsClient({
     }
     router.replace(pathname, { locale: nextLocale });
     setSwitchingLocale(false);
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isDemo) return;
+    if (newPassword.length < 8) {
+      toast({
+        title: isId
+          ? 'Kata sandi minimal 8 karakter'
+          : 'Password must be at least 8 characters',
+        variant: 'error',
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: isId
+          ? 'Konfirmasi kata sandi tidak cocok'
+          : 'Passwords do not match',
+        variant: 'error',
+      });
+      return;
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) return;
+
+    setSavingPassword(true);
+    try {
+      const { createBrowserClient } = await import('@supabase/ssr');
+      const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (error) {
+        toast({
+          title: isId ? 'Gagal menyimpan kata sandi' : 'Failed to save password',
+          description: error.message,
+          variant: 'error',
+        });
+        return;
+      }
+      setNewPassword('');
+      setConfirmPassword('');
+      toast({
+        title: isId ? 'Kata sandi diperbarui' : 'Password updated',
+        description: isId
+          ? 'Sekarang kamu bisa masuk langsung dengan email dan kata sandi.'
+          : 'You can now sign in directly with your email and password.',
+        variant: 'success',
+      });
+    } catch {
+      toast({
+        title: isId ? 'Gagal menyimpan kata sandi' : 'Failed to save password',
+        variant: 'error',
+      });
+    } finally {
+      setSavingPassword(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -1423,6 +1487,77 @@ export function SettingsClient({
               </div>
             </form>
           </Card>
+
+          {!isDemo && (
+            <Card variant="neutral" padding="lg">
+              <form onSubmit={handleUpdatePassword} className="space-y-5">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#17191c]">
+                    <KeyRound className="h-4 w-4" strokeWidth={1.6} />
+                  </span>
+                  <div>
+                    <h2 className="text-[20px] font-[450] text-[#17191c]">
+                      {isId ? 'Kata sandi akun' : 'Account password'}
+                    </h2>
+                    <p className="mt-1 text-[14px] text-[#6b6f7a]">
+                      {isId
+                        ? 'Atur atau ubah kata sandi agar kamu bisa masuk langsung tanpa menunggu tautan email.'
+                        : 'Set or update a password so you can sign in directly without waiting for a magic link.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="relative">
+                    <Input
+                      type={showNewPassword ? 'text' : 'password'}
+                      label={isId ? 'Kata sandi baru' : 'New password'}
+                      placeholder="Min. 8 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      autoComplete="new-password"
+                      className="pr-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((p) => !p)}
+                      aria-label={
+                        showNewPassword ? 'Hide password' : 'Show password'
+                      }
+                      className="absolute right-3 top-[38px] inline-flex h-8 w-8 items-center justify-center rounded-full text-[#777b86] hover:bg-[#f2f2f3] hover:text-[#17191c] cursor-pointer"
+                    >
+                      {showNewPassword ? (
+                        <EyeOff className="h-4 w-4" strokeWidth={1.6} />
+                      ) : (
+                        <Eye className="h-4 w-4" strokeWidth={1.6} />
+                      )}
+                    </button>
+                  </div>
+                  <Input
+                    type={showNewPassword ? 'text' : 'password'}
+                    label={
+                      isId ? 'Konfirmasi kata sandi' : 'Confirm password'
+                    }
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="sm"
+                    loading={savingPassword}
+                  >
+                    {isId ? 'Simpan kata sandi' : 'Save password'}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
 
           {isDemo && (
             <Card variant="peach" padding="md">
