@@ -4,6 +4,9 @@ import * as React from 'react';
 import { Download, Eye, EyeOff, KeyRound, LogOut, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import ParticleButton, {
+  type ParticleButtonStatus,
+} from '@/components/kokonutui/particle-button';
 import {
   createBankAccountAction,
   createTaxRateAction,
@@ -240,6 +243,38 @@ export function SettingsClient({
   const [showNewPassword, setShowNewPassword] = React.useState(false);
   const [savingPassword, setSavingPassword] = React.useState(false);
 
+  const [profileBtnStatus, setProfileBtnStatus] =
+    React.useState<ParticleButtonStatus>('idle');
+  const [defaultsBtnStatus, setDefaultsBtnStatus] =
+    React.useState<ParticleButtonStatus>('idle');
+  const [accountBtnStatus, setAccountBtnStatus] =
+    React.useState<ParticleButtonStatus>('idle');
+  const [passwordBtnStatus, setPasswordBtnStatus] =
+    React.useState<ParticleButtonStatus>('idle');
+
+  const statusTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  React.useEffect(() => {
+    const timers = statusTimersRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+    };
+  }, []);
+
+  const flashStatus = React.useCallback(
+    (
+      setter: React.Dispatch<React.SetStateAction<ParticleButtonStatus>>,
+      next: 'success' | 'error'
+    ) => {
+      setter(next);
+      const timer = setTimeout(
+        () => setter('idle'),
+        next === 'success' ? 1700 : 2600
+      );
+      statusTimersRef.current.push(timer);
+    },
+    []
+  );
+
   const draftHydratedRef = React.useRef(false);
 
   const writeDraftToStorage = React.useCallback(
@@ -397,6 +432,7 @@ export function SettingsClient({
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
+    setProfileBtnStatus('pending');
     const res = await updateBusinessProfileAction({
       name: profileForm.name.trim(),
       legal_name: profileForm.legal_name.trim() || null,
@@ -417,9 +453,11 @@ export function SettingsClient({
       setSavedProfile(nextProfile);
       setProfileForm(nextProfile);
       clearDraftSection('profileForm');
+      flashStatus(setProfileBtnStatus, 'success');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
+      flashStatus(setProfileBtnStatus, 'error');
       toast({
         title: isId ? 'Gagal menyimpan' : 'Could not save',
         description: res.error,
@@ -431,6 +469,7 @@ export function SettingsClient({
   const handleSaveDefaults = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingDefaults(true);
+    setDefaultsBtnStatus('pending');
     const res = await updateInvoiceDefaultsAction({
       default_currency: defaultsForm.default_currency,
       payment_terms_days: Number(defaultsForm.payment_terms_days),
@@ -445,9 +484,11 @@ export function SettingsClient({
       setSavedDefaults(nextDefaults);
       setDefaultsForm(nextDefaults);
       clearDraftSection('defaultsForm');
+      flashStatus(setDefaultsBtnStatus, 'success');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
+      flashStatus(setDefaultsBtnStatus, 'error');
       toast({
         title: isId ? 'Gagal menyimpan' : 'Could not save',
         description: res.error,
@@ -647,6 +688,7 @@ export function SettingsClient({
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingAccount(true);
+    setAccountBtnStatus('pending');
     const trimmedName = fullName.trim();
     const res = await updateAccountAction({ full_name: trimmedName || null });
     setSavingAccount(false);
@@ -655,9 +697,11 @@ export function SettingsClient({
       setSavedFullName(trimmedName);
       setFullName(trimmedName);
       clearDraftSection('fullName');
+      flashStatus(setAccountBtnStatus, 'success');
       toast({ title: t('saved'), variant: 'success' });
       router.refresh();
     } else {
+      flashStatus(setAccountBtnStatus, 'error');
       toast({
         title: isId ? 'Gagal menyimpan' : 'Could not save',
         description: res.error,
@@ -688,6 +732,7 @@ export function SettingsClient({
     e.preventDefault();
     if (isDemo) return;
     if (newPassword.length < 8) {
+      flashStatus(setPasswordBtnStatus, 'error');
       toast({
         title: isId
           ? 'Kata sandi minimal 8 karakter'
@@ -697,6 +742,7 @@ export function SettingsClient({
       return;
     }
     if (newPassword !== confirmPassword) {
+      flashStatus(setPasswordBtnStatus, 'error');
       toast({
         title: isId
           ? 'Konfirmasi kata sandi tidak cocok'
@@ -711,6 +757,7 @@ export function SettingsClient({
     if (!supabaseUrl || !supabaseAnonKey) return;
 
     setSavingPassword(true);
+    setPasswordBtnStatus('pending');
     try {
       const { createBrowserClient } = await import('@supabase/ssr');
       const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
@@ -718,6 +765,7 @@ export function SettingsClient({
         password: newPassword,
       });
       if (error) {
+        flashStatus(setPasswordBtnStatus, 'error');
         toast({
           title: isId ? 'Gagal menyimpan kata sandi' : 'Failed to save password',
           description: error.message,
@@ -727,6 +775,7 @@ export function SettingsClient({
       }
       setNewPassword('');
       setConfirmPassword('');
+      flashStatus(setPasswordBtnStatus, 'success');
       toast({
         title: isId ? 'Kata sandi diperbarui' : 'Password updated',
         description: isId
@@ -735,6 +784,7 @@ export function SettingsClient({
         variant: 'success',
       });
     } catch {
+      flashStatus(setPasswordBtnStatus, 'error');
       toast({
         title: isId ? 'Gagal menyimpan kata sandi' : 'Failed to save password',
         variant: 'error',
@@ -974,9 +1024,18 @@ export function SettingsClient({
               </div>
 
               <div className="flex justify-end pt-2">
-                <Button type="submit" variant="primary" loading={savingProfile}>
+                <ParticleButton
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  status={profileBtnStatus}
+                  disabled={savingProfile}
+                  pendingLabel={isId ? 'Menyimpan…' : 'Saving…'}
+                  successLabel={isId ? 'Tersimpan' : 'Saved'}
+                  errorLabel={isId ? 'Coba lagi' : 'Try again'}
+                >
                   {t('save')}
-                </Button>
+                </ParticleButton>
               </div>
             </form>
           </Card>
@@ -1086,13 +1145,18 @@ export function SettingsClient({
               />
 
               <div className="flex justify-end pt-2">
-                <Button
+                <ParticleButton
                   type="submit"
                   variant="primary"
-                  loading={savingDefaults}
+                  size="md"
+                  status={defaultsBtnStatus}
+                  disabled={savingDefaults}
+                  pendingLabel={isId ? 'Menyimpan…' : 'Saving…'}
+                  successLabel={isId ? 'Tersimpan' : 'Saved'}
+                  errorLabel={isId ? 'Coba lagi' : 'Try again'}
                 >
                   {t('save')}
-                </Button>
+                </ParticleButton>
               </div>
             </form>
           </Card>
@@ -1491,9 +1555,18 @@ export function SettingsClient({
               </div>
 
               <div className="flex justify-end">
-                <Button type="submit" variant="primary" loading={savingAccount}>
+                <ParticleButton
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  status={accountBtnStatus}
+                  disabled={savingAccount}
+                  pendingLabel={isId ? 'Menyimpan…' : 'Saving…'}
+                  successLabel={isId ? 'Tersimpan' : 'Saved'}
+                  errorLabel={isId ? 'Coba lagi' : 'Try again'}
+                >
                   {t('save')}
-                </Button>
+                </ParticleButton>
               </div>
             </form>
           </Card>
@@ -1556,14 +1629,18 @@ export function SettingsClient({
                 </div>
 
                 <div className="flex justify-end">
-                  <Button
+                  <ParticleButton
                     type="submit"
                     variant="ghost"
                     size="sm"
-                    loading={savingPassword}
+                    status={passwordBtnStatus}
+                    disabled={savingPassword}
+                    pendingLabel={isId ? 'Menyimpan…' : 'Saving…'}
+                    successLabel={isId ? 'Diperbarui' : 'Updated'}
+                    errorLabel={isId ? 'Gagal' : 'Try again'}
                   >
                     {isId ? 'Simpan kata sandi' : 'Save password'}
-                  </Button>
+                  </ParticleButton>
                 </div>
               </form>
             </Card>

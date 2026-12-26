@@ -19,6 +19,7 @@ import {
   getTodayJakarta,
   isInvoiceOverdue,
 } from '@/lib/totals';
+import { getCurrencyExponent } from '@/lib/money';
 import type {
   BankAccount,
   Business,
@@ -3497,6 +3498,188 @@ export async function getMonthlyRevenue(
     label: b.label,
     amount: totalsByYm.get(b.ym) ?? 0,
   }));
+}
+
+export interface DailyRevenueMetricPoint {
+  date: string; // YYYY-MM-DD (Asia/Jakarta)
+  parts: [number, number, number]; // [online, bankTransfer, cashAndOther] in major currency units
+}
+
+export interface DailyRevenueMetricEvent {
+  date: string; // YYYY-MM-DD
+  label: string;
+}
+
+export interface DailyRevenueMetrics {
+  currency: CurrencyCode;
+  data: DailyRevenueMetricPoint[];
+  events: DailyRevenueMetricEvent[];
+}
+
+function getJakartaYmd(isoDateOrTimestamp: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoDateOrTimestamp)) {
+    return isoDateOrTimestamp;
+  }
+  const dt = new Date(isoDateOrTimestamp);
+  if (Number.isNaN(dt.getTime())) return getTodayJakarta();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dt);
+  const year = parts.find((p) => p.type === 'year')?.value ?? '1970';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${year}-${month}-${day}`;
+}
+
+function classifyPaymentSegment(
+  method: PaymentMethod,
+  source: PaymentSource
+): 0 | 1 | 2 {
+  if (
+    source === 'xendit' ||
+    source === 'stripe' ||
+    method === 'qris' ||
+    method === 'virtual_account' ||
+    method === 'ewallet' ||
+    method === 'card'
+  ) {
+    return 0; // Online (QRIS / VA / E-wallet / Card)
+  }
+  if (method === 'bank_transfer') {
+    return 1; // Bank transfer
+  }
+  return 2; // Cash & other
+}
+
+export async function getDailyRevenueMetrics(
+  currency?: CurrencyCode,
+  days = 180
+): Promise<DailyRevenueMetrics> {
+  const safeDays = Math.max(14, Math.min(366, days));
+  const today = getTodayJakarta();
+  const startYmd = addDaysToYmd(today, -(safeDays - 1));
+
+  const buckets = new Map<string, [number, number, number]>();
+  const orderedDates: string[] = [];
+  for (let i = safeDays - 1; i >= 0; i--) {
+    const ymd = addDaysToYmd(today, -i);
+    orderedDates.push(ymd);
+    buckets.set(ymd, [0, 0, 0]);
+  }
+
+  const eventLabelsByDay = new Map<string, string[]>();
+  let targetCurrency: CurrencyCode = currency ?? 'IDR';
+
+  if (isDemoMode()) {
+    const db = readDemoStore();
+    targetCurrency = currency ?? db.business.default_currency;
+    const divisor = 10 ** getCurrencyExponent(targetCurrency);
+    const invNumberById = new Map(db.invoices.map((inv) => [inv.id, inv.number]));
+
+    for (const p of db.payments) {
+      if (p.currency !== targetCurrency) continue;
+      const ymd = getJakartaYmd(p.paid_at);
+      const bucket = buckets.get(ymd);
+      if (!bucket) continue;
+      const seg = classifyPaymentSegment(p.method, p.source);
+      bucket[seg] += p.amount / divisor;
+
+      const invNum = invNumberById.get(p.invoice_id);
+      if (invNum) {
+        const list = eventLabelsByDay.get(ymd) ?? [];
+        if (!list.includes(invNum)) list.push(invNum);
+        eventLabelsByDay.set(ymd, list);
+      }
+    }
+  } else {
+    const [ctx, supabase] = await Promise.all([
+      getActiveContext(),
+      createSupabaseServerClient(),
+    ]);
+    targetCurrency = currency ?? ctx.business.default_currency;
+    const divisor = 10 ** getCurrencyExponent(targetCurrency);
+
+    // Pull a 1-day buffer before startYmd in UTC so Asia/Jakarta (+07:00) boundaries never clip
+    const startUtcIso = `${addDaysToYmd(startYmd, -1)}T00:00:00.000Z`;
+    const { data, error } = await supabase
+      .from('payments')
+      .select('amount, currency, method, source, paid_at, invoice_id, invoices(number)')
+      .eq('business_id', ctx.business.id)
+      .eq('currency', targetCurrency)
+      .gte('paid_at', startUtcIso)
+      .order('paid_at', { ascending: true });
+
+    if (!error && Array.isArray(data)) {
+      for (const raw of data as Array<Record<string, unknown>>) {
+        const paidAt = String(raw.paid_at ?? '');
+        const ymd = getJakartaYmd(paidAt);
+        const bucket = buckets.get(ymd);
+        if (!bucket) continue;
+
+        const amountMinor = toNumber(raw.amount);
+        if (amountMinor <= 0) continue;
+
+        const method = (raw.method ?? 'other') as PaymentMethod;
+        const source = (raw.source ?? 'manual') as PaymentSource;
+        const seg = classifyPaymentSegment(method, source);
+        bucket[seg] += amountMinor / divisor;
+
+        const invRel = raw.invoices as
+          | { number?: string }
+          | Array<{ number?: string }>
+          | null
+          | undefined;
+        const invNum = Array.isArray(invRel)
+          ? invRel[0]?.number
+          : invRel?.number;
+        if (invNum) {
+          const list = eventLabelsByDay.get(ymd) ?? [];
+          if (!list.includes(invNum)) list.push(invNum);
+          eventLabelsByDay.set(ymd, list);
+        }
+      }
+    }
+  }
+
+  const metricData: DailyRevenueMetricPoint[] = orderedDates.map((date) => {
+    const [a, b, c] = buckets.get(date) ?? [0, 0, 0];
+    return {
+      date,
+      parts: [
+        Math.round(a * 100) / 100,
+        Math.round(b * 100) / 100,
+        Math.round(c * 100) / 100,
+      ],
+    };
+  });
+
+  const events: DailyRevenueMetricEvent[] = [];
+  for (const [date, numbers] of eventLabelsByDay.entries()) {
+    if (numbers.length === 1) {
+      events.push({ date, label: numbers[0] });
+    } else if (numbers.length > 1) {
+      events.push({ date, label: `${numbers.length} invoices` });
+    }
+  }
+
+  return {
+    currency: targetCurrency,
+    data: metricData,
+    events,
+  };
+}
+
+export function getSampleDemoInvoice(): InvoiceWithRelations | null {
+  const db = readDemoStore();
+  const inv =
+    db.invoices.find((i) => i.public_token === DEMO_SAMPLE_PUBLIC_TOKEN) ??
+    db.invoices.find((i) => i.status !== 'draft') ??
+    null;
+  if (!inv) return null;
+  return hydrateDemoInvoice(db, inv);
 }
 
 export async function getSamplePublicToken(): Promise<string> {

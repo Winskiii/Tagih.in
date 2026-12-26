@@ -24,9 +24,11 @@ import {
   Plus,
   Send,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
+import ParticleButton from '@/components/kokonutui/particle-button';
 import {
   Button,
   Card,
@@ -95,6 +97,33 @@ export interface InvoiceEditorProps {
 }
 
 const CURRENCIES: CurrencyCode[] = ['IDR', 'USD', 'SGD', 'EUR', 'AUD'];
+
+interface CustomDraftTax {
+  key: string;
+  name: string;
+  rate: string;
+  is_withholding: boolean;
+}
+
+function clampTaxRate(raw: string | number, fallback: number): number {
+  const num = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(100, Math.max(0, Math.round(num * 1000) / 1000));
+}
+
+function resolveTaxDisplayName(
+  baseName: string,
+  baseRate: number,
+  effectiveRate: number
+): string {
+  if (effectiveRate === baseRate) return baseName;
+  const escaped = String(baseRate).replace('.', '\\.');
+  const re = new RegExp(`\\b${escaped}%`);
+  if (re.test(baseName)) {
+    return baseName.replace(re, `${effectiveRate}%`);
+  }
+  return baseName;
+}
 
 function addDaysYmd(ymd: string, days: number): string {
   const parts = ymd.split('-').map(Number);
@@ -351,6 +380,8 @@ export function InvoiceEditor({
       discountType: (initialInvoice?.discount_type ?? 'none') as DiscountType,
       discountInput: initialDiscountInput,
       selectedTaxKeys: initialTaxKeys,
+      taxRateOverrides: {} as Record<string, string>,
+      customTaxes: [] as CustomDraftTax[],
       notes: initialInvoice
         ? (initialInvoice.notes ?? '')
         : (business.default_notes ?? ''),
@@ -379,6 +410,19 @@ export function InvoiceEditor({
     notes,
     terms,
   } = draft;
+  const taxRateOverrides = React.useMemo(
+    () => draft.taxRateOverrides ?? {},
+    [draft.taxRateOverrides],
+  );
+  const customTaxes = React.useMemo(
+    () => draft.customTaxes ?? [],
+    [draft.customTaxes],
+  );
+
+  const [addingCustomTax, setAddingCustomTax] = React.useState(false);
+  const [newTaxName, setNewTaxName] = React.useState('');
+  const [newTaxRate, setNewTaxRate] = React.useState('');
+  const [newTaxWithholding, setNewTaxWithholding] = React.useState(false);
 
   const setClientId = React.useCallback(
     (v: string) => setDraft((p) => ({ ...p, clientId: v })),
@@ -433,6 +477,65 @@ export function InvoiceEditor({
       })),
     [setDraft],
   );
+  const setTaxRateOverride = React.useCallback(
+    (key: string, nextRateStr: string) => {
+      setDraft((p) => {
+        const nextOverrides = { ...(p.taxRateOverrides ?? {}), [key]: nextRateStr };
+        const nextSelected = p.selectedTaxKeys.includes(key)
+          ? p.selectedTaxKeys
+          : [...p.selectedTaxKeys, key];
+        return {
+          ...p,
+          taxRateOverrides: nextOverrides,
+          selectedTaxKeys: nextSelected,
+        };
+      });
+    },
+    [setDraft],
+  );
+  const handleAddInlineTax = React.useCallback(() => {
+    const trimmed = newTaxName.trim();
+    const rateNum = Number(newTaxRate);
+    if (!trimmed || !Number.isFinite(rateNum) || rateNum < 0 || rateNum > 100) {
+      toast({
+        variant: 'error',
+        title: 'Enter a valid tax name and rate (0–100%).',
+      });
+      return;
+    }
+    const key = `custom-tax-${Date.now()}`;
+    const created: CustomDraftTax = {
+      key,
+      name: trimmed.slice(0, 60),
+      rate: String(Math.round(rateNum * 1000) / 1000),
+      is_withholding: newTaxWithholding,
+    };
+    setDraft((p) => ({
+      ...p,
+      customTaxes: [...(p.customTaxes ?? []), created],
+      selectedTaxKeys: [...p.selectedTaxKeys, key],
+    }));
+    setNewTaxName('');
+    setNewTaxRate('');
+    setNewTaxWithholding(false);
+    setAddingCustomTax(false);
+    toast({
+      variant: 'success',
+      title: `${created.name} (${created.is_withholding ? '-' : '+'}${created.rate}%) added`,
+    });
+  }, [newTaxName, newTaxRate, newTaxWithholding, setDraft, toast]);
+
+  const handleRemoveInlineTax = React.useCallback(
+    (key: string) => {
+      setDraft((p) => ({
+        ...p,
+        customTaxes: (p.customTaxes ?? []).filter((tx) => tx.key !== key),
+        selectedTaxKeys: p.selectedTaxKeys.filter((k) => k !== key),
+      }));
+    },
+    [setDraft],
+  );
+
   const setNotes = React.useCallback(
     (v: string) => setDraft((p) => ({ ...p, notes: v })),
     [setDraft],
@@ -442,38 +545,74 @@ export function InvoiceEditor({
     [setDraft],
   );
 
-  // Merge active business tax rates + any existing taxes on initialInvoice
-  const availableTaxes = React.useMemo<SelectableTax[]>(() => {
-    const list: SelectableTax[] = taxRates.map((tr) => ({
-      key: tr.id,
-      tax_rate_id: tr.id,
-      name: tr.name,
-      rate: tr.rate,
-      is_withholding: tr.is_withholding,
-    }));
+  // Merge active business tax rates + any existing taxes on initialInvoice + inline custom taxes
+  const availableTaxes = React.useMemo<
+    Array<SelectableTax & { baseName: string; baseRate: number; rawRateInput: string; isCustom?: boolean }>
+  >(() => {
+    const list: Array<
+      SelectableTax & { baseName: string; baseRate: number; rawRateInput: string; isCustom?: boolean }
+    > = taxRates.map((tr) => {
+      const override = taxRateOverrides[tr.id];
+      const effectiveRate =
+        override !== undefined ? clampTaxRate(override, tr.rate) : tr.rate;
+      return {
+        key: tr.id,
+        tax_rate_id: tr.id,
+        baseName: tr.name,
+        baseRate: tr.rate,
+        name: resolveTaxDisplayName(tr.name, tr.rate, effectiveRate),
+        rate: effectiveRate,
+        rawRateInput: override !== undefined ? override : String(tr.rate),
+        is_withholding: tr.is_withholding,
+      };
+    });
 
     if (initialInvoice) {
       for (const tx of initialInvoice.taxes) {
         const exists = list.some(
           (item) =>
             (tx.tax_rate_id && item.tax_rate_id === tx.tax_rate_id) ||
-            (item.name === tx.name &&
-              item.rate === tx.rate &&
+            (item.baseName === tx.name &&
+              item.baseRate === tx.rate &&
               item.is_withholding === tx.is_withholding),
         );
         if (!exists) {
+          const key = tx.tax_rate_id ?? `existing-${tx.id}`;
+          const override = taxRateOverrides[key];
+          const effectiveRate =
+            override !== undefined ? clampTaxRate(override, tx.rate) : tx.rate;
           list.push({
-            key: tx.tax_rate_id ?? `existing-${tx.id}`,
+            key,
             tax_rate_id: tx.tax_rate_id,
-            name: tx.name,
-            rate: tx.rate,
+            baseName: tx.name,
+            baseRate: tx.rate,
+            name: resolveTaxDisplayName(tx.name, tx.rate, effectiveRate),
+            rate: effectiveRate,
+            rawRateInput: override !== undefined ? override : String(tx.rate),
             is_withholding: tx.is_withholding,
           });
         }
       }
     }
+
+    for (const ctx of customTaxes) {
+      const override = taxRateOverrides[ctx.key] ?? ctx.rate;
+      const effectiveRate = clampTaxRate(override, 0);
+      list.push({
+        key: ctx.key,
+        tax_rate_id: null,
+        baseName: ctx.name,
+        baseRate: Number(ctx.rate) || 0,
+        name: ctx.name,
+        rate: effectiveRate,
+        rawRateInput: override,
+        is_withholding: ctx.is_withholding,
+        isCustom: true,
+      });
+    }
+
     return list;
-  }, [initialInvoice, taxRates]);
+  }, [customTaxes, initialInvoice, taxRateOverrides, taxRates]);
 
   // Mobile toggle: 'edit' | 'preview'
   const [mobileView, setMobileView] = React.useState<'edit' | 'preview'>('edit');
@@ -728,8 +867,22 @@ export function InvoiceEditor({
     setClientId(newClientId);
     const chosen = clients.find((c) => c.id === newClientId);
     if (chosen && mode === 'create') {
-      if (chosen.currency) setCurrency(chosen.currency);
-      if (chosen.locale) setDocLocale(chosen.locale);
+      const updates: string[] = [];
+      if (chosen.currency && chosen.currency !== currency) {
+        setCurrency(chosen.currency);
+        updates.push(chosen.currency);
+      }
+      if (chosen.locale && chosen.locale !== docLocale) {
+        setDocLocale(chosen.locale);
+        updates.push(chosen.locale.toUpperCase());
+      }
+      if (updates.length > 0) {
+        toast({
+          variant: 'default',
+          title: `Applied ${chosen.company || chosen.name} defaults (${updates.join(' · ')})`,
+          duration: 2800,
+        });
+      }
     }
   }
 
@@ -799,7 +952,9 @@ export function InvoiceEditor({
     setSaving(true);
     try {
       const saved = await persistInvoice();
-      if (!saved) return;
+      if (!saved) {
+        throw new Error('Validation failed');
+      }
       toast({
         variant: 'success',
         title:
@@ -807,7 +962,9 @@ export function InvoiceEditor({
             ? `Draft ${saved.number} saved`
             : `Invoice ${saved.number} updated`,
       });
-      router.push(`/app/invoices/${saved.id}`);
+      window.setTimeout(() => {
+        router.push(`/app/invoices/${saved.id}`);
+      }, 360);
     } finally {
       setSaving(false);
     }
@@ -817,7 +974,9 @@ export function InvoiceEditor({
     setSendingPrep(true);
     try {
       const saved = await persistInvoice();
-      if (!saved) return;
+      if (!saved) {
+        throw new Error('Validation failed');
+      }
       setSendDialogOpen(true);
     } finally {
       setSendingPrep(false);
@@ -1064,50 +1223,155 @@ export function InvoiceEditor({
           )}
         </div>
 
-        {availableTaxes.length > 0 && (
-          <div className="mt-4">
-            <p className="mb-2 text-[14px] font-[450] text-[#17191c]">
+        <div className="mt-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[14px] font-[450] text-[#17191c]">
               {t('taxes')}
             </p>
-            <div className="space-y-2">
-              {availableTaxes.map((tx) => {
-                const checked = selectedTaxKeys.includes(tx.key);
-                return (
-                  <label
-                    key={tx.key}
-                    className={cn(
-                      'flex cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-[14px] transition-colors',
-                      checked
-                        ? 'border-[#17191c] bg-white text-[#17191c]'
-                        : 'border-[#ececec] bg-white/70 text-[#777b86] hover:bg-white',
-                    )}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleTax(tx.key)}
-                        className="h-4 w-4 rounded accent-[#17191c]"
-                      />
-                      <span className="font-[450] text-[#17191c]">
-                        {tx.name}
-                      </span>
-                      {tx.is_withholding && (
-                        <span className="text-[12px] text-[#777b86]">
-                          (withholding)
-                        </span>
-                      )}
-                    </span>
-                    <span className="tabular-nums text-[13px] text-[#17191c]">
-                      {tx.is_withholding ? '-' : '+'}
-                      {tx.rate}%
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
+            {!addingCustomTax && (
+              <button
+                type="button"
+                onClick={() => setAddingCustomTax(true)}
+                className="inline-flex items-center gap-1 text-[13px] font-[450] text-[#17191c] underline-offset-4 hover:underline cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add custom tax</span>
+              </button>
+            )}
           </div>
-        )}
+          <div className="space-y-2">
+            {availableTaxes.map((tx) => {
+              const checked = selectedTaxKeys.includes(tx.key);
+              const rateInputId = `invoice-tax-rate-${tx.key}`;
+              return (
+                <div
+                  key={tx.key}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2 text-[14px] transition-colors',
+                    checked
+                      ? 'border-[#17191c] bg-white text-[#17191c]'
+                      : 'border-[#ececec] bg-white/70 text-[#777b86] hover:bg-white',
+                  )}
+                >
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-0.5">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleTax(tx.key)}
+                      className="h-4 w-4 shrink-0 rounded accent-[#17191c] cursor-pointer"
+                    />
+                    <span className="truncate font-[450] text-[#17191c]">
+                      {tx.name}
+                    </span>
+                    {tx.is_withholding && (
+                      <span className="shrink-0 text-[12px] text-[#777b86]">
+                        (withholding)
+                      </span>
+                    )}
+                  </label>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="text-[13px] font-[450] text-[#777b86]"
+                    >
+                      {tx.is_withholding ? '−' : '+'}
+                    </span>
+                    <label htmlFor={rateInputId} className="sr-only">
+                      {tx.name} percentage rate
+                    </label>
+                    <input
+                      id={rateInputId}
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="100"
+                      value={tx.rawRateInput}
+                      onChange={(e) => setTaxRateOverride(tx.key, e.target.value)}
+                      onBlur={(e) => {
+                        const clamped = clampTaxRate(e.target.value, tx.baseRate);
+                        setTaxRateOverride(tx.key, String(clamped));
+                      }}
+                      className="w-[70px] rounded-[10px] border border-[#ececec] bg-[#fafafb] px-2 py-1 text-right text-[13px] font-[450] text-[#17191c] tabular-nums transition-colors focus:border-[#17191c] focus:bg-white focus:outline-none"
+                    />
+                    <span className="text-[13px] text-[#777b86]">%</span>
+                    {tx.isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveInlineTax(tx.key)}
+                        aria-label={`Remove ${tx.name}`}
+                        className="ml-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full text-[#777b86] hover:bg-[#f2f2f3] hover:text-[#17191c] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {addingCustomTax && (
+            <div className="mt-3 space-y-3 rounded-[16px] border border-[#ececec] bg-white p-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Input
+                  label="Tax name"
+                  placeholder="e.g. PPN 12%, Service tax"
+                  value={newTaxName}
+                  onChange={(e) => setNewTaxName(e.target.value)}
+                />
+                <Input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  label="Rate (%)"
+                  placeholder="12"
+                  className="tabular-nums"
+                  value={newTaxRate}
+                  onChange={(e) => setNewTaxRate(e.target.value)}
+                />
+              </div>
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#17191c]">
+                <input
+                  type="checkbox"
+                  checked={newTaxWithholding}
+                  onChange={(e) => setNewTaxWithholding(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#17191c]"
+                />
+                <span>Withholding tax (subtracts from total)</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <Button variant="primary" size="sm" onClick={handleAddInlineTax}>
+                  Add tax
+                </Button>
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => setAddingCustomTax(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {(totals.discount_total > 0 || activeTaxes.length > 0) && (
+            <p className="mt-3 text-[12.5px] text-[#6b6f7a] tabular-nums">
+              {totals.discount_total > 0 && (
+                <span>
+                  Discount: −{formatMoney(totals.discount_total, currency, docLocale)}
+                </span>
+              )}
+              {totals.discount_total > 0 && activeTaxes.length > 0 && ' · '}
+              {activeTaxes.length > 0 && (
+                <span>
+                  Net tax: {totals.tax_total >= 0 ? '+' : '−'}
+                  {formatMoney(Math.abs(totals.tax_total), currency, docLocale)}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
       </Card>
 
       {/* 5. Notes & Terms */}
@@ -1177,25 +1441,31 @@ export function InvoiceEditor({
 
         {/* Desktop Action Bar */}
         <div className="hidden items-center gap-3 lg:flex">
-          <Button
+          <ParticleButton
             variant="ghost"
+            size="md"
             onClick={handleSave}
-            loading={saving}
-            disabled={sendingPrep}
+            disabled={saving || sendingPrep}
+            pendingLabel={t('saving')}
+            successLabel={t('savedAt')}
+            errorLabel="Check form"
           >
             {mode === 'create' || initialInvoice?.status === 'draft'
               ? t('saveDraft')
               : t('saveChanges')}
-          </Button>
-          <Button
+          </ParticleButton>
+          <ParticleButton
             variant="primary"
-            leftIcon={<Send className="h-4 w-4" strokeWidth={1.6} />}
+            size="md"
+            leftIcon={<Send className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />}
             onClick={handleSaveAndOpenSend}
-            loading={sendingPrep}
-            disabled={saving || clientMissingEmail}
+            disabled={saving || sendingPrep || clientMissingEmail}
+            pendingLabel="Preparing…"
+            successLabel="Ready"
+            errorLabel="Check details"
           >
             {t('sendInvoice')}
-          </Button>
+          </ParticleButton>
         </div>
       </div>
 
@@ -1237,27 +1507,31 @@ export function InvoiceEditor({
 
       {/* Sticky Mobile Action Bar */}
       <div className="fixed inset-x-0 bottom-[58px] z-20 flex items-center justify-end gap-2.5 border-t border-[#ececec] bg-white/95 px-6 py-3 backdrop-blur-sm lg:hidden">
-        <Button
+        <ParticleButton
           variant="ghost"
           size="sm"
           onClick={handleSave}
-          loading={saving}
-          disabled={sendingPrep}
+          disabled={saving || sendingPrep}
+          pendingLabel={t('saving')}
+          successLabel={t('savedAt')}
+          errorLabel="Check form"
         >
           {mode === 'create' || initialInvoice?.status === 'draft'
             ? t('saveDraft')
             : t('saveChanges')}
-        </Button>
-        <Button
+        </ParticleButton>
+        <ParticleButton
           variant="primary"
           size="sm"
-          leftIcon={<Send className="h-3.5 w-3.5" strokeWidth={1.6} />}
+          leftIcon={<Send className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />}
           onClick={handleSaveAndOpenSend}
-          loading={sendingPrep}
-          disabled={saving || clientMissingEmail}
+          disabled={saving || sendingPrep || clientMissingEmail}
+          pendingLabel="Preparing…"
+          successLabel="Ready"
+          errorLabel="Check details"
         >
           {t('sendInvoice')}
-        </Button>
+        </ParticleButton>
       </div>
 
       {/* Inline New / Edit Client Dialog */}

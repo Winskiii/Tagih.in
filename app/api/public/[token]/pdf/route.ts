@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
+import { DEMO_SAMPLE_PUBLIC_TOKEN } from '@/lib/demo-store';
 import { getGuestInvoiceByToken } from '@/lib/data/guest-invoices';
-import { getPublicInvoiceByToken } from '@/lib/data/repository';
+import {
+  getPublicInvoiceByToken,
+  getSampleDemoInvoice,
+} from '@/lib/data/repository';
 import { getSiteUrl } from '@/lib/env';
 import {
   buildInvoicePdfFilename,
@@ -37,7 +41,9 @@ export async function GET(
       recordView: false,
     });
     const invoice =
-      workspaceInvoice ?? (await getGuestInvoiceByToken(token))?.invoice ?? null;
+      workspaceInvoice ??
+      (await getGuestInvoiceByToken(token))?.invoice ??
+      (token === DEMO_SAMPLE_PUBLIC_TOKEN ? getSampleDemoInvoice() : null);
 
     if (!invoice) {
       return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });

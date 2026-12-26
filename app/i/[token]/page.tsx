@@ -2,8 +2,12 @@ import * as React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicInvoiceClient } from '@/components/public/PublicInvoiceClient';
+import { DEMO_SAMPLE_PUBLIC_TOKEN } from '@/lib/demo-store';
 import { getGuestInvoiceByToken } from '@/lib/data/guest-invoices';
-import { getPublicInvoiceByToken } from '@/lib/data/repository';
+import {
+  getPublicInvoiceByToken,
+  getSampleDemoInvoice,
+} from '@/lib/data/repository';
 import type { InvoiceWithRelations } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -18,21 +22,38 @@ async function resolvePublicOrGuestInvoice(
   }
 
   const guestResult = await getGuestInvoiceByToken(token);
-  if (!guestResult) {
-    return null;
+  if (guestResult) {
+    // Ensure guest invoices never render broken online checkout buttons.
+    return {
+      invoice: {
+        ...guestResult.invoice,
+        business: {
+          ...guestResult.invoice.business,
+          online_payments_enabled: false,
+        },
+      },
+      isGuest: true,
+    };
   }
 
-  // Ensure guest invoices never render broken online checkout buttons.
-  return {
-    invoice: {
-      ...guestResult.invoice,
-      business: {
-        ...guestResult.invoice.business,
-        online_payments_enabled: false,
-      },
-    },
-    isGuest: true,
-  };
+  // Always serve the signature sample invoice for unauthenticated visitors exploring Tagihin
+  if (token === DEMO_SAMPLE_PUBLIC_TOKEN) {
+    const sample = getSampleDemoInvoice();
+    if (sample) {
+      return {
+        invoice: {
+          ...sample,
+          business: {
+            ...sample.business,
+            online_payments_enabled: false,
+          },
+        },
+        isGuest: true,
+      };
+    }
+  }
+
+  return null;
 }
 
 export async function generateMetadata({

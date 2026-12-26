@@ -22,6 +22,7 @@ import {
   StatusBadge,
   useToast,
 } from '@/components/ui';
+import ParticleButton from '@/components/kokonutui/particle-button';
 import { formatMoney } from '@/lib/money';
 import { getDisplayStatus } from '@/lib/totals';
 import type {
@@ -984,15 +985,18 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   {/* Primary + Secondary Pill Pair */}
                   <div className="flex flex-col gap-3">
                     {canPayOnline && (
-                      <Button
+                      <ParticleButton
                         variant="primary"
                         size="lg"
-                        loading={initiatingPay}
+                        fullWidth
+                        disabled={initiatingPay}
                         onClick={handlePayNow}
-                        className="w-full"
+                        pendingLabel={locale === 'id' ? 'Membuka pembayaran…' : 'Opening checkout…'}
+                        successLabel={locale === 'id' ? 'Siap dibayar' : 'Checkout ready'}
+                        errorLabel={locale === 'id' ? 'Coba lagi' : 'Try again'}
                       >
                         {copy.payNow}
-                      </Button>
+                      </ParticleButton>
                     )}
 
                     <Button
@@ -1005,25 +1009,17 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                       {copy.downloadPdf}
                     </Button>
 
-                    <Button
+                    <ParticleButton
                       variant="ghost"
                       size="md"
-                      className="w-full"
-                      leftIcon={
-                        copiedLink ? (
-                          <Check
-                            className="steep-check-pop h-4 w-4"
-                            strokeWidth={1.85}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Link2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                        )
-                      }
+                      fullWidth
+                      leftIcon={<Link2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                       onClick={handleCopyLink}
+                      successLabel={copy.linkCopied}
+                      errorLabel={locale === 'id' ? 'Gagal salin' : 'Copy failed'}
                     >
                       {copiedLink ? copy.linkCopied : copy.copyLink}
-                    </Button>
+                    </ParticleButton>
                   </div>
 
                   {/* Grayscale Payment Methods */}
@@ -1069,24 +1065,16 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                         {biz.bank.account_name}
                       </p>
                     </div>
-                    <Button
+                    <ParticleButton
                       variant="ghost"
                       size="sm"
-                      leftIcon={
-                        copiedBank ? (
-                          <Check
-                            className="steep-check-pop h-3.5 w-3.5"
-                            strokeWidth={1.85}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                        )
-                      }
+                      leftIcon={<Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
                       onClick={handleCopyAccount}
+                      successLabel={copy.copied}
+                      errorLabel={locale === 'id' ? 'Gagal salin' : 'Copy failed'}
                     >
                       {copiedBank ? copy.copied : copy.copyNumber}
-                    </Button>
+                    </ParticleButton>
                   </Card>
                 )}
 

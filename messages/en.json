@@ -7,6 +7,8 @@
     "product": "Product",
     "pricing": "Pricing",
     "createInvoice": "Create invoice",
+    "localPayments": "Local payments",
+    "sampleInvoice": "Sample invoice",
     "resources": "Resources",
     "signIn": "Sign in",
     "getStarted": "Get started",

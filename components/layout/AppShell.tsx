@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { GlowEffect } from '@/components/core/glow-effect';
 import { Logo } from '@/components/ui/Logo';
 import { Avatar, getInitials } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -221,20 +222,40 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <LanguageSwitcher className="hidden sm:inline-flex" />
 
-            <Link
-              href="/app/invoices/new"
-              prefetch={true}
-              onClick={(e) => handleNavClick('/app/invoices/new', e)}
-              className={buttonStyles({
-                variant: 'primary',
-                size: 'sm',
-                className: 'h-10 px-4 text-[14px] sm:text-[15px]',
-              })}
-            >
-              <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">{t('newInvoice')}</span>
-              <span className="sm:hidden">New</span>
-            </Link>
+            <div className="relative inline-flex">
+              <GlowEffect
+                colors={[
+                  '#FF3B30',
+                  '#FF9500',
+                  '#FFCC00',
+                  '#34C759',
+                  '#00C7BE',
+                  '#007AFF',
+                  '#AF52DE',
+                  '#FF2D55',
+                ]}
+                mode="rotate"
+                blur="soft"
+                duration={3}
+                scale={0.96}
+                className="rounded-full opacity-85"
+              />
+              <Link
+                href="/app/invoices/new"
+                prefetch={true}
+                onClick={(e) => handleNavClick('/app/invoices/new', e)}
+                className={buttonStyles({
+                  variant: 'primary',
+                  size: 'sm',
+                  className:
+                    'relative h-10 px-4 text-[14px] sm:text-[15px] ring-1 ring-white/15',
+                })}
+              >
+                <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden sm:inline">{t('newInvoice')}</span>
+                <span className="sm:hidden">New</span>
+              </Link>
+            </div>
 
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>

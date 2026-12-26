@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
+import ParticleButton from '@/components/kokonutui/particle-button';
 import {
   Button,
   Card,
@@ -105,7 +106,9 @@ interface GuestInvoiceDraft {
   discountType: DiscountType;
   discountInput: string;
   ppnEnabled: boolean;
+  ppnRate: string;
   pph23Enabled: boolean;
+  pph23Rate: string;
   customTaxes: GuestCustomTax[];
   // Notes & Terms
   notes: string;
@@ -179,7 +182,9 @@ function makeDefaultDraft(locale: Locale): GuestInvoiceDraft {
     discountType: 'none',
     discountInput: '',
     ppnEnabled: false,
+    ppnRate: '11',
     pph23Enabled: false,
+    pph23Rate: '2',
     customTaxes: [],
     notes: '',
     terms:
@@ -234,7 +239,9 @@ function makeSampleDraft(locale: Locale): GuestInvoiceDraft {
       discountType: 'percent',
       discountInput: '10',
       ppnEnabled: true,
+      ppnRate: '11',
       pph23Enabled: true,
+      pph23Rate: '2',
       customTaxes: [],
       notes: 'Terima kasih atas kepercayaan dan kerja samanya.',
       terms: 'Pembayaran maksimal 14 hari kalender sejak tanggal terbit invoice.',
@@ -282,7 +289,9 @@ function makeSampleDraft(locale: Locale): GuestInvoiceDraft {
     discountType: 'percent',
     discountInput: '10',
     ppnEnabled: true,
+    ppnRate: '11',
     pph23Enabled: true,
+    pph23Rate: '2',
     customTaxes: [],
     notes: 'Thank you for your business and partnership.',
     terms: 'Payment is due within 14 calendar days from the issue date.',
@@ -730,7 +739,16 @@ export function GuestInvoiceBuilder() {
     [setDraft],
   );
 
-  // Active taxes list combining PPN 11%, PPh 23 -2%, and enabled custom taxes
+  const clampRate = (raw: string | number | undefined, fallback: number) => {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(100, Math.max(0, Math.round(n * 1000) / 1000));
+  };
+
+  const effectivePpnRate = clampRate(draft.ppnRate ?? '11', 11);
+  const effectivePph23Rate = clampRate(draft.pph23Rate ?? '2', 2);
+
+  // Active taxes list combining PPN, PPh 23, and enabled custom taxes (all with editable rates)
   const activeTaxes = React.useMemo(() => {
     const list: Array<{
       id: string;
@@ -740,9 +758,9 @@ export function GuestInvoiceBuilder() {
     }> = [];
     if (draft.ppnEnabled) {
       list.push({
-        id: 'preset-ppn-11',
-        name: 'PPN',
-        rate: 11,
+        id: 'preset-ppn',
+        name: `PPN ${effectivePpnRate}%`,
+        rate: effectivePpnRate,
         is_withholding: false,
       });
     }
@@ -750,7 +768,7 @@ export function GuestInvoiceBuilder() {
       list.push({
         id: 'preset-pph-23',
         name: 'PPh 23',
-        rate: 2,
+        rate: effectivePph23Rate,
         is_withholding: true,
       });
     }
@@ -759,13 +777,19 @@ export function GuestInvoiceBuilder() {
         list.push({
           id: tx.id,
           name: tx.name,
-          rate: tx.rate,
+          rate: clampRate(tx.rate, 0),
           is_withholding: tx.is_withholding,
         });
       }
     }
     return list;
-  }, [draft.customTaxes, draft.pph23Enabled, draft.ppnEnabled]);
+  }, [
+    draft.customTaxes,
+    draft.pph23Enabled,
+    draft.ppnEnabled,
+    effectivePph23Rate,
+    effectivePpnRate,
+  ]);
 
   const discountValueNormalized = React.useMemo(() => {
     const raw = Number(draft.discountInput);
@@ -1002,6 +1026,19 @@ export function GuestInvoiceBuilder() {
     }));
   }
 
+  function updateCustomTaxRate(id: string, nextRate: string) {
+    const num = Number(nextRate);
+    const safeRate = Number.isFinite(num)
+      ? Math.min(100, Math.max(0, Math.round(num * 1000) / 1000))
+      : 0;
+    setDraft((prev) => ({
+      ...prev,
+      customTaxes: prev.customTaxes.map((tx) =>
+        tx.id === id ? { ...tx, rate: safeRate, enabled: true } : tx,
+      ),
+    }));
+  }
+
   function handleFillSample() {
     setDraft(makeSampleDraft(locale));
     setSavedResult(null);
@@ -1056,7 +1093,7 @@ export function GuestInvoiceBuilder() {
     return null;
   }
 
-  async function handleFinalize(e?: React.FormEvent) {
+  async function handleFinalize(e?: React.FormEvent, throwOnError = false) {
     if (e) e.preventDefault();
     const validationErr = validateForm();
     if (validationErr) {
@@ -1068,6 +1105,7 @@ export function GuestInvoiceBuilder() {
           block: 'center',
         });
       });
+      if (throwOnError) throw new Error(validationErr);
       return;
     }
 
@@ -1139,6 +1177,7 @@ export function GuestInvoiceBuilder() {
           copy.errSubmitGeneric;
         setError(msg);
         toast({ variant: 'error', title: msg });
+        if (throwOnError) throw new Error(msg);
         return;
       }
 
@@ -1149,9 +1188,13 @@ export function GuestInvoiceBuilder() {
         title: copy.toastCreatedTitle,
         description: copy.toastCreatedDesc,
       });
-    } catch {
+    } catch (err) {
+      if (throwOnError && err instanceof Error && err.message) {
+        throw err;
+      }
       setError(copy.errSubmitGeneric);
       toast({ variant: 'error', title: copy.errSubmitGeneric });
+      if (throwOnError) throw new Error(copy.errSubmitGeneric);
     } finally {
       setSaving(false);
     }
@@ -1961,17 +2004,19 @@ export function GuestInvoiceBuilder() {
               </div>
 
               <div className="space-y-2">
-                {/* Preset: PPN 11% */}
-                <label
-                  htmlFor="tax-preset-ppn"
+                {/* Preset: PPN (editable %) */}
+                <div
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-[14px] transition-colors',
+                    'flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2 text-[14px] transition-colors',
                     draft.ppnEnabled
                       ? 'border-[#17191c] bg-white text-[#17191c]'
                       : 'border-[#ececec] bg-white/70 text-[#777b86] hover:bg-white',
                   )}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <label
+                    htmlFor="tax-preset-ppn"
+                    className="flex flex-1 cursor-pointer items-center gap-2.5 py-0.5"
+                  >
                     <input
                       id="tax-preset-ppn"
                       type="checkbox"
@@ -1979,26 +2024,55 @@ export function GuestInvoiceBuilder() {
                       onChange={(e) =>
                         updateField('ppnEnabled', e.target.checked)
                       }
-                      className="h-4 w-4 rounded accent-[#17191c]"
+                      className="h-4 w-4 rounded accent-[#17191c] cursor-pointer"
                     />
-                    <span className="font-[450] text-[#17191c]">PPN 11%</span>
-                  </span>
-                  <span className="tabular-nums text-[13px] text-[#17191c]">
-                    +11%
-                  </span>
-                </label>
+                    <span className="font-[450] text-[#17191c]">
+                      PPN {effectivePpnRate}%
+                    </span>
+                  </label>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span aria-hidden="true" className="text-[13px] text-[#777b86]">
+                      +
+                    </span>
+                    <label htmlFor="tax-preset-ppn-rate" className="sr-only">
+                      PPN percentage
+                    </label>
+                    <input
+                      id="tax-preset-ppn-rate"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="100"
+                      value={draft.ppnRate ?? '11'}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          ppnRate: e.target.value,
+                          ppnEnabled: true,
+                        }))
+                      }
+                      onBlur={(e) =>
+                        updateField('ppnRate', String(clampRate(e.target.value, 11)))
+                      }
+                      className="w-[70px] rounded-[10px] border border-[#ececec] bg-[#fafafb] px-2 py-1 text-right text-[13px] font-[450] text-[#17191c] tabular-nums focus:border-[#17191c] focus:bg-white focus:outline-none"
+                    />
+                    <span className="text-[13px] text-[#777b86]">%</span>
+                  </div>
+                </div>
 
-                {/* Preset: PPh 23 -2% */}
-                <label
-                  htmlFor="tax-preset-pph23"
+                {/* Preset: PPh 23 (editable %) */}
+                <div
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-[14px] transition-colors',
+                    'flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2 text-[14px] transition-colors',
                     draft.pph23Enabled
                       ? 'border-[#17191c] bg-white text-[#17191c]'
                       : 'border-[#ececec] bg-white/70 text-[#777b86] hover:bg-white',
                   )}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <label
+                    htmlFor="tax-preset-pph23"
+                    className="flex flex-1 cursor-pointer items-center gap-2.5 py-0.5"
+                  >
                     <input
                       id="tax-preset-pph23"
                       type="checkbox"
@@ -2006,24 +2080,49 @@ export function GuestInvoiceBuilder() {
                       onChange={(e) =>
                         updateField('pph23Enabled', e.target.checked)
                       }
-                      className="h-4 w-4 rounded accent-[#17191c]"
+                      className="h-4 w-4 rounded accent-[#17191c] cursor-pointer"
                     />
                     <span className="font-[450] text-[#17191c]">PPh 23</span>
                     <span className="text-[12px] text-[#777b86]">
                       ({copy.withholdingBadge})
                     </span>
-                  </span>
-                  <span className="tabular-nums text-[13px] text-[#17191c]">
-                    -2%
-                  </span>
-                </label>
+                  </label>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span aria-hidden="true" className="text-[13px] text-[#777b86]">
+                      −
+                    </span>
+                    <label htmlFor="tax-preset-pph23-rate" className="sr-only">
+                      PPh 23 percentage
+                    </label>
+                    <input
+                      id="tax-preset-pph23-rate"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="100"
+                      value={draft.pph23Rate ?? '2'}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          pph23Rate: e.target.value,
+                          pph23Enabled: true,
+                        }))
+                      }
+                      onBlur={(e) =>
+                        updateField('pph23Rate', String(clampRate(e.target.value, 2)))
+                      }
+                      className="w-[70px] rounded-[10px] border border-[#ececec] bg-[#fafafb] px-2 py-1 text-right text-[13px] font-[450] text-[#17191c] tabular-nums focus:border-[#17191c] focus:bg-white focus:outline-none"
+                    />
+                    <span className="text-[13px] text-[#777b86]">%</span>
+                  </div>
+                </div>
 
-                {/* Custom taxes */}
+                {/* Custom taxes (editable %) */}
                 {draft.customTaxes.map((tx) => (
                   <div
                     key={tx.id}
                     className={cn(
-                      'flex items-center justify-between gap-2 rounded-[16px] border px-3.5 py-2.5 text-[14px] transition-colors',
+                      'flex items-center justify-between gap-2 rounded-[16px] border px-3.5 py-2 text-[14px] transition-colors',
                       tx.enabled
                         ? 'border-[#17191c] bg-white text-[#17191c]'
                         : 'border-[#ececec] bg-white/70 text-[#777b86]',
@@ -2031,14 +2130,14 @@ export function GuestInvoiceBuilder() {
                   >
                     <label
                       htmlFor={`custom-tax-${tx.id}`}
-                      className="flex flex-1 cursor-pointer items-center gap-2.5"
+                      className="flex flex-1 cursor-pointer items-center gap-2.5 py-0.5"
                     >
                       <input
                         id={`custom-tax-${tx.id}`}
                         type="checkbox"
                         checked={tx.enabled}
                         onChange={() => toggleCustomTax(tx.id)}
-                        className="h-4 w-4 rounded accent-[#17191c]"
+                        className="h-4 w-4 rounded accent-[#17191c] cursor-pointer"
                       />
                       <span className="font-[450] text-[#17191c]">
                         {tx.name}
@@ -2049,11 +2148,26 @@ export function GuestInvoiceBuilder() {
                         </span>
                       )}
                     </label>
-                    <div className="flex items-center gap-2">
-                      <span className="tabular-nums text-[13px] text-[#17191c]">
-                        {tx.is_withholding ? '-' : '+'}
-                        {tx.rate}%
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span aria-hidden="true" className="text-[13px] text-[#777b86]">
+                        {tx.is_withholding ? '−' : '+'}
                       </span>
+                      <label htmlFor={`custom-tax-rate-${tx.id}`} className="sr-only">
+                        {tx.name} percentage
+                      </label>
+                      <input
+                        id={`custom-tax-rate-${tx.id}`}
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        value={tx.rate}
+                        onChange={(e) =>
+                          updateCustomTaxRate(tx.id, e.target.value)
+                        }
+                        className="w-[70px] rounded-[10px] border border-[#ececec] bg-[#fafafb] px-2 py-1 text-right text-[13px] font-[450] text-[#17191c] tabular-nums focus:border-[#17191c] focus:bg-white focus:outline-none"
+                      />
+                      <span className="text-[13px] text-[#777b86]">%</span>
                       <button
                         type="button"
                         onClick={() => removeCustomTax(tx.id)}
@@ -2196,11 +2310,15 @@ export function GuestInvoiceBuilder() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[13px] text-[#777b86]">{copy.noAccountHint}</p>
-              <Button
-                type="submit"
+              <ParticleButton
+                type="button"
                 variant="primary"
                 size="lg"
-                loading={saving}
+                disabled={saving}
+                onClick={() => handleFinalize(undefined, true)}
+                pendingLabel={copy.finalizingBtn}
+                successLabel={locale === 'id' ? 'Invoice siap!' : 'Invoice ready!'}
+                errorLabel={locale === 'id' ? 'Periksa formulir' : 'Check form'}
                 leftIcon={
                   <FileText
                     className="h-4 w-4"
@@ -2210,8 +2328,8 @@ export function GuestInvoiceBuilder() {
                 }
                 className="w-full sm:w-auto"
               >
-                {saving ? copy.finalizingBtn : copy.finalizeBtn}
-              </Button>
+                {copy.finalizeBtn}
+              </ParticleButton>
             </div>
           </Card>
         </form>
@@ -2255,14 +2373,17 @@ export function GuestInvoiceBuilder() {
             {formatMoney(totals.amount_due, draft.currency, draft.docLocale)}
           </p>
         </div>
-        <Button
+        <ParticleButton
           variant="primary"
           size="md"
-          loading={saving}
-          onClick={() => handleFinalize()}
+          disabled={saving}
+          onClick={() => handleFinalize(undefined, true)}
+          pendingLabel={copy.finalizingBtn}
+          successLabel={locale === 'id' ? 'Siap!' : 'Ready!'}
+          errorLabel={locale === 'id' ? 'Periksa' : 'Check form'}
         >
-          {saving ? copy.finalizingBtn : copy.finalizeBtn}
-        </Button>
+          {copy.finalizeBtn}
+        </ParticleButton>
       </div>
 
       {/* Post-Creation Success & Account Offer Modal */}
@@ -2336,29 +2457,23 @@ export function GuestInvoiceBuilder() {
                 {downloadingPdf ? copy.downloadingPdfBtn : copy.downloadPdfBtn}
               </Button>
 
-              <Button
+              <ParticleButton
                 variant="subtle"
                 size="md"
+                fullWidth
                 leftIcon={
-                  copiedLink ? (
-                    <Check
-                      className="h-4 w-4"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Copy
-                      className="h-4 w-4"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                    />
-                  )
+                  <Copy
+                    className="h-4 w-4"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
                 }
                 onClick={handleCopyLink}
-                className="w-full"
+                successLabel={copy.copiedLinkBtn}
+                errorLabel={locale === 'id' ? 'Gagal salin' : 'Copy failed'}
               >
-                {copiedLink ? copy.copiedLinkBtn : copy.copyLinkBtn}
-              </Button>
+                {copy.copyLinkBtn}
+              </ParticleButton>
 
               <a
                 href={getWhatsAppShareUrl()}

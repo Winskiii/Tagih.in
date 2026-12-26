@@ -133,10 +133,16 @@ export function LandingSections() {
                 ))}
               </div>
 
-              <div className="mt-8">
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <Link
+                  href="/payments"
+                  className="inline-block py-2 text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+                >
+                  Explore local payments →
+                </Link>
                 <NextLink
                   href="/i/demo-inv-2026-0042"
-                  className="inline-block py-2 text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline"
+                  className="inline-block py-2 text-[16px] font-normal text-[#777b86] underline-offset-4 hover:text-[#17191c] hover:underline"
                 >
                   {t('feature2Link')}
                 </NextLink>

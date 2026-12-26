@@ -5,7 +5,9 @@ import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { GuestClaimBanner } from '@/components/dashboard/GuestClaimBanner';
-import { RevenueChart } from '@/components/dashboard/RevenueChart';
+import { Tilt } from '@/components/core/tilt';
+import MetricCard from '@/components/kokonutui/metric-card';
+import type { DailyRevenueMetrics } from '@/lib/data/repository';
 import {
   Avatar,
   Badge,
@@ -23,7 +25,6 @@ import type {
   DisplayInvoiceStatus,
   InvoiceWithRelations,
   Locale,
-  MonthlyRevenuePoint,
 } from '@/lib/types';
 
 export interface DashboardClientProps {
@@ -32,7 +33,7 @@ export interface DashboardClientProps {
   todayLabel: string;
   totalInvoices: number;
   summary: DashboardSummary;
-  revenue: MonthlyRevenuePoint[];
+  dailyMetrics: DailyRevenueMetrics;
   recentInvoices: InvoiceWithRelations[];
   topClients: ClientWithTotals[];
 }
@@ -55,7 +56,7 @@ export function DashboardClient({
   todayLabel,
   totalInvoices,
   summary,
-  revenue,
+  dailyMetrics,
   recentInvoices,
   topClients,
 }: DashboardClientProps) {
@@ -76,9 +77,32 @@ export function DashboardClient({
     return Math.round(raw);
   }, [summary.paid_this_month, summary.paid_last_month]);
 
-  const totalSixMonthRevenue = React.useMemo(
-    () => revenue.reduce((sum, pt) => sum + pt.amount, 0),
-    [revenue]
+  const metricSegments = React.useMemo(
+    () =>
+      locale === 'id'
+        ? ['Pembayaran online', 'Transfer bank', 'Tunai & lainnya']
+        : ['Online payments', 'Bank transfer', 'Cash & other'],
+    [locale]
+  );
+
+  const metricLabels = React.useMemo(
+    () =>
+      locale === 'id'
+        ? {
+            previousPeriod: 'Periode sebelumnya',
+            vsPreviousDays: (days: number) => `vs ${days} hari sebelumnya`,
+            clear: 'Hapus',
+            newPeriod: 'Baru',
+            dayUnit: 'H',
+          }
+        : {
+            previousPeriod: 'Previous period',
+            vsPreviousDays: (days: number) => `vs previous ${days} days`,
+            clear: 'Clear',
+            newPeriod: 'New',
+            dayUnit: 'D',
+          },
+    [locale]
   );
 
   return (
@@ -289,33 +313,26 @@ export function DashboardClient({
             )}
           </section>
 
-          {/* 12-Col Split: Revenue Chart (8) + Top Clients (4) */}
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Revenue Chart */}
-            <Card
-              variant="artifact"
-              padding="lg"
-              className="lg:col-span-8 flex flex-col justify-between"
-            >
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 className="text-[20px] font-[450] tracking-[-0.2px] text-[#17191c]">
-                    {t('revenueTrend')}
-                  </h2>
-                  <CategoryTag className="mt-0.5">
-                    {t('last6Months')} · {summary.currency}
-                  </CategoryTag>
-                </div>
-                <p className="tabular-nums text-[20px] font-[480] text-[#17191c]">
-                  {formatMoney(totalSixMonthRevenue, summary.currency, locale)}
-                </p>
-              </div>
-              <RevenueChart
-                data={revenue}
-                currency={summary.currency}
-                locale={locale}
-              />
-            </Card>
+          {/* 12-Col Split: Revenue MetricCard (8) + Top Clients (4) */}
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Revenue Received — Kokonut UI MetricCard */}
+            <div className="lg:col-span-8">
+              <Tilt rotationFactor={3}>
+                <MetricCard
+                  label={`${t('revenueTrend')} · ${dailyMetrics.currency}`}
+                  segments={metricSegments}
+                  data={dailyMetrics.data}
+                  events={dailyMetrics.events}
+                  periods={[7, 30, 90]}
+                  defaultPeriod={30}
+                  format="currency"
+                  currency={dailyMetrics.currency}
+                  locale={locale === 'id' ? 'id-ID' : 'en-US'}
+                  labels={metricLabels}
+                  className="max-w-none"
+                />
+              </Tilt>
+            </div>
 
             {/* Top Clients in Neutral Mist Card */}
             <Card

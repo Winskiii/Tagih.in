@@ -3,8 +3,8 @@ import { getLocale } from 'next-intl/server';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 import {
   getActiveContext,
+  getDailyRevenueMetrics,
   getDashboardSummary,
-  getMonthlyRevenue,
   listClients,
   listInvoices,
 } from '@/lib/data/repository';
@@ -39,10 +39,10 @@ function formatTodayJakarta(locale: Locale, now: Date = new Date()): string {
 export default async function DashboardPage() {
   const locale = (await getLocale()) as Locale;
 
-  const [ctx, summary, revenue, recentInvoices, clients] = await Promise.all([
+  const [ctx, summary, dailyMetrics, recentInvoices, clients] = await Promise.all([
     getActiveContext(),
     getDashboardSummary(),
-    getMonthlyRevenue(undefined, 6),
+    getDailyRevenueMetrics(undefined, 180),
     listInvoices({ limit: 5 }),
     listClients(),
   ]);
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
       todayLabel={formatTodayJakarta(locale)}
       totalInvoices={recentInvoices.length}
       summary={summary}
-      revenue={revenue}
+      dailyMetrics={dailyMetrics}
       recentInvoices={recentInvoices}
       topClients={topClients}
     />

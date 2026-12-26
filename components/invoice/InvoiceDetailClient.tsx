@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   Ban,
   Bell,
-  Check,
   Copy,
   CreditCard,
   Download,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
+import ParticleButton from '@/components/kokonutui/particle-button';
 import {
   Badge,
   Button,
@@ -391,20 +391,16 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
           </Button>
 
           {!isVoid && (
-            <Button
+            <ParticleButton
               variant="subtle"
               size="sm"
-              leftIcon={
-                copied ? (
-                  <Check className="h-4 w-4" strokeWidth={1.75} />
-                ) : (
-                  <Copy className="h-4 w-4" strokeWidth={1.6} />
-                )
-              }
+              leftIcon={<Copy className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />}
               onClick={handleCopyLink}
+              successLabel={td('copied')}
+              errorLabel="Copy failed"
             >
               {copied ? td('copied') : td('copyLink')}
-            </Button>
+            </ParticleButton>
           )}
 
           {/* Overflow Menu */}

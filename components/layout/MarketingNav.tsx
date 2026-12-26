@@ -1,9 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import NextLink from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { GlowEffect } from '@/components/core/glow-effect';
 import { Logo } from '@/components/ui/Logo';
 import { buttonStyles } from '@/components/ui/Button';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -37,11 +39,11 @@ export function MarketingNav() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
-  const navLinks = [
-    { href: '/#features', label: t('product') },
+  const navLinks: Array<{ href: string; label: string; external?: boolean }> = [
     { href: '/create', label: t('createInvoice') },
+    { href: '/payments', label: t('localPayments') },
+    { href: '/i/demo-inv-2026-0042', label: t('sampleInvoice'), external: true },
     { href: '/pricing', label: t('pricing') },
-    { href: '/#payments', label: t('resources') },
   ];
 
   return (
@@ -60,33 +62,66 @@ export function MarketingNav() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-8 md:flex"
+          className="hidden items-center gap-7 md:flex"
         >
-          {navLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="py-0.5 text-[16px] font-normal text-[#17191c] transition-colors hover:text-[#777b86]"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navLinks.map((item) =>
+            item.external ? (
+              <NextLink
+                key={item.href}
+                href={item.href}
+                className="py-0.5 text-[15.5px] font-normal text-[#17191c] transition-colors hover:text-[#777b86]"
+              >
+                {item.label}
+              </NextLink>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="py-0.5 text-[15.5px] font-normal text-[#17191c] transition-colors hover:text-[#777b86]"
+              >
+                {item.label}
+              </Link>
+            )
+          )}
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
           <LanguageSwitcher />
           <Link
             href="/login"
-            className="text-[16px] font-normal text-[#17191c] underline-offset-4 hover:underline whitespace-nowrap"
+            className="text-[15.5px] font-normal text-[#17191c] underline-offset-4 hover:underline whitespace-nowrap"
           >
             {t('signIn')} →
           </Link>
-          <Link
-            href="/create"
-            className={buttonStyles({ variant: 'primary', size: 'md' })}
-          >
-            {t('getStarted')}
-          </Link>
+          <div className="relative inline-flex">
+            <GlowEffect
+              colors={[
+                '#FF3B30',
+                '#FF9500',
+                '#FFCC00',
+                '#34C759',
+                '#00C7BE',
+                '#007AFF',
+                '#AF52DE',
+                '#FF2D55',
+              ]}
+              mode="rotate"
+              blur="soft"
+              duration={3}
+              scale={0.96}
+              className="rounded-full opacity-80"
+            />
+            <Link
+              href="/create"
+              className={buttonStyles({
+                variant: 'primary',
+                size: 'md',
+                className: 'relative ring-1 ring-white/15',
+              })}
+            >
+              {t('getStarted')}
+            </Link>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -111,16 +146,27 @@ export function MarketingNav() {
       {mobileOpen && (
         <div className="border-t border-[#ececec] bg-white px-6 pb-6 pt-4 md:hidden">
           <nav aria-label="Mobile" className="flex flex-col gap-3">
-            {navLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="py-2 text-[17px] text-[#17191c]"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navLinks.map((item) =>
+              item.external ? (
+                <NextLink
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 text-[17px] text-[#17191c]"
+                >
+                  {item.label}
+                </NextLink>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 text-[17px] text-[#17191c]"
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
           </nav>
           <div className="mt-5 flex flex-col gap-3 border-t border-[#ececec] pt-5">
             <Link

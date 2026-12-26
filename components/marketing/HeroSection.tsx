@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import { ArrowUp, AtSign, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { TextShimmer } from '@/components/core/text-shimmer';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
@@ -52,16 +53,24 @@ export function HeroSection() {
   const t = useTranslations('landing');
   const tStatus = useTranslations('invoices.status');
 
+  const heroHeadline = `${t('heroTitleStart')} ${t('heroTitleItalic')}${
+    t('heroTitleEnd').startsWith('.') ? '' : ' '
+  }${t('heroTitleEnd')}`;
+
   return (
     <section className="relative overflow-hidden bg-white pb-14 pt-8 sm:pt-12 md:pt-16 lg:pb-24 lg:pt-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
         {/* Centered Editorial Display Headline */}
         <ScrollReveal variant="blur-rise" duration={750} className="relative z-10 mx-auto max-w-[820px] text-center">
           <h1 className="font-serif-display text-[40px] font-normal leading-[1.12] tracking-[-0.025em] text-[#17191c] sm:text-[54px] md:text-[64px] lg:text-[90px] lg:leading-[1.12] lg:tracking-[-2.25px]">
-            {t('heroTitleStart')}{' '}
-            {t('heroTitleItalic')}
-            {t('heroTitleEnd').startsWith('.') ? '' : ' '}
-            {t('heroTitleEnd')}
+            <TextShimmer
+              as="span"
+              duration={2.4}
+              spread={2.4}
+              className="pb-1"
+            >
+              {heroHeadline}
+            </TextShimmer>
           </h1>
 
           <p className="mx-auto mt-6 max-w-[560px] text-[17px] leading-[1.45] text-[#777b86] md:text-[18px]">

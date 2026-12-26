@@ -574,9 +574,17 @@ html.dark textarea::placeholder {
   color: #8b909d;
 }
 
-/* Recharts tooltip cursor in Dark Mode */
+/* Recharts tooltip cursor & Kokonut MetricCard in Dark Mode */
 html.dark .recharts-tooltip-cursor {
   stroke: #2f333e;
+}
+html.dark .steep-metric-card {
+  background-color: #181a1f;
+  border-color: #2a2d35;
+}
+html.dark .steep-metric-pill {
+  background-color: #2c303a !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* SVG Sparklines & Revenue Charts in Dark Mode */
