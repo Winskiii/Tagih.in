@@ -151,6 +151,14 @@ function LoginFormContent() {
         );
       } else {
         clearLoginDraft();
+        if (typeof window !== 'undefined') {
+          for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+            const k = window.sessionStorage.key(i);
+            if (k && k.startsWith('tagihin:draft:')) {
+              window.sessionStorage.removeItem(k);
+            }
+          }
+        }
         setPassword('');
         router.push('/app/dashboard');
         router.refresh();
@@ -192,6 +200,14 @@ function LoginFormContent() {
         setErrorMessage(error.message);
       } else {
         clearLoginDraft();
+        if (typeof window !== 'undefined') {
+          for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+            const k = window.sessionStorage.key(i);
+            if (k && k.startsWith('tagihin:draft:')) {
+              window.sessionStorage.removeItem(k);
+            }
+          }
+        }
         router.push('/app/dashboard');
         router.refresh();
       }

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Steep Colors */
@@ -190,6 +191,11 @@ html.dark *:focus-visible {
   outline-color: #f4f4f6;
 }
 
+html.dark ::selection {
+  background-color: #5c3322;
+  color: #fde6d8;
+}
+
 html.dark .steep-theme-toggle {
   background-color: #f4f4f6;
   color: #111214;
@@ -223,7 +229,32 @@ html.dark .bg-white[class*="shadow-"] {
   background-color: #181a1f;
 }
 html.dark .bg-\[\#fbe1d1\] {
-  background-color: #38231a;
+  background-color: #3b2016;
+}
+html.dark .bg-\[\#17191c\]\/24 {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+html.dark .bg-\[\#d4d5d8\] {
+  background-color: #343844;
+}
+html.dark [role="switch"][aria-checked="false"] .steep-switch-thumb {
+  background-color: #e4e6eb;
+}
+html.dark [role="switch"][aria-checked="true"] .steep-switch-thumb {
+  background-color: #111214;
+}
+
+/* Toast notifications in Dark Mode (WCAG AAA readability) */
+html.dark .steep-toast-error {
+  background-color: #3b2016;
+  color: #fde6d8;
+  border-color: #f0b896;
+  box-shadow: 0 0 0 1px rgba(246, 205, 180, 0.22), 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+html.dark .steep-toast-default {
+  background-color: #1b1e24;
+  color: #f4f4f6;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 /* Paid / Lunas Emerald Green Status & Stamps in Dark Mode */
@@ -299,11 +330,11 @@ html.dark [role="tab"]:not([data-state="active"]):not([aria-selected="true"]):ho
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.06);
 }
-html.dark [role="group"][aria-label="Language"] button[aria-pressed="true"] {
+html.dark [role="group"] button[aria-pressed="true"] {
   background-color: #2c303a !important;
   color: #ffffff !important;
 }
-html.dark [role="group"][aria-label="Language"] button[aria-pressed="false"]:hover {
+html.dark [role="group"] button[aria-pressed="false"]:hover {
   color: #ffffff !important;
 }
 
@@ -314,48 +345,74 @@ html.dark .active\:bg-\[\#17191c\]:active {
 }
 html.dark .disabled\:bg-\[\#a3a6af\]:disabled {
   background-color: #353945;
-  color: #848894;
+  color: #a1a5b0;
+}
+html.dark .disabled\:text-white:disabled {
+  color: #a1a5b0;
+}
+html.dark .disabled\:border-\[\#a3a6af\]:disabled {
+  border-color: #454a57;
+}
+html.dark .disabled\:text-\[\#a3a6af\]:disabled {
+  color: #7c818f;
 }
 html.dark .border-dashed.border-\[\#979799\] {
   border-color: #5b606e;
   color: #b5b9c4;
 }
 
-/* Typography */
+/* Typography (WCAG AA+ contrast on dark charcoal surfaces) */
 html.dark .text-\[\#17191c\] {
   color: #f4f4f6;
 }
 html.dark .text-\[\#17191c\]\/85 {
-  color: rgba(244, 244, 246, 0.85);
+  color: rgba(244, 244, 246, 0.88);
 }
 html.dark .hover\:text-\[\#17191c\]:hover {
-  color: #f4f4f6;
+  color: #ffffff;
 }
 html.dark .text-\[\#777b86\],
 html.dark .text-\[\#6b6f7a\] {
-  color: #a1a5b0;
+  color: #aeb2bd;
+}
+html.dark .hover\:text-\[\#6b6f7a\]:hover {
+  color: #cfd3de;
 }
 html.dark .text-\[\#979799\] {
-  color: #848894;
+  color: #a0a4b0;
 }
 html.dark .text-\[\#a3a6af\] {
-  color: #6f737f;
+  color: #9498a6;
 }
 html.dark .text-\[\#5d2a1a\] {
-  color: #f6cdb4;
+  color: #fde2d2;
 }
-html.dark .text-\[\#5d2a1a\]\/75 {
-  color: rgba(246, 205, 180, 0.78);
+html.dark .text-\[\#5d2a1a\]\/90 {
+  color: rgba(253, 226, 210, 0.94);
 }
 html.dark .text-\[\#5d2a1a\]\/85 {
-  color: rgba(246, 205, 180, 0.88);
+  color: rgba(253, 226, 210, 0.9);
 }
-html.dark .bg-\[\#5d2a1a\]\/10 {
-  background-color: rgba(246, 205, 180, 0.14);
+html.dark .text-\[\#5d2a1a\]\/80 {
+  color: rgba(253, 226, 210, 0.88);
+}
+html.dark .text-\[\#5d2a1a\]\/75 {
+  color: rgba(253, 226, 210, 0.84);
+}
+html.dark .text-\[\#5d2a1a\]\/70 {
+  color: rgba(253, 226, 210, 0.82);
+}
+html.dark .text-\[\#5d2a1a\]\/60 {
+  color: rgba(253, 226, 210, 0.78);
+}
+html.dark .bg-\[\#5d2a1a\]\/10,
+html.dark .hover\:bg-\[\#5d2a1a\]\/10:hover {
+  background-color: rgba(253, 226, 210, 0.14);
 }
 
 /* Borders & Dividers */
 html.dark .border-\[\#ececec\],
+html.dark .border-\[\#e4e4e7\],
 html.dark .divide-\[\#ececec\] > :not(:last-child) {
   border-color: #2a2d35;
 }
@@ -363,7 +420,7 @@ html.dark .border-\[\#17191c\] {
   border-color: #f4f4f6;
 }
 html.dark .border-\[\#5d2a1a\] {
-  border-color: #f6cdb4;
+  border-color: #f0b896;
 }
 html.dark .bg-\[\#e2e2e5\] {
   background-color: #2a2d35;
@@ -377,9 +434,33 @@ html.dark select {
   color: #f4f4f6;
   border-color: #2a2d35;
 }
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #f4f4f6;
+  box-shadow: 0 0 0 3px rgba(244, 244, 246, 0.12);
+}
+html.dark .focus\:border-\[\#5d2a1a\]:focus {
+  border-color: #f6cdb4;
+}
+html.dark input:disabled,
+html.dark textarea:disabled,
+html.dark select:disabled {
+  background-color: #1d1f24;
+  color: #9498a6;
+  border-color: #2a2d35;
+}
+html.dark .accent-\[\#17191c\] {
+  accent-color: #f4f4f6;
+}
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #6f737f;
+  color: #8b909d;
+}
+
+/* Recharts tooltip cursor in Dark Mode */
+html.dark .recharts-tooltip-cursor {
+  stroke: #2f333e;
 }
 
 /* SVG Sparklines & Revenue Charts in Dark Mode */

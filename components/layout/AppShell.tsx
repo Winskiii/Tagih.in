@@ -113,6 +113,14 @@ export function AppShell({
 
   const handleSignOut = async () => {
     try {
+      if (typeof window !== 'undefined') {
+        for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+          const k = window.sessionStorage.key(i);
+          if (k && k.startsWith('tagihin:draft:')) {
+            window.sessionStorage.removeItem(k);
+          }
+        }
+      }
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (supabaseUrl && supabaseAnonKey) {
@@ -124,6 +132,7 @@ export function AppShell({
       // Ignore sign-out errors in demo mode
     }
     router.push('/login');
+    router.refresh();
   };
 
   return (
@@ -246,7 +255,7 @@ export function AppShell({
                 <DropdownMenu.Content
                   align="end"
                   sideOffset={8}
-                  className="z-50 w-60 rounded-[20px] bg-white p-2 text-[#17191c] shadow-[var(--shadow-subtle)] focus:outline-none"
+                  className="z-50 w-60 rounded-[20px] border border-[#ececec] bg-white p-2 text-[#17191c] shadow-[var(--shadow-subtle)] focus:outline-none"
                 >
                   <div className="border-b border-[#ececec] px-3 py-2.5">
                     <p className="truncate text-[14px] font-[480] text-[#17191c]">

@@ -24,11 +24,16 @@ export default async function AppAreaLayout({
   }
 
   const { business, profile, isDemo } = ctx;
+  const resolvedUserName =
+    profile.full_name?.trim() ||
+    profile.email?.split('@')[0]?.trim() ||
+    business.name ||
+    'User';
 
   return (
     <AppShell
       businessName={business.name}
-      userName={profile.full_name ?? 'Winston'}
+      userName={resolvedUserName}
       userEmail={profile.email}
       isDemoMode={isDemo}
     >

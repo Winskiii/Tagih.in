@@ -746,6 +746,14 @@ export function SettingsClient({
 
   const handleSignOut = async () => {
     try {
+      if (typeof window !== 'undefined') {
+        for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+          const k = window.sessionStorage.key(i);
+          if (k && k.startsWith('tagihin:draft:')) {
+            window.sessionStorage.removeItem(k);
+          }
+        }
+      }
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (supabaseUrl && supabaseAnonKey) {
@@ -757,6 +765,7 @@ export function SettingsClient({
       // Safe fallback in demo mode
     }
     router.push('/login');
+    router.refresh();
   };
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
@@ -1120,7 +1129,7 @@ export function SettingsClient({
                 }`}
               >
                 <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform duration-150 ${
+                  className={`steep-switch-thumb inline-block h-6 w-6 transform rounded-full bg-white transition-transform duration-150 ${
                     onlineEnabled ? 'translate-x-6' : 'translate-x-0'
                   }`}
                 />
@@ -1465,6 +1474,7 @@ export function SettingsClient({
                       <button
                         key={code}
                         type="button"
+                        aria-pressed={active}
                         disabled={switchingLocale}
                         onClick={() => handleSwitchLanguage(code)}
                         className={`h-8 rounded-full px-4 text-[13px] transition-all cursor-pointer ${

@@ -38,23 +38,27 @@ export default function OnboardingPage() {
   const [submitting, setSubmitting] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
+  const isDemoMode =
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
   const initialDraft = React.useMemo(
     () => ({
       step: 1 as 1 | 2 | 3,
       form: {
-        name: 'Winston Studio',
+        name: isDemoMode ? 'Winston Studio' : '',
         legal_name: '',
-        email: 'winston@tagihin.id',
+        email: isDemoMode ? 'winston@tagihin.id' : '',
         npwp: '',
-        address_line1: 'Jl. Kemang Raya No. 18',
-        city: 'Jakarta Selatan',
+        address_line1: isDemoMode ? 'Jl. Kemang Raya No. 18' : '',
+        city: isDemoMode ? 'Jakarta Selatan' : '',
         default_currency: 'IDR' as CurrencyCode,
         payment_terms_days: 14,
         invoice_prefix: 'INV',
         locale: currentLocale,
-        bank_name: 'BCA',
-        account_name: 'Winston Juliand',
-        account_number: '1234567890',
+        bank_name: isDemoMode ? 'BCA' : '',
+        account_name: isDemoMode ? 'Winston Juliand' : '',
+        account_number: isDemoMode ? '1234567890' : '',
         online_payments_enabled: true,
       } satisfies OnboardingFormState,
     }),

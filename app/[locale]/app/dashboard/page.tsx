@@ -47,7 +47,13 @@ export default async function DashboardPage() {
     listClients(),
   ]);
 
-  const rawName = ctx.profile.full_name?.trim() || ctx.business.name || 'there';
+  const rawName =
+    ctx.profile.full_name?.trim() ||
+    (ctx.business.name && ctx.business.name !== 'My Business'
+      ? ctx.business.name
+      : '') ||
+    ctx.profile.email?.split('@')[0]?.trim() ||
+    'there';
   const firstName = rawName.split(/\s+/)[0] || rawName;
 
   const topClients = [...clients]

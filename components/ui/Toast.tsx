@@ -84,8 +84,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               className={cn(
                 'pointer-events-auto flex w-full items-center justify-between gap-3 rounded-[16px] px-4 py-3.5 text-[15px] leading-[1.4] shadow-[var(--shadow-subtle)] transition-all duration-200',
                 isError
-                  ? 'border-l-2 border-[#5d2a1a] bg-[#fbe1d1] text-[#5d2a1a]'
-                  : 'bg-white text-[#17191c]'
+                  ? 'steep-toast-error border-l-2 border-[#5d2a1a] bg-[#fbe1d1] text-[#5d2a1a]'
+                  : 'steep-toast-default bg-white text-[#17191c]'
               )}
             >
               <div className="flex min-w-0 items-start gap-2.5">
