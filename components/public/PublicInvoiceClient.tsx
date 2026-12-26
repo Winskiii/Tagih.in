@@ -462,7 +462,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
   return (
     <div className="min-h-screen bg-[#fafafb] text-[#17191c] pb-28 lg:pb-16">
       {/* Minimal Business Header */}
-      <header className="border-b border-[#ececec] bg-[#fafafb]/90 backdrop-blur-sm">
+      <header className="steep-no-print border-b border-[#ececec] bg-[#fafafb]/90 backdrop-blur-sm">
         <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <span
@@ -495,29 +495,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left: Centered Elevated White A4 Invoice Document */}
           <div className="lg:col-span-8">
-            <article className="steep-print-document relative overflow-hidden rounded-[20px] bg-white p-6 shadow-[var(--shadow-subtle-3)] sm:p-12">
-              {/* Paid / Void Stamp */}
-              {isPaid && (
-                <div
-                  aria-label={copy.paidStamp}
-                  className="pointer-events-none absolute right-10 top-10 -rotate-6 rounded-[12px] border-[1.5px] border-[#17191c] px-4 py-1 sm:right-44 sm:top-12"
-                >
-                  <span className="font-serif-display text-[22px] tracking-[0.04em] text-[#17191c]">
-                    {copy.paidStamp}
-                  </span>
-                </div>
-              )}
-              {isVoid && (
-                <div
-                  aria-label={copy.voidStamp}
-                  className="pointer-events-none absolute right-10 top-10 -rotate-6 rounded-[12px] border-[1.5px] border-[#a3a6af] px-4 py-1 sm:right-44 sm:top-12"
-                >
-                  <span className="font-serif-display text-[22px] tracking-[0.04em] text-[#a3a6af]">
-                    {copy.voidStamp}
-                  </span>
-                </div>
-              )}
-
+            <article className="steep-print-document steep-invoice-sheet relative overflow-hidden rounded-[20px] bg-white p-6 shadow-[var(--shadow-subtle-3)] sm:p-12">
               {/* Document Header */}
               <div className="flex flex-col justify-between gap-6 border-b border-[#ececec] pb-8 sm:flex-row sm:items-start">
                 <div className="max-w-[360px] space-y-1">
@@ -547,13 +525,36 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
                   )}
                 </div>
 
-                <div className="sm:text-right">
-                  <h1 className="font-serif-display text-[36px] font-normal leading-[1.15] tracking-[-0.66px] text-[#17191c] sm:text-[44px]">
-                    {copy.invoice}
-                  </h1>
-                  <p className="tabular-nums mt-1.5 text-[14px] text-[#979799]">
-                    {invoice.number}
-                  </p>
+                <div className="flex items-start justify-between gap-5 sm:justify-end shrink-0">
+                  {isPaid && (
+                    <div
+                      aria-label={copy.paidStamp}
+                      className="steep-paid-stamp pointer-events-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] px-3.5 py-1 text-[#15803d]"
+                    >
+                      <span className="font-serif-display text-[22px] leading-none tracking-[0.04em]">
+                        {copy.paidStamp}
+                      </span>
+                    </div>
+                  )}
+                  {isVoid && (
+                    <div
+                      aria-label={copy.voidStamp}
+                      className="pointer-events-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] border-[#a3a6af] px-3.5 py-1 text-[#a3a6af]"
+                    >
+                      <span className="font-serif-display text-[22px] leading-none tracking-[0.04em]">
+                        {copy.voidStamp}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="sm:text-right">
+                    <h1 className="font-serif-display text-[36px] font-normal leading-[1.15] tracking-[-0.66px] text-[#17191c] sm:text-[44px]">
+                      {copy.invoice}
+                    </h1>
+                    <p className="tabular-nums mt-1.5 text-[14px] text-[#979799]">
+                      {invoice.number}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -781,14 +782,14 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
           </div>
 
           {/* Right Rail (Desktop Sticky) */}
-          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-8">
+          <aside className="steep-no-print space-y-5 lg:col-span-4 lg:sticky lg:top-8">
             {isPaid ? (
               <Card variant="artifact" padding="lg" className="space-y-5">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#17191c] text-white">
-                  <Check className="h-5 w-5" strokeWidth={1.75} />
+                <div className="steep-paid-check inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#dcfce7] text-[#15803d]">
+                  <Check className="h-5 w-5" strokeWidth={2} />
                 </div>
                 <div>
-                  <h2 className="font-serif-display text-[36px] font-normal leading-[1.15] tracking-[-0.5px] text-[#17191c]">
+                  <h2 className="steep-paid-heading font-serif-display text-[36px] font-normal leading-[1.15] tracking-[-0.5px] text-[#15803d]">
                     {copy.paidTitle}
                   </h2>
                   {invoice.paid_at && (
@@ -952,7 +953,7 @@ export function PublicInvoiceClient({ invoice }: PublicInvoiceClientProps) {
         </div>
 
         {/* Minimal Tagihin Footer */}
-        <footer className="mt-14 flex items-center justify-center gap-2 text-[14px] text-[#777b86]">
+        <footer className="steep-no-print mt-14 flex items-center justify-center gap-2 text-[14px] text-[#777b86]">
           <span>{copy.poweredBy}</span>
           <Link
             href="/"

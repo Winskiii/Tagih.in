@@ -51,6 +51,8 @@ const COLORS = {
   hairline: '#ececec',
   peach: '#fbe1d1',
   sienna: '#5d2a1a',
+  paidGreen: '#15803d',
+  paidBg: '#f0fdf4',
 } as const;
 
 const styles = StyleSheet.create({
@@ -87,6 +89,11 @@ const styles = StyleSheet.create({
     lineHeight: 1.45,
     color: COLORS.slate,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
   titleCol: {
     alignItems: 'flex-end',
   },
@@ -102,25 +109,24 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   stampWrap: {
-    position: 'absolute',
-    top: 52,
-    right: 170,
+    marginTop: 4,
     borderWidth: 1.5,
     borderRadius: 6,
     paddingVertical: 4,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     transform: 'rotate(-6deg)',
   },
   stampPaid: {
-    borderColor: COLORS.ink,
+    borderColor: COLORS.paidGreen,
+    backgroundColor: COLORS.paidBg,
   },
   stampVoid: {
     borderColor: COLORS.smoke,
   },
   stampTextPaid: {
     fontFamily: 'Times-Roman',
-    fontSize: 18,
-    color: COLORS.ink,
+    fontSize: 17,
+    color: COLORS.paidGreen,
     letterSpacing: 1,
   },
   stampTextVoid: {
@@ -533,17 +539,6 @@ export function InvoicePdfDocument({
       creator="Tagihin"
     >
       <Page size="A4" style={styles.page}>
-        {invoice.status === 'paid' && (
-          <View style={[styles.stampWrap, styles.stampPaid]}>
-            <Text style={styles.stampTextPaid}>{t.paidStamp}</Text>
-          </View>
-        )}
-        {invoice.status === 'void' && (
-          <View style={[styles.stampWrap, styles.stampVoid]}>
-            <Text style={styles.stampTextVoid}>{t.voidStamp}</Text>
-          </View>
-        )}
-
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.businessCol}>
@@ -563,9 +558,22 @@ export function InvoicePdfDocument({
             )}
           </View>
 
-          <View style={styles.titleCol}>
-            <Text style={styles.invoiceTitle}>{t.invoice}</Text>
-            <Text style={styles.invoiceNumber}>{invoice.number}</Text>
+          <View style={styles.titleRow}>
+            {invoice.status === 'paid' && (
+              <View style={[styles.stampWrap, styles.stampPaid]}>
+                <Text style={styles.stampTextPaid}>{t.paidStamp}</Text>
+              </View>
+            )}
+            {invoice.status === 'void' && (
+              <View style={[styles.stampWrap, styles.stampVoid]}>
+                <Text style={styles.stampTextVoid}>{t.voidStamp}</Text>
+              </View>
+            )}
+
+            <View style={styles.titleCol}>
+              <Text style={styles.invoiceTitle}>{t.invoice}</Text>
+              <Text style={styles.invoiceNumber}>{invoice.number}</Text>
+            </View>
           </View>
         </View>
 

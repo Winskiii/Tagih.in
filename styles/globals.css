@@ -204,17 +204,45 @@ html.dark .bg-white {
 html.dark .bg-white\/95 {
   background-color: rgba(17, 18, 20, 0.94);
 }
+html.dark .bg-white\/80 {
+  background-color: rgba(24, 26, 31, 0.85);
+}
 html.dark .bg-\[\#fafafb\] {
   background-color: #15171b;
 }
+html.dark .bg-\[\#fafafb\]\/90 {
+  background-color: rgba(21, 23, 27, 0.92);
+}
 html.dark .bg-\[\#f2f2f3\] {
   background-color: #1d1f24;
+}
+html.dark .bg-\[\#e6e6e8\] {
+  background-color: #262932;
 }
 html.dark .bg-white[class*="shadow-"] {
   background-color: #181a1f;
 }
 html.dark .bg-\[\#fbe1d1\] {
   background-color: #38231a;
+}
+
+/* Paid / Lunas Emerald Green Status & Stamps in Dark Mode */
+html.dark .steep-paid-badge {
+  background-color: #132f20 !important;
+  color: #4ade80 !important;
+  border-color: #1f5c3a !important;
+}
+html.dark .steep-paid-stamp {
+  background-color: rgba(19, 47, 32, 0.72) !important;
+  color: #4ade80 !important;
+  border-color: #4ade80 !important;
+}
+html.dark .steep-paid-check {
+  background-color: #132f20 !important;
+  color: #4ade80 !important;
+}
+html.dark .steep-paid-heading {
+  color: #4ade80 !important;
 }
 
 /* Inverted Primary Ink surfaces (filled pills, Paid badges, send buttons) */
@@ -367,27 +395,39 @@ html.dark svg circle[fill="#ffffff"] {
 }
 
 /* =========================================================================
-   A4 Print / Ctrl+P PDF Preview Stylesheet (always crisp white paper)
+   A4 Print / Ctrl+P PDF Preview Stylesheet (pristine full-sheet white paper)
    ========================================================================= */
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 0mm;
 }
 
 @media print {
   html,
   html.dark,
-  body {
+  body,
+  body > div,
+  .min-h-screen,
+  html.dark .bg-white,
+  html.dark .bg-\[\#fafafb\],
+  html.dark .bg-\[\#fafafb\]\/90,
+  .bg-\[\#fafafb\] {
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #17191c !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  header,
-  nav,
+  /* Hide app/site chrome, but NEVER hide <header>/<footer> inside .steep-invoice-sheet */
+  body > div > header,
+  body > div > nav,
+  body > div > footer,
   aside,
-  footer,
   .steep-no-print,
   .steep-theme-toggle,
   .steep-scroll-progress {
@@ -396,8 +436,10 @@ html.dark svg circle[fill="#ffffff"] {
 
   main {
     max-width: none !important;
+    width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
+    background: #ffffff !important;
   }
 
   .steep-print-document,
@@ -406,12 +448,33 @@ html.dark svg circle[fill="#ffffff"] {
   }
 
   .steep-print-document {
-    background-color: #ffffff !important;
-    color: #17191c !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #ffffff !important;
+  }
+
+  /* The A4 white paper sheet itself gets generous 16mm (~45pt) margins on all 4 sides */
+  .steep-invoice-sheet,
+  article.steep-print-document {
+    background-color: #ffffff !important;
+    color: #17191c !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16mm 18mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .steep-invoice-sheet header {
+    display: flex !important;
+  }
+  .steep-invoice-sheet footer {
+    display: block !important;
   }
 
   .steep-print-document .bg-white {
@@ -427,6 +490,16 @@ html.dark svg circle[fill="#ffffff"] {
   .steep-print-document .bg-\[\#fbe1d1\] {
     background-color: #fbe1d1 !important;
     color: #5d2a1a !important;
+  }
+  .steep-print-document .steep-paid-stamp {
+    background-color: #f0fdf4 !important;
+    color: #15803d !important;
+    border-color: #15803d !important;
+  }
+  .steep-print-document .steep-paid-badge {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border-color: #86efac !important;
   }
   .steep-print-document .text-\[\#17191c\] {
     color: #17191c !important;

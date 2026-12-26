@@ -179,8 +179,8 @@ export function PublicThanksClient({
         <Card variant="artifact" padding="xl" className="w-full text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#f2f2f3]">
             {isPaid ? (
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#17191c] text-white">
-                <Check className="h-5 w-5" strokeWidth={1.75} />
+              <span className="steep-paid-check inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#dcfce7] text-[#15803d]">
+                <Check className="h-5 w-5" strokeWidth={2} />
               </span>
             ) : (
               <span

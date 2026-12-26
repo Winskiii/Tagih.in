@@ -38,7 +38,7 @@ const statusClasses: Record<DisplayInvoiceStatus, string> = {
   sent: 'bg-transparent text-[#17191c] border border-[#17191c]',
   viewed: 'bg-[#f2f2f3] text-[#17191c] border border-transparent',
   partially_paid: 'bg-[#f2f2f3] text-[#17191c] border border-transparent',
-  paid: 'bg-[#17191c] text-white border border-transparent',
+  paid: 'steep-paid-badge bg-[#dcfce7] text-[#15803d] border border-[#86efac]',
   overdue: 'bg-[#fbe1d1] text-[#5d2a1a] border border-transparent',
   void: 'bg-transparent text-[#a3a6af] border border-transparent line-through',
 };

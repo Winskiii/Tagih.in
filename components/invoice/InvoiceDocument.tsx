@@ -324,28 +324,11 @@ export function InvoiceDocument({
       lang={docLocale}
       aria-label={`${t.invoice} ${doc.number}`}
       className={cn(
-        'relative overflow-hidden rounded-[20px] bg-white text-[#17191c] shadow-[var(--shadow-subtle-3)]',
+        'steep-invoice-sheet relative overflow-hidden rounded-[20px] bg-white text-[#17191c] shadow-[var(--shadow-subtle-3)]',
         compact ? 'p-6 sm:p-8' : 'p-8 md:p-12',
         className,
       )}
     >
-      {/* Paid / Void editorial stamp */}
-      {(isPaid || isVoid) && (
-        <div
-          aria-label={isPaid ? t.paidStamp : t.voidStamp}
-          className={cn(
-            'pointer-events-none select-none absolute right-8 top-8 sm:right-44 sm:top-10 -rotate-6 rounded-[12px] border-[1.5px] px-4 py-1',
-            isPaid
-              ? 'border-[#17191c] text-[#17191c]'
-              : 'border-[#a3a6af] text-[#a3a6af]',
-          )}
-        >
-          <span className="font-serif-display text-[22px] sm:text-[26px] leading-none tracking-[0.04em]">
-            {isPaid ? t.paidStamp : t.voidStamp}
-          </span>
-        </div>
-      )}
-
       {/* Header */}
       <header className="flex flex-col justify-between gap-6 border-b border-[#ececec] pb-7 sm:flex-row sm:items-start">
         <div className="flex items-start gap-4 max-w-[360px]">
@@ -392,13 +375,31 @@ export function InvoiceDocument({
           </div>
         </div>
 
-        <div className="sm:text-right shrink-0">
-          <h1 className="font-serif-display text-[36px] md:text-[44px] leading-[1.08] tracking-[-0.66px] text-[#17191c]">
-            {t.invoice}
-          </h1>
-          <p className="mt-1.5 text-[14px] text-[#979799] tabular-nums">
-            {doc.number}
-          </p>
+        <div className="flex items-start justify-between gap-5 sm:justify-end shrink-0">
+          {(isPaid || isVoid) && (
+            <div
+              aria-label={isPaid ? t.paidStamp : t.voidStamp}
+              className={cn(
+                'pointer-events-none select-none mt-1 -rotate-6 rounded-[10px] border-[1.5px] px-3.5 py-1',
+                isPaid
+                  ? 'steep-paid-stamp border-[#15803d] bg-[#f0fdf4] text-[#15803d]'
+                  : 'border-[#a3a6af] text-[#a3a6af]',
+              )}
+            >
+              <span className="font-serif-display text-[20px] sm:text-[24px] leading-none tracking-[0.04em]">
+                {isPaid ? t.paidStamp : t.voidStamp}
+              </span>
+            </div>
+          )}
+
+          <div className="sm:text-right">
+            <h1 className="font-serif-display text-[36px] md:text-[44px] leading-[1.08] tracking-[-0.66px] text-[#17191c]">
+              {t.invoice}
+            </h1>
+            <p className="mt-1.5 text-[14px] text-[#979799] tabular-nums">
+              {doc.number}
+            </p>
+          </div>
         </div>
       </header>
 
